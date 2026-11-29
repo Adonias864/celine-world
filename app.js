@@ -232,7 +232,20 @@ function startWorldMove(direction){
   worldMoveTimer=setInterval(()=>moveWorld(direction),35);
 }
 function stopWorldMove(){if(worldMoveTimer){clearInterval(worldMoveTimer);worldMoveTimer=null;}}
-$("enter-world").addEventListener("click",enterWorld);
+// Entrada no mundo: pointerup responde de forma confiável ao toque em celulares.
+const enterWorldButton=$("enter-world");
+enterWorldButton.addEventListener("pointerup",event=>{
+  if(event.pointerType==="touch" || event.pointerType==="pen" || event.pointerType==="mouse"){
+    event.preventDefault();
+    try{enterWorld();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
+  }
+});
+enterWorldButton.addEventListener("click",event=>{
+  // Mantém acessibilidade por teclado sem disparar duas vezes após toque/clique.
+  if(event.detail===0){
+    try{enterWorld();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
+  }
+});
 $("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
 $("world-character").addEventListener("change",e=>applyWorldCharacter(characters[Number(e.target.value)]||defaults));
 $("move-left").addEventListener("pointerdown",e=>{e.preventDefault();startWorldMove(-1);});
