@@ -110,3 +110,10 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-items button:active{transform:scale(.97)}
 .place-feedback{margin:14px 0 0;padding:12px;border-radius:12px;background:#fff1d9;color:#916d4c;font-size:13px;font-weight:700}
 @media(max-width:600px){.place-overlay{padding:8px}.place-panel{border-radius:20px;padding:14px}.place-heading{align-items:flex-start;flex-direction:column}.place-heading .button{width:100%}.place-items button{flex:1 1 40%}}
+
+/* Atalhos de entrada sempre visíveis para casas e loja */
+.place-shortcuts{display:flex;gap:8px;flex-wrap:wrap;width:100%;justify-content:center;margin:0 0 12px}
+.place-shortcut{border:2px solid #fff;background:#fff1f8;color:#855477;border-radius:14px;padding:11px 13px;font:800 12px/1.2 Arial,sans-serif;box-shadow:0 3px 0 #e8cddd;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.place-shortcut:active{transform:translateY(2px);box-shadow:0 1px 0 #e8cddd}
+.world-bottom{flex-wrap:wrap}
+@media(max-width:700px){.place-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.place-shortcut{min-height:44px;padding:9px 6px;font-size:11px}.world-bottom{gap:10px}}
