@@ -78,3 +78,29 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 
 /* Melhor resposta ao toque em telas móveis */
 #enter-world{touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
+
+/* Interiores exploráveis da cidade */
+.town-house,.town-shop{cursor:pointer;transition:filter .2s,transform .2s}
+.town-house:hover,.town-shop:hover{filter:brightness(1.06)}
+.town-house:focus-visible,.town-shop:focus-visible{outline:4px solid #fff;outline-offset:5px}
+.place-overlay{position:fixed;z-index:50;inset:0;background:#3b294b99;display:grid;place-items:center;padding:18px;overflow:auto}
+.place-overlay.hidden{display:none!important}
+.place-panel{width:min(760px,100%);max-height:min(92vh,850px);overflow:auto;background:#fffafd;border:5px solid white;border-radius:26px;padding:clamp(16px,3vw,28px);box-shadow:0 20px 70px #24142e55}
+.place-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.place-heading h2{margin:4px 0;color:#59466a;font-size:clamp(23px,4vw,32px)}
+.place-heading .button{font-size:12px;padding:11px 14px;white-space:nowrap}
+.place-description,.place-prompt{color:#887891;font-size:13px}
+.place-scene{height:clamp(190px,34vh,270px);position:relative;overflow:hidden;border:5px solid white;border-radius:20px;background:linear-gradient(#f9dce9 0 68%,#d9a77f 68%);box-shadow:inset 0 -8px #c48e70}
+.place-scene.shop-interior{background:linear-gradient(#d9eff5 0 68%,#d6b68e 68%)}
+.interior-window{position:absolute;top:22px;left:8%;width:90px;height:76px;border:8px solid #fff;background:#a8e0f3;border-radius:12px;box-shadow:inset 0 -16px #7fc5d7}
+.interior-shelf{position:absolute;right:9%;top:34px;width:120px;height:15px;background:#b67c5c;border-radius:5px;text-align:center;color:#fff;font-size:20px;line-height:10px;box-shadow:0 18px 0 -5px #b67c5c,0 36px 0 -5px #b67c5c}
+.interior-rug{position:absolute;bottom:14px;left:30%;width:40%;height:35px;border-radius:50%;background:#ed9fbd;border:4px solid #fff8}
+.interior-sofa{position:absolute;bottom:38px;left:12%;width:150px;height:60px;background:#b58bd0;border:5px solid #fff;border-radius:18px 18px 10px 10px;box-shadow:0 10px 0 #8d6ca7}
+.interior-sofa span{position:absolute;left:50%;top:0;height:100%;border-left:4px solid #ffffff88}
+.interior-plant{position:absolute;bottom:38px;right:13%;font-size:48px;color:#5aab78}
+.interior-lamp{position:absolute;top:20px;left:48%;font-size:40px;color:#e6ad50}
+.place-items{display:flex;gap:10px;flex-wrap:wrap}
+.place-items button{border:0;border-radius:14px;background:#f5e8f2;color:#765779;padding:12px 16px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.place-items button:active{transform:scale(.97)}
+.place-feedback{margin:14px 0 0;padding:12px;border-radius:12px;background:#fff1d9;color:#916d4c;font-size:13px;font-weight:700}
+@media(max-width:600px){.place-overlay{padding:8px}.place-panel{border-radius:20px;padding:14px}.place-heading{align-items:flex-start;flex-direction:column}.place-heading .button{width:100%}.place-items button{flex:1 1 40%}}
