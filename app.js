@@ -18,6 +18,16 @@ let characters=[], selected=0, current={...defaults}, creating=false, authMode="
 let auth=null, db=null, currentUser=null, firebaseReady=false, demoMode=false;
 
 function message(text){ $("auth-message").textContent=text; }
+function updateAccountButton(){
+  const button=$("account-button");
+  if(currentUser){
+    button.textContent="Minha conta · Sair";
+    button.title="Conta conectada: "+(currentUser.email||"Google")+". Clique para sair.";
+  }else{
+    button.textContent="Entrar / Criar conta";
+    button.title="Entrar ou criar uma conta";
+  }
+}
 function loadDemo(){ try{characters=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{characters=[];} if(!Array.isArray(characters))characters=[]; }
 async function saveCharacters(){
   if(currentUser && db){
@@ -97,7 +107,13 @@ $("save-character").addEventListener("click",async()=>{
 });
 $("start-button").addEventListener("click",()=>{if(!currentUser){loadDemo();demoMode=true;$("save-status").textContent="● Modo demonstração";}showStudio();});
 $("back-home").addEventListener("click",showWelcome);
-$("account-button").addEventListener("click",openAuth);
+$("account-button").addEventListener("click",async()=>{
+  if(currentUser && auth){
+    if(confirm("Deseja sair da sua conta do CELINE WORLD?")){
+      try{await signOut(auth);}catch(error){message(authError(error));}
+    }
+  }else openAuth();
+});
 $("welcome-login").addEventListener("click",openAuth);
 $("toggle-auth").addEventListener("click",()=>{
   authMode=authMode==="login"?"signup":"login";
@@ -106,20 +122,20 @@ $("toggle-auth").addEventListener("click",()=>{
   $("auth-submit").textContent=authMode==="login"?"Entrar":"Criar minha conta";
   $("toggle-auth").textContent=authMode==="login"?"Ainda não tenho conta. Criar agora":"Já tenho uma conta. Entrar";
 });
-$("demo-button").addEventListener("click",()=>{$("auth-dialog").close();currentUser=null;demoMode=true;loadDemo();$("save-status").textContent="● Modo demonstração";showStudio();});
+$("demo-button").addEventListener("click",()=>{$("auth-dialog").close();currentUser=null;demoMode=true;loadDemo();updateAccountButton();$("save-status").textContent="● Modo demonstração";showStudio();});
 $("auth-form").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!firebaseReady)return message("Falta configurar o arquivo firebase-config.js com os dados do app Web do Firebase.");
   const email=$("auth-email").value.trim(),password=$("auth-password").value;
   try{
     const credential=authMode==="login"?await signInWithEmailAndPassword(auth,email,password):await createUserWithEmailAndPassword(auth,email,password);
-    await loadCloudCharacters(credential.user);$("auth-dialog").close();
+    currentUser=credential.user;updateAccountButton();await loadCloudCharacters(credential.user);$("auth-dialog").close();
   }catch(error){message(authError(error));}
 });
 $("google-login").addEventListener("click",async()=>{
   if(!firebaseReady)return message("Falta configurar o arquivo firebase-config.js com os dados do app Web do Firebase.");
   const provider=new GoogleAuthProvider();
-  try{const result=await signInWithPopup(auth,provider);await loadCloudCharacters(result.user);$("auth-dialog").close();}
+  try{const result=await signInWithPopup(auth,provider);currentUser=result.user;updateAccountButton();await loadCloudCharacters(result.user);$("auth-dialog").close();}
   catch(error){
     if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(error.code)){
       try{await signInWithRedirect(auth,provider);}catch(redirectError){message(authError(redirectError));}
@@ -147,17 +163,21 @@ async function initializeFirebase(){
     const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);firebaseReady=true;
     await getRedirectResult(auth).catch(error=>message(authError(error)));
     onAuthStateChanged(auth,async user=>{
-      currentUser=user||null;
+      currentUser=user||null;updateAccountButton();
       if(user){
         try{await loadCloudCharacters(user);$("auth-dialog").close();}
         catch(error){console.error(error);message("Login concluído, mas não foi possível carregar os personagens. Confira as regras do Realtime Database.");}
-      }else if(!demoMode){$("save-status").textContent="● Não conectado";}
+      }else{
+        $("save-status").textContent=demoMode?"● Modo demonstração":"● Não conectado";
+        if(!demoMode){characters=[];showWelcome();}
+      }
     });
   }catch(error){
-    firebaseReady=false;
+    firebaseReady=false;updateAccountButton();
     $("save-status").textContent="● Modo demonstração";
     console.info("Firebase ainda não configurado:",error.message);
   }
 }
 loadDemo();
+updateAccountButton();
 initializeFirebase();
