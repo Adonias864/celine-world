@@ -303,7 +303,7 @@ placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
   button.addEventListener("click",()=>openPlace(place));
   placeShortcuts.append(button);
 });
-$("world-bottom").prepend(placeShortcuts);
+document.querySelector(".world-bottom").prepend(placeShortcuts);
 const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
 buildings.forEach(([selector,place])=>{
   const building=document.querySelector(selector);
