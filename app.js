@@ -280,13 +280,22 @@ function openPlace(place){
   const scene=$("place-scene");
   scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
   const roomScenes={
-    house1:`<div class="room-window">☀️</div><div class="room-picture">♡</div><div class="room-bed">🛏️</div><div class="room-sofa">🛋️</div><div class="room-rug"></div><div class="room-plant">🪴</div><div class="room-lamp">💡</div><div class="room-object room-toy" data-message="Você pegou um brinquedo! Vamos brincar! 🧸">🧸</div>`,
-    shop:`<div class="room-window">☀️</div><div class="shop-counter">🛍️</div><div class="shop-rack">👗 🎀 👒</div><div class="room-shelf">🧸 🪆 🎁</div><div class="room-rug"></div><div class="room-object room-bag" data-message="Uma sacolinha cheia de novidades! 🛍️">🛍️</div>`,
-    house2:`<div class="room-window">☀️</div><div class="room-picture">🌈</div><div class="room-books">📚</div><div class="room-table">🎨 🖌️</div><div class="room-sofa blue-sofa">🛋️</div><div class="room-rug blue-rug"></div><div class="room-object room-ball" data-message="A brincadeira com a bola começou! ⚽">⚽</div>`,
-    house3:`<div class="room-window garden-window">🌷</div><div class="room-table">🍓 🥛</div><div class="room-sofa green-sofa">🪑</div><div class="room-rug green-rug"></div><div class="room-plant big-plant">🌿</div><div class="room-object room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="room-picture">🌼</div>`
+    house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><i>💡</i></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div><div class="room-lamp"></div>`,
+    shop:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="shop-sign">♡ LOJINHA DA CELINE ♡</div><div class="shop-shelf"><i>🧸</i><i>🎁</i><i>🪆</i></div><div class="shop-rack"><i>👗</i><i>👕</i><i>🎀</i></div><div class="shop-counter"><span>CAIXA</span><b>🛍️</b></div><div class="shop-stool"></div><div class="room-rug rug-yellow"></div><div class="room-plant">🌿</div>`,
+    house2:`<div class="room-wall wall-blue"></div><div class="room-floor floor-wood"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-rainbow">🌈</div><div class="room-shelf"><i>📚</i><i>📚</i><i>🏆</i></div><div class="friend-desk"><i>🎨</i><b></b></div><div class="room-sofa sofa-blue"><i></i><b></b></div><div class="room-rug rug-blue"></div><div class="toy-box">🧸</div><div class="room-plant">🪴</div>`,
+    house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"><i></i><b></b></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[place]||roomScenes.house1;
-  scene.querySelectorAll("[data-message]").forEach(object=>{
+  const avatar=$("world-player").cloneNode(true);
+  avatar.removeAttribute("id");
+  avatar.classList.add("room-avatar");
+  avatar.querySelector("#world-player-name")?.removeAttribute("id");
+  avatar.querySelector(".world-player-name")?.remove();
+  avatar.style.left="52%";
+  avatar.style.bottom="8px";
+  avatar.style.top="auto";
+  scene.append(avatar);
+    scene.querySelectorAll("[data-message]").forEach(object=>{
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
     const interact=()=>{$("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;};
     object.addEventListener("click",interact);
