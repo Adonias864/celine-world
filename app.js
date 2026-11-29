@@ -181,3 +181,74 @@ async function initializeFirebase(){
 loadDemo();
 updateAccountButton();
 initializeFirebase();
+
+
+// Exploração inicial da cidade lateral
+let worldX=180, worldDirection=1, worldMoveTimer=null;
+function renderWorldCharacter(){
+  const picker=$("world-character");
+  picker.innerHTML="";
+  characters.forEach((character,index)=>{
+    const option=document.createElement("option");
+    option.value=String(index);option.textContent=character.name||("Personagem "+(index+1));picker.append(option);
+  });
+  const character=characters[0]||{...defaults};
+  applyWorldCharacter(character);
+}
+function applyWorldCharacter(character){
+  const player=$("world-player");
+  player.style.setProperty("--p-skin",character.skin||defaults.skin);
+  player.style.setProperty("--p-hair",character.hairColor||defaults.hairColor);
+  player.style.setProperty("--p-outfit",palettes.outfit[character.outfit]||palettes.outfit.Casual);
+  $("world-player-name").textContent=character.name||"Meu personagem";
+  const hair=player.querySelector(".player-hair");
+  hair.style.height=character.hair==="Curto"?"27px":character.hair==="Coque"?"43px":character.hair==="Cacheado"?"40px":"36px";
+  hair.style.borderRadius=character.hair==="Cacheado"?"48% 48% 35% 35%":"70% 70% 30% 30%";
+}
+function enterWorld(){
+  if(!characters.length){
+    if(currentUser){newCharacter();alert("Crie e salve pelo menos um personagem antes de explorar a cidade.");return;}
+    loadDemo();demoMode=true;
+    if(!characters.length)characters=[{...defaults}];
+  }
+  $("studio-screen").classList.add("hidden");
+  $("welcome-screen").classList.add("hidden");
+  $("world-screen").classList.remove("hidden");
+  worldX=180;
+  $("world-player").style.left=worldX+"px";
+  renderWorldCharacter();
+  requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
+}
+function moveWorld(direction){
+  worldDirection=direction;
+  worldX=Math.max(25,Math.min(1710,worldX+direction*7));
+  $("world-player").style.left=worldX+"px";
+  const viewport=$("world-viewport");
+  const target=Math.max(0,Math.min(1800-viewport.clientWidth,worldX-viewport.clientWidth*.42));
+  viewport.scrollLeft=target;
+}
+function startWorldMove(direction){
+  stopWorldMove();moveWorld(direction);
+  worldMoveTimer=setInterval(()=>moveWorld(direction),35);
+}
+function stopWorldMove(){if(worldMoveTimer){clearInterval(worldMoveTimer);worldMoveTimer=null;}}
+$("enter-world").addEventListener("click",enterWorld);
+$("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
+$("world-character").addEventListener("change",e=>applyWorldCharacter(characters[Number(e.target.value)]||defaults));
+$("move-left").addEventListener("pointerdown",e=>{e.preventDefault();startWorldMove(-1);});
+$("move-right").addEventListener("pointerdown",e=>{e.preventDefault();startWorldMove(1);});
+["move-left","move-right"].forEach(id=>{
+  $(id).addEventListener("pointerup",stopWorldMove);
+  $(id).addEventListener("pointercancel",stopWorldMove);
+  $(id).addEventListener("pointerleave",stopWorldMove);
+});
+window.addEventListener("keydown",e=>{
+  if($("world-screen").classList.contains("hidden"))return;
+  if(["ArrowLeft","a","A"].includes(e.key)){e.preventDefault();moveWorld(-1);}
+  if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();moveWorld(1);}
+});
+$("world-action").addEventListener("click",()=>{
+  const nearShop=worldX>590&&worldX<900;
+  const nearHome=worldX<340||worldX>1020;
+  $("world-hint").textContent=nearShop?"🛍️ Você chegou pertinho da lojinha! Em breve ela poderá ser explorada.":nearHome?"🏡 Que lugar aconchegante! Em breve você poderá entrar nas casas.":"✨ Continue caminhando para descobrir os cantinhos da cidade!";
+});
