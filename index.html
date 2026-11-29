@@ -42,7 +42,10 @@
       <section id="studio-screen" class="studio-screen hidden">
         <div class="section-heading">
           <div><span class="eyebrow">SEU CANTINHO ESPECIAL</span><h2>Meus personagens</h2><p>Escolha alguém para editar ou crie um novo!</p></div>
-          <button id="back-home" class="button button-light">← Início</button>
+          <div class="studio-heading-actions">
+            <button id="enter-world" class="button button-primary">🌎 Entrar no mundo</button>
+            <button id="back-home" class="button button-light">← Início</button>
+          </div>
         </div>
         <div class="studio-layout">
           <aside class="character-list-panel">
@@ -71,6 +74,47 @@
               </div>
             </div>
           </section>
+        </div>
+      </section>
+
+      <section id="world-screen" class="world-screen hidden">
+        <div class="world-topline">
+          <div><span class="eyebrow">EXPLORE E DIVIRTA-SE</span><h2>Minha cidade</h2></div>
+          <div class="world-actions">
+            <label class="world-character-label" for="world-character">Personagem</label>
+            <select id="world-character" aria-label="Escolher personagem"></select>
+            <button id="leave-world" class="button button-light">← Voltar</button>
+          </div>
+        </div>
+        <div id="world-viewport" class="world-viewport" tabindex="0" aria-label="Mundo do CELINE WORLD. Use as setas ou A e D para caminhar.">
+          <div class="world-sky">
+            <div class="world-sun"></div><div class="world-cloud cloud-a"></div><div class="world-cloud cloud-b"></div>
+            <div class="world-hill hill-back"></div><div class="world-hill hill-front"></div>
+            <div class="world-town">
+              <div class="town-house house-one"><div class="house-roof"></div><div class="house-body"><div class="house-window"></div><div class="house-door"></div></div></div>
+              <div class="town-tree tree-one"><i></i><b></b></div>
+              <div class="town-shop"><div class="shop-awning">LOJINHA</div><div class="shop-body"><div class="shop-window"></div><div class="shop-door"></div></div></div>
+              <div class="town-tree tree-two"><i></i><b></b></div>
+              <div class="town-house house-two"><div class="house-roof"></div><div class="house-body"><div class="house-window"></div><div class="house-door"></div></div></div>
+              <div class="town-tree tree-three"><i></i><b></b></div>
+              <div class="town-house house-three"><div class="house-roof"></div><div class="house-body"><div class="house-window"></div><div class="house-door"></div></div></div>
+            </div>
+            <div class="world-ground"><div class="sidewalk"></div><div class="road"><span class="road-mark"></span></div></div>
+            <div id="world-player" class="world-player">
+              <div class="player-hair"></div><div class="player-face"><i class="player-eye eye-a"></i><i class="player-eye eye-b"></i><i class="player-blush blush-a"></i><i class="player-blush blush-b"></i><i class="player-mouth"></i></div>
+              <div class="player-body"></div><div class="player-arm arm-a"></div><div class="player-arm arm-b"></div><div class="player-leg leg-a"></div><div class="player-leg leg-b"></div>
+              <span id="world-player-name" class="world-player-name"></span>
+            </div>
+            <div class="world-sign">♡ BEM-VINDO À SUA CIDADE!</div>
+          </div>
+        </div>
+        <div class="world-bottom">
+          <p id="world-hint">Use ← → ou A / D para caminhar. No celular, segure os botões.</p>
+          <div class="touch-controls">
+            <button id="move-left" class="move-button" aria-label="Andar para a esquerda">◀</button>
+            <button id="move-right" class="move-button" aria-label="Andar para a direita">▶</button>
+          </div>
+          <button id="world-action" class="button button-primary">♡ Olá!</button>
         </div>
       </section>
     </main>
