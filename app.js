@@ -294,9 +294,14 @@ $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-o
 const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
 buildings.forEach(([selector,place])=>{
   const building=document.querySelector(selector);
-  building.setAttribute("role","button");building.setAttribute("tabindex","0");
-  building.addEventListener("click",()=>openPlace(place));
-  building.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPlace(place);}});
+  const enter=document.createElement("button");
+  enter.type="button";enter.className="building-enter";enter.textContent="ENTRAR ↗";
+  enter.setAttribute("aria-label","Entrar em "+placeData[place].title);
+  enter.addEventListener("pointerup",event=>{event.preventDefault();event.stopPropagation();openPlace(place);});
+  enter.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(event.detail===0)openPlace(place);});
+  building.append(enter);
+  building.setAttribute("role","group");
+  building.setAttribute("aria-label",placeData[place].title);
 });
 $("world-action").addEventListener("click",()=>{
   const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"}];
