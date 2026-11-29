@@ -34,7 +34,13 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .world-hill{position:absolute;bottom:130px;border-radius:50% 50% 0 0}
 .hill-back{left:-80px;width:1950px;height:185px;background:#a8d69e}
 .hill-front{left:450px;width:1450px;height:125px;background:#8fc98e;opacity:.85}
-.world-town{position:absolute;inset:0 0 120px}
+.world-town{position:absolute;inset:0 0 120px;z-index:3}
+.world-ground{z-index:1}
+.town-house,.town-shop{z-index:4;pointer-events:auto;touch-action:manipulation}
+.building-enter{position:absolute;z-index:10;left:50%;bottom:12px;transform:translateX(-50%);border:2px solid #fff;background:#fff5fb;color:#925579;border-radius:999px;padding:8px 12px;font:900 10px/1 Arial,sans-serif;letter-spacing:.4px;white-space:nowrap;box-shadow:0 3px 0 #d8b4cb;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.town-house .building-enter{bottom:12px}
+.town-shop .building-enter{bottom:8px}
+.building-enter:active{transform:translateX(-50%) translateY(2px);box-shadow:0 1px 0 #d8b4cb}
 .town-house,.town-shop{position:absolute;bottom:0;width:190px;height:190px}
 .house-one{left:110px}.house-two{left:1060px;transform:scale(.88);transform-origin:bottom}.house-three{left:1510px;transform:scale(.75);transform-origin:bottom}
 .house-body,.shop-body{position:absolute;bottom:0;left:14px;width:162px;height:120px;background:#ffcfb5;border:5px solid #fff8ef;border-radius:9px 9px 0 0;box-shadow:0 7px 0 #d99d91}
