@@ -295,9 +295,32 @@ function openPlace(place){
   avatar.style.bottom="8px";
   avatar.style.top="auto";
   scene.append(avatar);
-    scene.querySelectorAll("[data-message]").forEach(object=>{
+    const objectMessages={
+    ".room-bed":"Você se jogou na cama fofinha. Hora de descansar! 😴",
+    ".room-sofa":"Você sentou no sofá para relaxar. 🥰",
+    ".room-nightstand":"A luminária deixou o quarto aconchegante! 💡",
+    ".room-shelf":"Vamos escolher um livro ou brinquedo na prateleira! 📚",
+    ".room-window":"Que vista linda pela janela! ☀️",
+    ".shop-counter":"Bem-vindo ao caixa da lojinha! 🛍️",
+    ".shop-rack":"Escolha uma roupinha bem bonita! 👗",
+    ".shop-shelf":"Olha quantos brinquedos e presentes! 🎁",
+    ".friend-desk":"Vamos criar uma obra de arte! 🎨",
+    ".toy-box":"Você encontrou brinquedos para brincar! 🧸",
+    ".garden-table":"Que lanchinho gostoso! 🍓",
+    ".garden-chair":"Você sentou para apreciar o jardim. 🌷",
+    ".room-plant":"As plantinhas estão lindas e verdinhas! 🌿",
+    ".room-rug":"Que tapete macio e colorido! 💗",
+    ".room-wall-art":"Que decoração bonita! ✨"
+  };
+  Object.entries(objectMessages).forEach(([selector,message])=>{
+    scene.querySelectorAll(selector).forEach(object=>{
+      object.dataset.message=message;
+      object.classList.add("room-interactive");
+    });
+  });
+  scene.querySelectorAll("[data-message]").forEach(object=>{
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
-    const interact=()=>{$("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;};
+    const interact=()=>{object.classList.remove("room-tapped");void object.offsetWidth;object.classList.add("room-tapped");$("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;};
     object.addEventListener("click",interact);
     object.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
   });
