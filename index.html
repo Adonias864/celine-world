@@ -86,12 +86,13 @@
       <label class="field-label" for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" placeholder="voce@email.com" required>
       <label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required>
       <button id="auth-submit" class="button button-primary auth-submit" type="submit">Entrar</button>
+      <button id="google-login" class="button button-google auth-submit" type="button"><span class="google-mark">G</span> Continuar com Google</button>
     </form>
     <button id="toggle-auth" class="text-button">Ainda não tenho conta. Criar agora</button>
     <div class="dialog-divider"><span>OU</span></div>
     <button id="demo-button" class="button button-light auth-submit">Experimentar sem conta</button>
     <p id="auth-message" class="auth-message" role="status"></p>
-    <p class="tiny-note">A conta na nuvem será ativada após conectar o projeto ao Firebase. O modo de demonstração salva neste dispositivo.</p>
+    <p class="tiny-note">Entre com Google ou e-mail e senha para sincronizar seus personagens. O modo de demonstração salva somente neste dispositivo.</p>
   </dialog>
   <script type="module" src="app.js"></script>
 </body>
