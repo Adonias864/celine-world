@@ -295,7 +295,43 @@ function openPlace(place){
   avatar.style.bottom="8px";
   avatar.style.top="auto";
   scene.append(avatar);
-    const objectMessages={
+  // Direcional próprio para caminhar dentro do cômodo.
+  let roomX=52;
+  const roomControls=document.createElement("div");
+  roomControls.className="room-walk-controls";
+  roomControls.innerHTML='<span>ANDAR</span><button type="button" aria-label="Andar para a esquerda">◀</button><button type="button" aria-label="Andar para a direita">▶</button>';
+  const roomLeft=roomControls.querySelectorAll("button")[0];
+  const roomRight=roomControls.querySelectorAll("button")[1];
+  const moveRoom=direction=>{
+    roomX=Math.max(8,Math.min(92,roomX+direction*2.8));
+    avatar.style.left=roomX+"%";
+    avatar.style.transform="translateX(-50%) scale(.78) scaleX("+ (direction<0?-1:1) +")";
+    avatar.classList.add("room-walking");
+  };
+  let roomMoveTimer=null;
+  const stopRoomWalk=()=>{
+    if(roomMoveTimer){clearInterval(roomMoveTimer);roomMoveTimer=null;}
+    avatar.classList.remove("room-walking");
+  };
+  const startRoomWalk=direction=>{
+    stopRoomWalk();moveRoom(direction);
+    roomMoveTimer=setInterval(()=>moveRoom(direction),55);
+  };
+  [[roomLeft,-1],[roomRight,1]].forEach(([button,direction])=>{
+    button.addEventListener("pointerdown",event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);startRoomWalk(direction);});
+    button.addEventListener("pointerup",stopRoomWalk);
+    button.addEventListener("pointercancel",stopRoomWalk);
+    button.addEventListener("lostpointercapture",stopRoomWalk);
+  });
+  window.addEventListener("pointerup",stopRoomWalk);
+  window.addEventListener("pointercancel",stopRoomWalk);
+  window.addEventListener("keydown",event=>{
+    if($("place-overlay").classList.contains("hidden"))return;
+    if(event.key==="ArrowLeft"||event.key.toLowerCase()==="a"){event.preventDefault();moveRoom(-1);}
+    if(event.key==="ArrowRight"||event.key.toLowerCase()==="d"){event.preventDefault();moveRoom(1);}
+  });
+  scene.after(roomControls);
+  const objectMessages={
     ".room-bed":"Você se jogou na cama fofinha. Hora de descansar! 😴",
     ".room-sofa":"Você sentou no sofá para relaxar. 🥰",
     ".room-nightstand":"A luminária deixou o quarto aconchegante! 💡",
@@ -320,7 +356,7 @@ function openPlace(place){
   });
   scene.querySelectorAll("[data-message]").forEach(object=>{
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
-    const interact=()=>{object.classList.remove("room-tapped");void object.offsetWidth;object.classList.add("room-tapped");$("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;};
+    const interact=()=>{object.classList.remove("room-tapped");void object.offsetWidth;object.classList.add("room-tapped");object.animate([{transform:"translateY(0) scale(1)"},{transform:"translateY(-13px) scale(1.12) rotate(-3deg)"},{transform:"translateY(0) scale(1)"}],{duration:520,easing:"cubic-bezier(.2,.8,.3,1)"});$("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;};
     object.addEventListener("click",interact);
     object.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
   });
