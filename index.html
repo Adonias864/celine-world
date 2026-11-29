@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff8fc8">
+  <title>CELINE WORLD — Seu mundo, sua história</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Celine World início">
+        <span class="brand-star">✦</span><span>CELINE <b>WORLD</b></span>
+      </a>
+      <div class="top-actions">
+        <span id="save-status" class="save-status">● Salvamento local</span>
+        <button id="account-button" class="button button-light">Entrar / Criar conta</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="welcome-screen" class="welcome-screen">
+        <div class="welcome-copy">
+          <span class="eyebrow">UM UNIVERSO SÓ SEU</span>
+          <h1>Seu mundo.<br><span>Sua história.</span></h1>
+          <p>Crie personagens, escolha seus looks e prepare-se para viver muitas aventuras no CELINE WORLD!</p>
+          <div class="welcome-actions">
+            <button id="start-button" class="button button-primary">✨ COMEÇAR A JOGAR</button>
+            <button id="welcome-login" class="button button-outline">Já tenho uma conta</button>
+          </div>
+          <div class="feature-pills"><span>♡ Até 5 personagens</span><span>✦ Um mundo de possibilidades</span></div>
+        </div>
+        <div class="welcome-art" aria-label="Personagem ilustrado">
+          <div class="sun"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+          <div class="welcome-platform"></div>
+          <div class="hero-avatar"><div class="avatar-hair"></div><div class="avatar-face"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="blush blush-left"></i><i class="blush blush-right"></i><i class="mouth"></i></div><div class="avatar-body"></div><div class="avatar-leg leg-left"></div><div class="avatar-leg leg-right"></div></div>
+          <span class="sparkle sparkle-one">✦</span><span class="sparkle sparkle-two">♡</span><span class="sparkle sparkle-three">✧</span>
+        </div>
+      </section>
+
+      <section id="studio-screen" class="studio-screen hidden">
+        <div class="section-heading">
+          <div><span class="eyebrow">SEU CANTINHO ESPECIAL</span><h2>Meus personagens</h2><p>Escolha alguém para editar ou crie um novo!</p></div>
+          <button id="back-home" class="button button-light">← Início</button>
+        </div>
+        <div class="studio-layout">
+          <aside class="character-list-panel">
+            <div id="character-slots" class="character-slots"></div>
+            <p class="small-note">Você pode ter até 5 personagens nesta conta.</p>
+          </aside>
+          <section class="editor-panel">
+            <div class="editor-title"><div><span class="eyebrow">CRIE DO SEU JEITO</span><h3 id="editor-heading">Seu personagem</h3></div><span class="edit-heart">♡</span></div>
+            <div class="editor-content">
+              <div class="preview-area">
+                <div class="preview-cloud cloud-one"></div><div class="preview-cloud cloud-two"></div>
+                <div id="avatar-preview" class="avatar-preview">
+                  <div class="preview-hair"></div><div class="preview-face"><i class="preview-eye eye-left"></i><i class="preview-eye eye-right"></i><i class="preview-blush blush-left"></i><i class="preview-blush blush-right"></i><i class="preview-mouth"></i></div>
+                  <div class="preview-body"></div><div class="preview-arm arm-left"></div><div class="preview-arm arm-right"></div><div class="preview-leg leg-left"></div><div class="preview-leg leg-right"></div>
+                </div>
+                <span class="preview-caption">OLÁ, MUNDO! ✨</span>
+              </div>
+              <div class="customization">
+                <label class="field-label" for="character-name">Nome do personagem</label>
+                <input id="character-name" maxlength="18" placeholder="Digite um nome">
+                <div class="custom-group"><span class="field-label">Tom de pele</span><div id="skin-options" class="swatches"></div></div>
+                <div class="custom-group"><span class="field-label">Cabelo</span><div id="hair-options" class="choice-row"></div></div>
+                <div class="custom-group"><span class="field-label">Cor do cabelo</span><div id="hair-color-options" class="swatches"></div></div>
+                <div class="custom-group"><span class="field-label">Roupa</span><div id="outfit-options" class="choice-row"></div></div>
+                <button id="save-character" class="button button-primary save-character">♡ SALVAR PERSONAGEM</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer>CELINE WORLD <span>•</span> Feito para imaginar, brincar e criar.</footer>
+  </div>
+
+  <dialog id="auth-dialog" class="auth-dialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Fechar">×</button></form>
+    <span class="eyebrow">BEM-VINDO(A) AO CELINE WORLD</span>
+    <h2 id="auth-title">Sua aventura começa aqui!</h2>
+    <p id="auth-description">Entre ou crie sua conta para guardar seus personagens na nuvem.</p>
+    <form id="auth-form">
+      <label class="field-label" for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" placeholder="voce@email.com" required>
+      <label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required>
+      <button id="auth-submit" class="button button-primary auth-submit" type="submit">Entrar</button>
+    </form>
+    <button id="toggle-auth" class="text-button">Ainda não tenho conta. Criar agora</button>
+    <div class="dialog-divider"><span>OU</span></div>
+    <button id="demo-button" class="button button-light auth-submit">Experimentar sem conta</button>
+    <p id="auth-message" class="auth-message" role="status"></p>
+    <p class="tiny-note">A conta na nuvem será ativada após conectar o projeto ao Firebase. O modo de demonstração salva neste dispositivo.</p>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
