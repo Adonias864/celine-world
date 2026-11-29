@@ -75,3 +75,6 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .move-button:active{transform:translateY(2px);box-shadow:0 2px 0 #ead6e4}
 #world-action{white-space:nowrap}
 @media(max-width:700px){.studio-heading-actions{align-items:flex-end}.studio-heading-actions .button{padding:10px 12px;font-size:11px}.world-topline{align-items:flex-start;flex-direction:column}.world-actions{width:100%}.world-actions select{flex:1}.world-viewport{height:54vh;min-height:300px;border-radius:18px}.world-bottom{flex-wrap:wrap}.world-bottom p{width:100%;text-align:center}.world-bottom #world-action{margin-left:auto}.move-button{width:48px;height:45px}}
+
+/* Melhor resposta ao toque em telas móveis */
+#enter-world{touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
