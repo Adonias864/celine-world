@@ -251,3 +251,16 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 @media(prefers-reduced-motion:reduce){
  .room-plant,.room-lamp:before,.room-cat,.room-window:after,.shop-sign,.shop-rack i,.room-avatar{animation:none!important}
 }
+
+
+/* Controles de caminhada dentro dos ambientes */
+.room-walk-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:9px auto 4px;position:relative;z-index:20}
+.room-walk-controls span{font-size:10px;font-weight:900;letter-spacing:1px;color:#987b99;margin-right:4px}
+.room-walk-controls button{width:52px;height:44px;border:2px solid #fff;border-radius:14px;background:#f9e5f1;color:#a75c8c;font-size:20px;font-weight:900;box-shadow:0 4px 0 #e5c5d9;touch-action:none;user-select:none;-webkit-user-select:none}
+.room-walk-controls button:active{transform:translateY(2px);box-shadow:0 2px 0 #e5c5d9;background:#f4cfe3}
+.room-avatar{pointer-events:none}
+.room-avatar.room-walking{animation:room-walk-bob .22s ease-in-out infinite alternate}
+@keyframes room-walk-bob{from{margin-bottom:0}to{margin-bottom:4px}}
+.room-interactive{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.room-interactive:focus-visible{outline:3px dashed #fff;outline-offset:3px}
+@media(max-width:700px){.room-walk-controls{margin:7px auto}.room-walk-controls button{width:58px;height:48px;font-size:22px}.place-scene{touch-action:pan-y}}
