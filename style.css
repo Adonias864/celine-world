@@ -144,3 +144,63 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-object{cursor:pointer;user-select:none;filter:drop-shadow(0 3px 1px #61465a33);transition:transform .15s}
 .room-object:hover,.room-object:focus{transform:scale(1.18);outline:2px dashed #fff;outline-offset:3px}
 @media(max-width:600px){.room-window{width:70px;height:58px}.room-bed{width:105px;height:48px}.room-sofa{width:110px;height:48px}.shop-rack{width:135px;left:37%;font-size:21px}.room-table{width:90px}.room-books{font-size:38px}}
+
+
+/* NOVOS INTERIORES ILUSTRADOS — ambientes completos e diferentes */
+.place-scene{isolation:isolate;background:#f8dfe8;min-height:230px}
+.room-wall{position:absolute;inset:0 0 31% 0;background:linear-gradient(180deg,#fff1f4,#f7dce8);z-index:0}
+.room-wall:after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:#e8b8c9}
+.room-floor{position:absolute;inset:69% 0 0;background:repeating-linear-gradient(90deg,#dba77e 0 48px,#c99269 49px 52px);z-index:0}
+.room-floor:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 26px,#bd865f55 27px 29px)}
+.room-wall.wall-blue{background:linear-gradient(#e4f4ff,#cce8f8)}
+.room-wall.wall-green{background:linear-gradient(#e7f5d9,#cfe8bd)}
+.room-floor.floor-wood{background:repeating-linear-gradient(90deg,#c9976c 0 48px,#b9855c 49px 52px)}
+.room-floor.floor-light{background:repeating-linear-gradient(90deg,#e8c99b 0 48px,#d8b785 49px 52px)}
+.room-window{z-index:2;left:7%;top:22px;width:94px;height:76px;border:8px solid #fff;border-radius:9px;background:linear-gradient(135deg,#a4e4f6 0 48%,#d5f5ff 49%);box-shadow:0 4px 0 #d7b8aa, inset 0 0 0 3px #a6d5e6}
+.room-window:before,.room-window:after{content:"";position:absolute;background:#fff}
+.room-window:before{width:6px;height:100%;left:50%;top:0}
+.room-window:after{height:6px;width:100%;left:0;top:50%}
+.room-window i,.room-window b{display:none}
+.room-wall-art{position:absolute;z-index:2;top:20px;left:43%;width:49px;height:48px;border:6px solid #fff;background:#ffe8a8;border-radius:6px;display:grid;place-items:center;font-size:25px;box-shadow:0 3px 0 #d7bda5}
+.art-heart{color:#ed8cae;font-size:35px}
+.art-rainbow{left:47%;font-size:25px}
+.art-flower{left:46%;font-size:26px}
+.room-shelf{position:absolute;z-index:3;top:38px;right:7%;width:112px;height:10px;background:#a96f4e;border-radius:3px;display:flex;justify-content:space-around;align-items:flex-end}
+.room-shelf:before{content:"";position:absolute;top:10px;left:5px;right:5px;height:7px;background:#b9825e;box-shadow:0 22px 0 #b9825e}
+.room-shelf i{font-style:normal;font-size:20px;position:relative;top:-5px}
+.room-bed{z-index:3;left:7%;bottom:29px;width:145px;height:62px;border:0;border-radius:12px 12px 7px 7px;background:#fff;box-shadow:0 8px 0 #b57e69}
+.bed-pillow{position:absolute;left:8px;top:7px;width:42px;height:28px;border-radius:9px;background:#f7c4d7}
+.bed-blanket{position:absolute;left:54px;right:5px;top:5px;bottom:5px;border-radius:8px;background:repeating-linear-gradient(135deg,#91c7e6 0 12px,#b7def1 12px 24px)}
+.room-nightstand{position:absolute;z-index:3;left:26%;bottom:39px;width:37px;height:42px;background:#c58c64;border-radius:5px;display:grid;place-items:center;font-size:21px;box-shadow:0 5px 0 #9f6c4d}
+.room-sofa{z-index:3;left:auto;right:10%;bottom:35px;width:145px;height:58px;border:5px solid #fff;border-radius:17px 17px 9px 9px;background:#c28ed2;box-shadow:0 8px 0 #936ca5;display:flex;justify-content:center;align-items:center}
+.room-sofa:before{content:"";position:absolute;left:-5px;right:-5px;top:19px;height:7px;background:#fff8}
+.room-sofa i,.room-sofa b{width:42%;height:30px;border-radius:9px;background:#ffffff35}
+.room-rug{z-index:2;left:27%;bottom:9px;width:48%;height:28px;border:4px solid #fff9;border-radius:50%;background:#ed9fbd}
+.room-rug.rug-yellow{background:#f4d67f}
+.room-rug.rug-blue{background:#83c6e8}
+.room-rug.rug-green{background:#a8d79b}
+.room-plant{position:absolute;z-index:4;right:5%;bottom:37px;font-size:42px;filter:drop-shadow(0 3px 1px #634)}
+.room-lamp{position:absolute;z-index:4;right:23%;top:12px;width:28px;height:42px;border-top:0}
+.room-lamp:before{content:"";position:absolute;top:0;left:-9px;width:46px;height:25px;background:#f6c75e;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+.room-lamp:after{content:"";position:absolute;top:23px;left:12px;width:4px;height:30px;background:#b58b63}
+.shop-sign{position:absolute;z-index:3;top:8px;left:34%;right:8%;text-align:center;padding:7px;background:#f5a8c6;color:#fff;border:3px solid white;border-radius:10px;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 3px 0 #d47e9f}
+.shop-shelf{position:absolute;z-index:3;right:6%;top:56px;width:106px;height:67px;border:7px solid #b9825e;border-top-width:9px;border-radius:5px;background:#fff3df;display:flex;align-items:center;justify-content:space-around;font-size:21px}
+.shop-rack{position:absolute;z-index:3;left:37%;top:76px;width:130px;height:66px;border:0;border-top:7px solid #9e6c50;border-bottom:7px solid #9e6c50;border-radius:4px;background:transparent;display:flex;justify-content:space-around;align-items:center;box-shadow:none;font-size:25px}
+.shop-rack:before{content:"";position:absolute;top:-23px;left:50%;height:16px;border-left:5px solid #9e6c50}
+.shop-rack i{font-style:normal}
+.shop-counter{position:absolute;z-index:4;left:8%;bottom:30px;width:140px;height:54px;border:4px solid #fff;border-radius:10px;background:#e9a66f;box-shadow:0 8px 0 #b77c50;display:flex;justify-content:space-around;align-items:center;font-size:24px}
+.shop-counter span{font-size:10px;font-weight:900;color:#81533b}
+.shop-counter b{font-size:23px}
+.shop-stool{position:absolute;z-index:3;left:25%;bottom:20px;width:33px;height:30px;border-radius:8px;background:#b87c59;box-shadow:0 5px 0 #8d5d42}
+.friend-desk,.garden-table{position:absolute;z-index:3;right:8%;bottom:44px;width:112px;height:48px;border:5px solid #fff;border-radius:9px;background:#dba778;display:flex;align-items:center;justify-content:space-around;font-size:22px;box-shadow:0 8px 0 #aa7959}
+.friend-desk:after,.garden-table:after{content:"";position:absolute;bottom:-22px;left:15px;width:9px;height:22px;background:#986a4b;box-shadow:70px 0 #986a4b}
+.room-sofa.sofa-blue{right:auto;left:9%;background:#83b9d9;box-shadow:0 8px 0 #608eae}
+.toy-box{position:absolute;z-index:4;left:39%;bottom:39px;width:48px;height:40px;border-radius:7px;background:#f2c56e;border:4px solid white;display:grid;place-items:center;font-size:24px}
+.garden-chair{position:absolute;z-index:3;left:31%;bottom:43px;width:48px;height:42px;border:7px solid #d28d68;border-bottom-width:5px;border-radius:10px 10px 3px 3px}
+.garden-chair:after{content:"";position:absolute;bottom:-19px;left:4px;width:6px;height:18px;background:#a66e4d;box-shadow:26px 0 #a66e4d}
+.room-plant.plant-large{font-size:55px;right:5%;bottom:35px}
+.room-cat{position:absolute;z-index:5;left:14%;bottom:28px;font-size:37px;cursor:pointer;filter:drop-shadow(0 3px 1px #61465a55)}
+.cat-bed{position:absolute;z-index:2;left:10%;bottom:18px;width:76px;height:27px;border-radius:50%;border:5px solid #fff;background:#f3a7c1;color:#fff;text-align:center}
+.room-avatar{position:absolute!important;z-index:8!important;left:52%!important;bottom:5px!important;top:auto!important;transform:translateX(-50%) scale(.78);transform-origin:bottom center;pointer-events:none}
+.room-avatar .world-player-name{display:none}
+@media(max-width:600px){.room-avatar{transform:translateX(-50%) scale(.68)}.room-window{width:72px;height:62px}.shop-rack{left:36%;width:105px}.shop-shelf{width:84px}.room-bed{width:112px}.room-sofa{width:112px}.shop-counter{width:112px}.friend-desk,.garden-table{width:88px}}
