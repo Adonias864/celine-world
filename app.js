@@ -266,8 +266,41 @@ window.addEventListener("keydown",e=>{
   if(["ArrowLeft","a","A"].includes(e.key)){e.preventDefault();moveWorld(-1);}
   if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();moveWorld(1);}
 });
+const placeData={
+  house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
+  shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
+  house2:{title:"Casa da Amizade",description:"Um cantinho perfeito para receber os amigos.",items:[["🛏️","Descansar","Um soninho gostoso para recuperar as energias. 😴"],["📚","Ler um livro","Era uma vez uma aventura maravilhosa... 📖"],["🎨","Pintar","Uma obra de arte está nascendo! 🎨"]]},
+  house3:{title:"Casinha do Jardim",description:"Uma casa alegre pertinho das árvores.",items:[["🌼","Ver as flores","Que jardim colorido e cheiroso! 🌼"],["🐱","Fazer carinho","Miau! Você ganhou um novo amiguinho. 🐾"],["🍓","Fazer um lanche","Hummm, que delícia! 🍓"]]}
+};
+function openPlace(place){
+  const data=placeData[place];if(!data)return;
+  stopWorldMove();
+  $("place-title").textContent=data.title;
+  $("place-description").textContent=data.description;
+  $("place-scene").className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
+  $("place-feedback").textContent="✨ Explore este lugar!";
+  const items=$("place-items");items.innerHTML="";
+  data.items.forEach(([emoji,label,feedback])=>{
+    const button=document.createElement("button");button.type="button";button.textContent=emoji+" "+label;
+    button.addEventListener("click",()=>{$("place-feedback").textContent=feedback;$("world-hint").textContent=feedback;});
+    items.append(button);
+  });
+  $("place-overlay").classList.remove("hidden");
+  $("close-place").focus();
+}
+function closePlace(){$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+$("close-place").addEventListener("click",closePlace);
+$("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
+const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
+buildings.forEach(([selector,place])=>{
+  const building=document.querySelector(selector);
+  building.setAttribute("role","button");building.setAttribute("tabindex","0");
+  building.addEventListener("click",()=>openPlace(place));
+  building.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPlace(place);}});
+});
 $("world-action").addEventListener("click",()=>{
-  const nearShop=worldX>590&&worldX<900;
-  const nearHome=worldX<340||worldX>1020;
-  $("world-hint").textContent=nearShop?"🛍️ Você chegou pertinho da lojinha! Em breve ela poderá ser explorada.":nearHome?"🏡 Que lugar aconchegante! Em breve você poderá entrar nas casas.":"✨ Continue caminhando para descobrir os cantinhos da cidade!";
+  const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"}];
+  const nearest=spots.reduce((best,item)=>Math.abs(worldX-item.x)<Math.abs(worldX-best.x)?item:best);
+  if(Math.abs(worldX-nearest.x)<150)openPlace(nearest.place);
+  else $("world-hint").textContent="✨ Caminhe até uma casa ou à lojinha e toque no prédio para entrar!";
 });
