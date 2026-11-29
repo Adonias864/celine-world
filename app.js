@@ -1,10 +1,7 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
-  getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+// O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
+let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
+let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
+let onAuthStateChanged, signOut, getDatabase, ref, get, set;
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "celine-world-demo-v1";
@@ -158,6 +155,15 @@ function authError(error){
 }
 async function initializeFirebase(){
   try{
+    const [appSdk,authSdk,databaseSdk]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
+    ]);
+    ({initializeApp}=appSdk);
+    ({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,
+      signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}=authSdk);
+    ({getDatabase,ref,get,set}=databaseSdk);
     const {firebaseConfig}=await import("./firebase-config.js");
     if(!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey==="SUA_API_KEY")throw new Error("Firebase config ainda não preenchida");
     const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);firebaseReady=true;
