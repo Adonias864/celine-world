@@ -277,8 +277,22 @@ function openPlace(place){
   stopWorldMove();
   $("place-title").textContent=data.title;
   $("place-description").textContent=data.description;
-  $("place-scene").className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
-  $("place-feedback").textContent="✨ Explore este lugar!";
+  const scene=$("place-scene");
+  scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
+  const roomScenes={
+    house1:`<div class="room-window">☀️</div><div class="room-picture">♡</div><div class="room-bed">🛏️</div><div class="room-sofa">🛋️</div><div class="room-rug"></div><div class="room-plant">🪴</div><div class="room-lamp">💡</div><div class="room-object room-toy" data-message="Você pegou um brinquedo! Vamos brincar! 🧸">🧸</div>`,
+    shop:`<div class="room-window">☀️</div><div class="shop-counter">🛍️</div><div class="shop-rack">👗 🎀 👒</div><div class="room-shelf">🧸 🪆 🎁</div><div class="room-rug"></div><div class="room-object room-bag" data-message="Uma sacolinha cheia de novidades! 🛍️">🛍️</div>`,
+    house2:`<div class="room-window">☀️</div><div class="room-picture">🌈</div><div class="room-books">📚</div><div class="room-table">🎨 🖌️</div><div class="room-sofa blue-sofa">🛋️</div><div class="room-rug blue-rug"></div><div class="room-object room-ball" data-message="A brincadeira com a bola começou! ⚽">⚽</div>`,
+    house3:`<div class="room-window garden-window">🌷</div><div class="room-table">🍓 🥛</div><div class="room-sofa green-sofa">🪑</div><div class="room-rug green-rug"></div><div class="room-plant big-plant">🌿</div><div class="room-object room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="room-picture">🌼</div>`
+  };
+  scene.innerHTML=roomScenes[place]||roomScenes.house1;
+  scene.querySelectorAll("[data-message]").forEach(object=>{
+    object.setAttribute("role","button");object.setAttribute("tabindex","0");
+    const interact=()=>{$("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;};
+    object.addEventListener("click",interact);
+    object.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
+  });
+  $("place-feedback").textContent="✨ Explore os móveis e objetos deste lugar!";
   const items=$("place-items");items.innerHTML="";
   data.items.forEach(([emoji,label,feedback])=>{
     const button=document.createElement("button");button.type="button";button.textContent=emoji+" "+label;
