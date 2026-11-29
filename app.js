@@ -291,6 +291,19 @@ function openPlace(place){
 function closePlace(){$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
+// Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
+const placeShortcuts=document.createElement("div");
+placeShortcuts.className="place-shortcuts";
+placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
+[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"]].forEach(([label,place])=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="place-shortcut";
+  button.textContent=label;
+  button.addEventListener("click",()=>openPlace(place));
+  placeShortcuts.append(button);
+});
+$("world-bottom").prepend(placeShortcuts);
 const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
 buildings.forEach(([selector,place])=>{
   const building=document.querySelector(selector);
