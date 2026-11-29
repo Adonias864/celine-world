@@ -304,7 +304,7 @@ function openPlace(place){
   const roomRight=roomControls.querySelectorAll("button")[1];
   const moveRoom=direction=>{
     roomX=Math.max(8,Math.min(92,roomX+direction*2.8));
-    avatar.style.left=roomX+"%";
+    avatar.style.setProperty("left",roomX+"%","important");
     avatar.style.transform="translateX(-50%) scale(.78) scaleX("+ (direction<0?-1:1) +")";
     avatar.classList.add("room-walking");
   };
