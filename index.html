@@ -108,6 +108,23 @@
             <div class="world-sign">♡ BEM-VINDO À SUA CIDADE!</div>
           </div>
         </div>
+        <div id="place-overlay" class="place-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="place-title">
+          <div class="place-panel">
+            <div class="place-heading">
+              <div><span class="eyebrow">UM NOVO CANTINHO PARA DESCOBRIR</span><h2 id="place-title">Minha casinha</h2></div>
+              <button id="close-place" class="button button-light" type="button">← Voltar à cidade</button>
+            </div>
+            <p id="place-description" class="place-description">Entre, explore e divirta-se!</p>
+            <div id="place-scene" class="place-scene house-interior">
+              <div class="interior-window"></div><div class="interior-shelf">♡</div>
+              <div class="interior-rug"></div><div class="interior-sofa"><span></span></div>
+              <div class="interior-plant">✿</div><div class="interior-lamp">☼</div>
+            </div>
+            <p class="place-prompt">Toque em alguma coisa para interagir:</p>
+            <div id="place-items" class="place-items"></div>
+            <p id="place-feedback" class="place-feedback" aria-live="polite">✨ Que lugar especial!</p>
+          </div>
+        </div>
         <div class="world-bottom">
           <p id="world-hint">Use ← → ou A / D para caminhar. No celular, segure os botões.</p>
           <div class="touch-controls">
