@@ -275,3 +275,9 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
  .world-bottom .move-button{width:64px;height:58px;font-size:25px;touch-action:none!important}
  .room-walk-controls button{width:64px;height:56px}
 }
+
+/* Controles e arraste: evitar gestos nativos e deslocamentos visuais durante o toque. */
+.place-scene{touch-action:none!important}
+.room-interactive,.room-interactive *,.room-cat{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.room-dragging,.room-dragging:active{animation:none!important;transition:none!important;transform:none!important;filter:drop-shadow(0 4px 5px #0002)}
+.move-button,.room-walk-controls button{touch-action:none!important;-webkit-tap-highlight-color:transparent}
