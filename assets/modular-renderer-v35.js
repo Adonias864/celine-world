@@ -48,7 +48,8 @@ function expression(ctx,k,state,t,p){
  if(k==='boca'){
   const x=w/2,y=h*.48;
   ctx.strokeStyle='#934f4c';ctx.lineWidth=3.6;
-  if(e==='neutral')stroke(x-10,y-1,x,y+9,x+10,y-1);
+  if(!state.sleep&&(state.eating||state.drinking)){const opening=state.drinking?3:3+5*Math.abs(Math.sin(t/95));ellipse(x,y,state.drinking?5:9,opening,'#8c534f');}
+  else if(e==='neutral')stroke(x-10,y-1,x,y+9,x+10,y-1);
   else if(e==='sleepy')ellipse(x,y,5.5,4+(reducedMotion.matches?0:Math.sin(t/850)*1.2),'#8c534f');
   else if(e==='surprised'){ellipse(x,y,10,12,'#743e41');ellipse(x,y+5,5,3,'#e89394');}
   else if(e==='sad')stroke(x-15,y+7,x,y-14,x+15,y+7);
@@ -100,7 +101,7 @@ function frame(t){
   record.sit=approach(record.sit??0,sitting?1:0,dt);
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
-  const state={character,hair:character.hair,sleep,emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  const state={character,hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
   ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor'])draw(ctx,k,state,t);
