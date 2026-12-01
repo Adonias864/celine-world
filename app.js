@@ -607,7 +607,53 @@ const placeData={
   house2:{title:"Casa da Amizade",description:"Um cantinho perfeito para receber os amigos.",items:[["🛏️","Descansar","Um soninho gostoso para recuperar as energias. 😴"],["📚","Ler um livro","Era uma vez uma aventura maravilhosa... 📖"],["🎨","Pintar","Uma obra de arte está nascendo! 🎨"]]},
   house3:{title:"Casinha do Jardim",description:"Uma casa alegre pertinho das árvores.",items:[["🌼","Ver as flores","Que jardim colorido e cheiroso! 🌼"],["🐱","Fazer carinho","Miau! Você ganhou um novo amiguinho. 🐾"],["🍓","Fazer um lanche","Hummm, que delícia! 🍓"]]}
 };
-function openPlace(place){closeEmotionMenu();
+let roomWardrobeDialog=null;
+function closeRoomWardrobe(){roomWardrobeDialog?.remove();roomWardrobeDialog=null;}
+function openRoomWardrobe(actor,place){
+ closeRoomWardrobe();closeEmotionMenu();
+ const index=actorIndex(actor),character=characters[index];if(!character)return;
+ const dialog=document.createElement("dialog");roomWardrobeDialog=dialog;
+ dialog.style.cssText="width:min(740px,94vw);max-height:90dvh;border:0;border-radius:20px;padding:16px;background:#fff7fc;color:#594669;box-shadow:0 8px 40px #51334f66;overflow:auto";
+ dialog.setAttribute("aria-label","Guarda-roupa");
+ const title=document.createElement("h2");title.style.cssText="font-size:18px;margin:0 0 8px";title.textContent=(place==="shop"?"🛍️ Lojinha de roupas":"👗 Guarda-roupa")+" · "+(character.name||"Personagem");
+ const hint=document.createElement("p");hint.style.cssText="font-size:12px;margin:0 0 10px";hint.textContent="Experimente as peças e salve quando gostar do visual.";
+ const body=document.createElement("div");body.style.cssText="display:grid;grid-template-columns:minmax(100px,1fr) minmax(150px,2fr);gap:12px;align-items:start";
+ const preview=document.createElement("div");preview.style.cssText="height:clamp(125px,48dvh,260px);position:relative;overflow:hidden;background:#f2e3f3;border-radius:12px";
+ const model=document.createElement("div");model.className="world-player";model.style.cssText="position:absolute;left:50%;bottom:5px;transform:translateX(-50%);height:90%;width:45%;pointer-events:none";preview.append(model);
+ const choices=document.createElement("div");choices.style.cssText="display:grid;gap:8px";
+ const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap";
+ const cancel=document.createElement("button");cancel.className="button button-light";cancel.textContent="Cancelar";
+ const save=document.createElement("button");save.className="button button-primary";save.textContent="Vestir e salvar";
+ const message=document.createElement("p");message.style.cssText="font-size:12px;margin:6px 0";message.setAttribute("role","status");
+ const draft={...character,wardrobe:{...character.wardrobe}};
+ function refresh(){mountModular(model,draft);}
+ function render(){
+  choices.replaceChildren();
+  if(character.model!=="modular-v2"){message.textContent="Escolha o modelo Modular no estúdio para usar estas peças.";save.disabled=true;return;}
+  refresh();
+  if(!wardrobe.length){message.textContent="Nenhuma peça nova publicada. O visual original está disponível.";return;}
+  for(const part of [...new Set(wardrobe.map(v=>v.part))]){
+   const variants=wardrobe.filter(v=>v.part===part);
+   const label=document.createElement("label");label.className="field-label";label.textContent=variants[0].geometry.label||part.replaceAll("_"," ");
+   const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;overflow-x:auto;padding:3px";
+   const make=(id,name,image)=>{
+    const b=document.createElement("button");b.type="button";b.style.cssText="flex:0 0 76px;min-height:64px;border:2px solid #eadbe8;border-radius:10px;background:white;color:#594669;font-size:10px;padding:4px;display:grid;place-items:center;gap:3px";
+    b.setAttribute("aria-pressed",String((draft.wardrobe[part]||"")===id));if(b.getAttribute("aria-pressed")==="true")b.style.borderColor="#d86eae";
+    if(image){const im=document.createElement("img");im.src=image;im.alt="";im.style.cssText="width:42px;height:38px;object-fit:contain";b.append(im);}
+    const span=document.createElement("span");span.textContent=name;b.append(span);b.onclick=()=>{if(id)draft.wardrobe[part]=id;else delete draft.wardrobe[part];refresh();for(const item of row.children){item.style.borderColor="#eadbe8";item.setAttribute("aria-pressed","false");}b.style.borderColor="#d86eae";b.setAttribute("aria-pressed","true");};row.append(b);
+   };
+   make("","Original");variants.forEach(v=>make(v.id,v.name,v.image));choices.append(label,row);
+  }
+ }
+ cancel.onclick=closeRoomWardrobe;
+ save.onclick=async()=>{save.disabled=true;const previous=characters[index];const next={...previous,wardrobe:{...draft.wardrobe}};characters[index]=next;
+  try{await saveCharacters();document.querySelectorAll(".world-player").forEach(el=>{if(actorIndex(el)===index)applyWorldCharacter(next,el);});if(!creating&&selected===index){current={...next};updatePreview();}portableFeedback("Visual salvo! ♡");closeRoomWardrobe();}
+  catch(error){characters[index]=previous;message.textContent="Não foi possível salvar. Tente novamente.";save.disabled=false;}
+ };
+ dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
+ body.append(preview,choices);actions.append(cancel,save);dialog.append(title,hint,body,message,actions);immersiveWorld.append(dialog);dialog.showModal();render();wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog)render();});
+}
+function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
   document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
@@ -683,7 +729,7 @@ function openPlace(place){closeEmotionMenu();
   roomControls.className="room-walk-controls";
   roomControls.innerHTML='<span>ANDAR</span><button type="button" aria-label="Andar para a esquerda">◀</button><button type="button" aria-label="Andar para a direita">▶</button>';
   roomControls.innerHTML="";
-  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);roomControls.append(dropButton,roomRoster);
+  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);const wardrobeButton=document.createElement('button');wardrobeButton.type='button';wardrobeButton.textContent=place==='shop'?'🛍️ Roupas':'👗 Guarda-roupa';wardrobeButton.className='room-drop';wardrobeButton.style.cssText='width:auto;padding:0 10px;white-space:nowrap';wardrobeButton.onclick=()=>openRoomWardrobe(activeActor,place);roomControls.append(dropButton,wardrobeButton,roomRoster);
   let roomWalkVisual=null;
   const moveRoom=(direction,distance=2.8)=>{
     if(avatar.classList.contains("room-sitting")||avatar.classList.contains("room-sleeping"))stand();
@@ -779,7 +825,7 @@ function openPlace(place){closeEmotionMenu();
     const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet "+(place==="house3"?"room-fridge":"");
     cabinet.innerHTML=place==="house3"?"<span>❄️</span>":"<span>♡</span>";
     cabinet.setAttribute("aria-label",place==="house3"?"Geladeira":"Armário");
-    cabinet.addEventListener("click",()=>{const opened=cabinet.classList.toggle("opened");cabinet.innerHTML=opened?(place==="house3"?"<span>🍎 🥛</span>":"<span>👕 🧸</span>"):(place==="house3"?"<span>❄️</span>":"<span>♡</span>");feedback(opened?"Aberto!":"Fechado!");});
+    cabinet.addEventListener("click",()=>{const opened=cabinet.classList.toggle("opened");if(opened&&place==="house1")openRoomWardrobe(activeActor,place);cabinet.innerHTML=opened?(place==="house3"?"<span>🍎 🥛</span>":"<span>👕 🧸</span>"):(place==="house3"?"<span>❄️</span>":"<span>♡</span>");feedback(opened?"Aberto!":"Fechado!");});
     scene.append(cabinet);
   }
   const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+place;
@@ -847,7 +893,7 @@ function openPlace(place){closeEmotionMenu();
   restorePortable(scene);
   $("close-place").focus();
 }
-function closePlace(){closeEmotionMenu();$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+function closePlace(){closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
 // Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
