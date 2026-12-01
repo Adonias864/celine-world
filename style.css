@@ -469,3 +469,10 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .world-player.room-sitting .player-leg{height:24px;transform:rotate(-65deg);transform-origin:top center}
 .world-player[data-age="baby"].room-sitting .player-leg{height:13px}
 #age-options{flex-wrap:wrap}
+
+.cw-modular-canvas{display:none;position:absolute;pointer-events:none;left:50%;bottom:0;width:auto;height:112%;transform:translateX(-50%);max-width:none}
+.cw-modular>.cw-modular-canvas{display:block}
+.cw-modular>.player-hair,.cw-modular>.player-face,.cw-modular>.player-arm,.cw-modular>.player-leg,.cw-modular>.preview-hair,.cw-modular>.preview-face,.cw-modular>.preview-body,.cw-modular>.preview-arm,.cw-modular>.preview-leg{visibility:hidden}
+.cw-modular>.player-body{opacity:0}
+.avatar-preview.cw-modular>.cw-modular-canvas{height:110%;bottom:0}
+.cw-modular>.room-held,.cw-modular>.world-player-name,.cw-modular>.room-character-label{z-index:12}
