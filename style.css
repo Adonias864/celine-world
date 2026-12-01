@@ -590,3 +590,25 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="house2"] .room-wall-art{left:43%;top:10%;background:#fff5d8;border:5px solid #d9b489;border-radius:9px;box-shadow:0 4px #b59178}
 .place-scene[data-place="house2"] .room-window{left:9%;top:12%;background:linear-gradient(#a8d9ee 0 65%,#b3d9b1 66%);border-color:#fffaf2;border-radius:15px;box-shadow:0 4px #a9c5d7}
 #world-screen .place-scene[data-place="house2"] > .toy-box{scale:var(--room-scale,1);transform-origin:bottom center}
+
+/* Casinha do Jardim — cozinha e cantinho do gatinho */
+.place-scene[data-place="house3"] .room-wall{background:radial-gradient(ellipse at 9px 13px,#b4cf9a55 0 2px,transparent 3px) 0 0/26px 26px,linear-gradient(#f7fbe8,#d7e9c4)}
+.place-scene[data-place="house3"] .room-wall:after{height:12px;background:linear-gradient(#fff9ea 0 26%,#a5bf92 27% 42%,#e6efce 43% 80%,#91a77d 81%)}
+.place-scene[data-place="house3"] .room-floor{background:repeating-linear-gradient(90deg,#ecd3a8 0 47px,#ceb48f 48px 50px,#f2ddb9 51px 96px,#ceb48f 97px 99px)}
+.place-scene[data-place="house3"] .room-floor:before{background:repeating-linear-gradient(0deg,transparent 0 29px,#b99a6d40 30px 31px),linear-gradient(#97784a13,transparent)}
+.place-scene[data-place="house3"] .room-window{top:10%;left:9%;width:105px;height:80px;border:7px solid #fffdf0;border-radius:26px 26px 8px 8px;background:radial-gradient(circle at 75% 22%,#fff4aa 0 9px,transparent 10px),linear-gradient(#b6e1eb 0 53%,#9dcd8f 54% 74%,#7db785 75%);box-shadow:0 4px #a6bb96;overflow:visible}
+.place-scene[data-place="house3"] .room-window:before,.place-scene[data-place="house3"] .room-window:after{background:#fffdf0}
+.place-scene[data-place="house3"] .room-wall-art{top:10%;left:63%;background:#fff7d8;border:5px solid #d5b58c;border-radius:9px;box-shadow:0 4px #ad9674}
+.place-scene[data-place="house3"] .garden-table{right:13%;bottom:43px;width:122px;height:48px;border:2px solid #b79370;border-top:8px solid #f6dfb5;border-radius:18px 18px 8px 8px;background:linear-gradient(#e3bc8c,#cba272);box-shadow:0 5px #a98058;overflow:visible}
+.place-scene[data-place="house3"] .garden-table:before{content:"";position:absolute;top:3px;left:12%;right:12%;height:28px;border-radius:7px;background:repeating-conic-gradient(#f5f6d5 0 25%,#a9cb8a 0 50%) 0 0/12px 12px;opacity:.75;pointer-events:none}
+.place-scene[data-place="house3"] .garden-table:after{bottom:-20px;left:14px;width:8px;height:20px;border-radius:0 0 3px 3px;background:#ad875f;box-shadow:84px 0 #ad875f}
+.place-scene[data-place="house3"] .garden-table i,.place-scene[data-place="house3"] .garden-table b{position:relative;z-index:1}
+.place-scene[data-place="house3"] .garden-chair{left:39%;bottom:40px;width:49px;height:49px;border:4px solid #a4b882;border-bottom:9px solid #859d68;background:linear-gradient(#dce8ba,#c2d29a);border-radius:15px 15px 6px 6px;box-shadow:0 4px #809566}
+.place-scene[data-place="house3"] .garden-chair:before{content:"";position:absolute;bottom:0;left:1px;right:1px;height:12px;background:#efd5a3;border:1px solid #c7aa78;border-radius:5px;pointer-events:none}
+.place-scene[data-place="house3"] .garden-chair:after{background:#9ba979;box-shadow:26px 0 #9ba979}
+.place-scene[data-place="house3"] .room-fridge{left:29%;top:12%;height:99px;width:62px;border:2px solid #9ebbb2;border-radius:12px;background:linear-gradient(110deg,#f9ffef,#d6ebd6 70%,#bfd9be);box-shadow:4px 5px #9ab49d;transform-origin:top center}
+.place-scene[data-place="house3"] .room-fridge:not(.opened):before{content:"";position:absolute;top:32%;left:0;right:0;height:2px;background:#a8c6b2;pointer-events:none}
+.place-scene[data-place="house3"] .room-fridge:not(.opened):after{content:"";position:absolute;top:16%;right:6px;width:4px;height:12px;border-radius:3px;background:#9bb5aa;box-shadow:0 30px #9bb5aa;pointer-events:none}
+.place-scene[data-place="house3"] .room-fridge.opened{background:repeating-linear-gradient(#fff8dc 0 26px,#c7d0b1 27px 29px);border-left:9px solid #93b6a3}
+.place-scene[data-place="house3"] .cat-bed{left:10%;bottom:19px;width:83px;height:31px;border:4px solid #bf8ea4;border-radius:50%;background:radial-gradient(ellipse,#fbe7c9 0 44%,#e1a8c0 45% 68%,#bf8ea4 69%);box-shadow:0 5px #a87891;color:#c18aa3;line-height:20px}
+.place-scene[data-place="house3"] .room-rug{left:32%;width:36%;background:repeating-radial-gradient(ellipse,#eff5cb 0 7px,#b8d496 8px 12px,#eff5cb 13px 18px);border-color:#fffbe4}
