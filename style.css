@@ -777,7 +777,7 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 #cw-bench-1{left:480px;bottom:-12px;width:112px}#cw-bench-2{left:1320px;bottom:-12px;width:108px}.cw-city-bench:after{box-shadow:84px 0 #92735c}.world-town .house-three{left:1540px}
 
 /* v54: two separate seats, consistent actor scale */
-#cw-bench-1,#cw-bench-2{width:164px}#cw-bench-1{left:465px}#cw-bench-2{left:1310px}.cw-city-bench:after{box-shadow:140px 0 #92735c}#world-screen .world-viewport .world-player[data-city-bench]{scale:.95;transform-origin:bottom center}
+#cw-bench-1,#cw-bench-2{width:164px}#cw-bench-1{left:465px}#cw-bench-2{left:1310px}.cw-city-bench:after{box-shadow:140px 0 #92735c}
 
 /* Expansion district */
 .world-sky{width:2900px}.cw-town-extra{position:absolute;bottom:0;width:220px;height:180px;border:5px solid #fff4e5;border-radius:24px 24px 5px 5px;background:#f7d8b8;box-shadow:0 5px #b6a18b;cursor:pointer;pointer-events:auto;z-index:4;text-align:center;color:#62526c}.cw-town-extra strong{display:block;background:#fff6e8;border-radius:12px;padding:9px;margin:12px}.cw-town-extra span{display:block;font-size:64px;margin-top:12px}.cw-town-park{left:1810px;background:#b7df9b}.cw-town-market{left:2070px;background:#f5c49c}.cw-town-salon{left:2330px;background:#e5c3ee}.cw-town-pets{left:2590px;background:#b7dfe4}
@@ -816,7 +816,7 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-district-map:has(.cw-art-island){width:min(98vw,850px);max-width:98vw;padding:6px;box-sizing:border-box}.cw-art-island{width:100%;height:min(82vw,76dvh);max-height:none;aspect-ratio:auto;overflow:hidden;touch-action:none!important}.cw-island-rotor{width:min(96%,72dvh);max-width:none;touch-action:none!important}.cw-island-zone{touch-action:none!important}.cw-island-rotor.dragging{transition:none!important}.cw-planet-controls{padding:4px}.cw-district-map:has(.cw-art-island) header{margin-bottom:4px}
 
 /* v66 centered large stationary map */
-.cw-district-map:has(.cw-art-island){position:fixed;inset:0;margin:auto!important;width:min(96vw,1100px);max-width:96vw;max-height:96dvh;height:fit-content;padding:10px;box-sizing:border-box}.cw-art-island{display:flex!important;align-items:center;justify-content:center;width:100%;height:min(78dvh,95vw);max-height:none;margin:0 auto;box-sizing:border-box;cursor:default;touch-action:manipulation!important}.cw-island-rotor{flex:none;width:min(100%,78dvh);height:auto;aspect-ratio:1;margin:auto;transform:none!important;transition:none!important}.cw-island-zone{touch-action:manipulation!important}.cw-planet-controls{justify-content:center;padding:8px;font-weight:700}.cw-island-cloud{opacity:.9;animation:cw-cloud-wide 9s ease-in-out infinite alternate}.cloud-two{animation-delay:-4.5s}@keyframes cw-cloud-wide{from{transform:translate(-12px,3px)}to{transform:translate(45px,-9px)}}#world-screen .world-viewport .world-player[data-city-bench]{scale:none!important;transform-origin:bottom center}.world-sky .world-player[data-city-bench]>.cw-modular-canvas{height:112%!important;width:auto!important;max-width:none!important}
+.cw-district-map:has(.cw-art-island){position:fixed;inset:0;margin:auto!important;width:min(96vw,1100px);max-width:96vw;max-height:96dvh;height:fit-content;padding:10px;box-sizing:border-box}.cw-art-island{display:flex!important;align-items:center;justify-content:center;width:100%;height:min(78dvh,95vw);max-height:none;margin:0 auto;box-sizing:border-box;cursor:default;touch-action:manipulation!important}.cw-island-rotor{flex:none;width:min(100%,78dvh);height:auto;aspect-ratio:1;margin:auto;transform:none!important;transition:none!important}.cw-island-zone{touch-action:manipulation!important}.cw-planet-controls{justify-content:center;padding:8px;font-weight:700}.cw-island-cloud{opacity:.9;animation:cw-cloud-wide 9s ease-in-out infinite alternate}.cloud-two{animation-delay:-4.5s}@keyframes cw-cloud-wide{from{transform:translate(-12px,3px)}to{transform:translate(45px,-9px)}}.world-sky .world-player[data-city-bench]>.cw-modular-canvas{height:112%!important;width:auto!important;max-width:none!important}
 @media(prefers-reduced-motion:reduce){.cw-island-cloud{animation:none}}
 
 /* v67 desktop street proportions */
@@ -859,3 +859,8 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="house2"] .cw-street-door{right:3%;background:linear-gradient(90deg,#a3c8df,#d5e9f5,#a3c8df)}
 .place-scene[data-place="house3"] .cw-street-door{right:3%;background:linear-gradient(90deg,#d6b98d,#f4dfb6,#d6b98d)}
 .place-scene[data-place="park"] .cw-street-door{right:3%;bottom:12%;height:38%;background:linear-gradient(90deg,#b6d9a5,#e0efbf,#b6d9a5)}
+
+/* v86: compact two-seat benches, consistent actor scale */
+#world-screen .world-town #cw-bench-1,#world-screen .world-town #cw-bench-2{width:132px;height:48px}
+#world-screen .world-town .cw-city-bench:before{height:13px;bottom:7px}
+#world-screen .world-town .cw-city-bench:after{height:13px;width:7px;box-shadow:107px 0 #92735c}
