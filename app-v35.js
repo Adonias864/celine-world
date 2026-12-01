@@ -547,7 +547,21 @@ function consumeFood(actor,text,id){
  effect.className="cw-food-effect";effect.textContent=text;effect.setAttribute("aria-hidden","true");
  immersiveWorld.append(effect);
  if(p){effect.style.left=p.x+"px";effect.style.top=p.y+"px";}
- effect.animate?.([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) scale(.55)",opacity:1,offset:.65},{transform:"translate(-50%,-50%) scale(.1)",opacity:0}],{duration:1150,fill:"forwards"});
+ if(drink){
+  effect.textContent="";
+  effect.classList.add("cw-drink-glass");
+  effect.innerHTML='<span class="cw-drink-liquid"></span>';
+  if(p){effect.style.left=(p.x+12)+"px";effect.style.top=(p.y+9)+"px";}
+  effect.animate?.([
+   {transform:"translate(-50%,-50%) rotate(0deg)",offset:0},
+   {transform:"translate(-65%,-72%) rotate(-48deg)",offset:.20},
+   {transform:"translate(-65%,-72%) rotate(-65deg)",offset:.78},
+   {transform:"translate(-50%,-30%) rotate(0deg)",offset:1}
+  ],{duration:1150,fill:"forwards"});
+  effect.querySelector(".cw-drink-liquid").animate?.([{height:"82%"},{height:"82%",offset:.2},{height:"0%",offset:.78},{height:"0%"}],{duration:1150,fill:"forwards"});
+ }else{
+  effect.animate?.([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) scale(.55)",opacity:1,offset:.65},{transform:"translate(-50%,-50%) scale(.1)",opacity:0}],{duration:1150,fill:"forwards"});
+ }
  portableFeedback(drink?"Glup, glup! 🥛":"Nhac, nhac! 🍓");
  setTimeout(()=>{
   effect.remove();actor.classList.remove(cls);
