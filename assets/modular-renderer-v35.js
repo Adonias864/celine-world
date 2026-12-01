@@ -1,10 +1,26 @@
 import {chosenVariant} from './wardrobe.js';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
-const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
+const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":207}};
 const parts=Object.fromEntries(Object.entries(baseParts).map(([k,p])=>[k,{...p,...editorOverrides[k]}]));
 const imgs=Object.fromEntries(Object.entries(assets).map(([k,v])=>{const i=new Image();i.src=v;return [k,i]}));
 const ready=Promise.all(Object.values(imgs).map(i=>i.decode())).then(()=>true).catch(()=>false);
+// The original head PNG contains a permanent open mouth. Remove it once,
+ // reconstructing the skin from the neighboring pixels, then draw all mouths separately.
+let cleanHead=null;
+function headWithoutMouth(){
+ if(cleanHead)return cleanHead;
+ const im=imgs.cabeca;if(!im.naturalWidth)return im;
+ const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+ const g=c.getContext('2d');g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+ const x0=Math.round(c.width*.438),x1=Math.round(c.width*.562),y0=Math.round(c.height*.625),y1=Math.round(c.height*.745);
+ for(let y=y0+1;y<y1;y++)for(let x=x0+1;x<x1;x++){
+  const f=(y-y0)/(y1-y0),i=(y*c.width+x)*4,above=(y0*c.width+x)*4,below=(y1*c.width+x)*4;
+  for(let k=0;k<3;k++)a[i+k]=Math.round(a[above+k]*(1-f)+a[below+k]*f);
+ }
+ g.putImageData(d,0,0);cleanHead=c;return c;
+}
 const sprites=new Map();
 const variantImages=new Map();
 function variantImage(v){if(!variantImages.has(v.image)){const i=new Image();i.src=v.image;variantImages.set(v.image,i);}return variantImages.get(v.image);}
@@ -14,7 +30,7 @@ const approach=(a,b,dt)=>a+(b-a)*(1-Math.exp(-dt/85));
 // Each expression has independent eyes, eyebrows and mouth.
 function expression(ctx,k,state,t,p){
  const e=state.sleep?'sleepy':state.emotion||'neutral';
- if(e==='neutral'&&!state.blink)return false;
+ if(e==='neutral'&&!state.blink&&k!=='boca')return false;
  const w=p.w,h=p.h;ctx.save();ctx.translate(-w*p.px/100,-h*p.py/100);
  ctx.strokeStyle='#62413b';ctx.fillStyle='#62413b';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3.6;
  const stroke=(x,y,cx,cy,x2,y2)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(cx,cy,x2,y2);ctx.stroke();};
@@ -45,10 +61,11 @@ function expression(ctx,k,state,t,p){
   }
   ctx.restore();return true;
  }
- if(k==='boca'&&e!=='neutral'){
+ if(k==='boca'){
   const x=w/2,y=h*.48;
   ctx.strokeStyle='#934f4c';ctx.lineWidth=3.6;
-  if(e==='sleepy')ellipse(x,y,5.5,4+(reducedMotion.matches?0:Math.sin(t/850)*1.2),'#8c534f');
+  if(e==='neutral')stroke(x-10,y-1,x,y+9,x+10,y-1);
+  else if(e==='sleepy')ellipse(x,y,5.5,4+(reducedMotion.matches?0:Math.sin(t/850)*1.2),'#8c534f');
   else if(e==='surprised'){ellipse(x,y,10,12,'#743e41');ellipse(x,y+5,5,3,'#e89394');}
   else if(e==='sad')stroke(x-15,y+7,x,y-14,x+15,y+7);
   else if(e==='angry')stroke(x-13,y+2,x,y-2,x+13,y+2);
@@ -70,8 +87,8 @@ function draw(ctx,k,state,t,grouped=false){
  ctx.save();ctx.translate(p.x+x,p.y+y);
  if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
  if(expression(ctx,k,state,t,p)){ctx.restore();return;}
- const candidate=v&&variantImage(v);const i=candidate?.naturalWidth?candidate:imgs[k];
- if(i?.naturalWidth){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
+ const candidate=v&&variantImage(v);const i=k==='cabeca'?headWithoutMouth():candidate?.naturalWidth?candidate:imgs[k];
+ if(i&&(i.naturalWidth||i.width)){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
  ctx.restore();
 }
 function leg(ctx,side,state,t){
@@ -109,7 +126,7 @@ function frame(t){
 }
 requestAnimationFrame(frame);
 export function mountModular(host,character){
- host.dataset.faceRenderer='35';
+ host.dataset.faceRenderer='36';
  const enabled=character.model==='modular-v2';
  if(!enabled){sprites.delete(host);host.querySelector('.cw-modular-canvas')?.remove();host.classList.remove('cw-modular');return;}
  let canvas=host.querySelector('.cw-modular-canvas');
