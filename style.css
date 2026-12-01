@@ -511,3 +511,9 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 @keyframes cw-sleep-float{0%{opacity:0;transform:translate(0,0) scale(.7)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(35px,-36px) scale(1.4)}}
 @media(prefers-reduced-motion:reduce){.cw-sleep-zzz i{animation:none;opacity:1}.cw-sleep-zzz i:nth-child(2){left:15px;bottom:12px}.cw-sleep-zzz i:nth-child(3){left:28px;bottom:23px}}
 .room-sleeping:not(.cw-modular) .player-mouth{border-radius:50%!important;width:6px!important;height:5px!important;background:#8c534f!important}
+
+/* Postura sentada frontal do modelo clássico. */
+.room-avatar.room-sitting:not(.cw-modular) .player-leg{height:24px;transform:none!important;transform-origin:top center}
+.room-avatar.room-sitting:not(.cw-modular) .player-leg.leg-a{translate:-2px 0}
+.room-avatar.room-sitting:not(.cw-modular) .player-leg.leg-b{translate:2px 0}
+.room-avatar[data-age="baby"].room-sitting:not(.cw-modular) .player-leg{height:13px}
