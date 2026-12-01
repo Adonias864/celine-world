@@ -924,7 +924,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const roomReleases=[];
   const releaseRoom=e=>roomReleases.forEach(fn=>fn(e));
   const roomKey=event=>{
-    if($("place-overlay").classList.contains("hidden"))return;
+    if($("place-overlay").classList.contains("hidden")||scene.querySelector(".cw-bathroom"))return;
     if(["ArrowLeft","a","A"].includes(event.key)){event.preventDefault();moveRoom(-1);}
     if(["ArrowRight","d","D"].includes(event.key)){event.preventDefault();moveRoom(1);}
   };
@@ -944,13 +944,14 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
-    let bath=null,bathTimer=null,bathFrame=null,bathActor=null,previous=null;
+    let bath=null,bathTimer=null,bathFrame=null,bathActor=null,previous=null,bathWalkFrame=null,bathKey=null;
     const stopHygiene=()=>{
       clearTimeout(bathTimer);bathTimer=null;cancelAnimationFrame(bathFrame);bathFrame=null;
       bath?.classList.remove("cw-bathing","cw-brushing","cw-combing");
       bath?.querySelector(".cw-bath-fx")?.replaceChildren();
     };
     const closeBath=()=>{
+      cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;if(bathKey)window.removeEventListener("keydown",bathKey);bathKey=null;
       stopHygiene();
       if(bathActor&&previous){bathActor.style.cssText=previous.style;bathActor.className=previous.className;bathActor.dataset.emotion=previous.emotion;scene.append(bathActor);}
       bath?.remove();bath=null;bathActor=null;previous=null;
@@ -965,10 +966,20 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
       scene.append(bath);bath.append(bathActor);
       bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
       bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
-      const moveActor=x=>bathActor.style.setProperty("left",x+"%","important");
+      const moveActor=x=>bathActor.style.setProperty("left",Math.max(9,Math.min(91,x))+"%","important");
+      const walkTo=x=>{
+        stopHygiene();cancelAnimationFrame(bathWalkFrame);
+        const target=Math.max(9,Math.min(91,x));let last=null;
+        bathActor.classList.add("room-walking");
+        const frame=now=>{if(!bath||!bathActor)return;const current=parseFloat(bathActor.style.left)||49,delta=target-current,step=Math.min(32,last===null?16:now-last)*.055;last=now;if(Math.abs(delta)<=step){moveActor(target);bathActor.classList.remove("room-walking");bathWalkFrame=null;return;}moveActor(current+Math.sign(delta)*step);bathWalkFrame=requestAnimationFrame(frame);};bathWalkFrame=requestAnimationFrame(frame);
+      };
+      bath.addEventListener("pointerdown",e=>{if(e.target.closest("button,.cw-bath-actions"))return;const r=bath.getBoundingClientRect();if(e.clientY<r.top+r.height*.48)return;e.stopPropagation();walkTo((e.clientX-r.left)/r.width*100);});
+      bathKey=e=>{if(!bath)return;const d=["ArrowLeft","a","A"].includes(e.key)?-1:["ArrowRight","d","D"].includes(e.key)?1:0;if(d){e.preventDefault();walkTo((parseFloat(bathActor.style.left)||49)+d*12);}};window.addEventListener("keydown",bathKey);
+      const controls=document.createElement("div");controls.className="cw-bath-walk";controls.innerHTML='<button type="button" aria-label="Andar para esquerda">◀</button><button type="button" aria-label="Andar para direita">▶</button>';bath.append(controls);controls.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>walkTo((parseFloat(bathActor.style.left)||49)+(i?15:-15)));
+
       const action=type=>{
         if(type==="back"){closeBath();return;}
-        stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
+        cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;bathActor.classList.remove("room-walking");stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
         const cls=type==="shower"?"cw-bathing":type==="brush"?"cw-brushing":"cw-combing";
         bath.classList.add(cls);moveActor(type==="shower"?77:40);
         if(type==="shower"){
