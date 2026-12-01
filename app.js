@@ -398,7 +398,7 @@ function dragPointer(el,{start,move,end,cancel}){
   });
   el.addEventListener("pointermove",e=>{
     if(e.pointerId!==id)return;
-    e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;move(e);
+    e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;if(isActor&&!tapMoved)return;move(e);
     if(isActor&&el.closest("#world-viewport")){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
     if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
       lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
@@ -412,18 +412,30 @@ function dragPointer(el,{start,move,end,cancel}){
 }
 const city=$("world-viewport"),cityPlayer=$("world-player"),sky=city.querySelector(".world-sky");
 let cityGrabX=0,cityGrabY=0,panX=0,panScroll=0,cityMoved=false,cityStartX=0,cityStartY=0;
+function dragActorTo(actor,container,left,top,percent=false){
+ const r=actor.getBoundingClientRect(),b=container.getBoundingClientRect();
+ const dx=left-r.left,dy=top-r.top;
+ const maxX=Math.max(0,b.width-r.width),maxY=Math.max(0,b.height-r.height);
+ const correctedX=clamp(left-b.left,0,maxX)-(r.left-b.left);
+ const correctedY=clamp(top-b.top,0,maxY)-(r.top-b.top);
+ const nextLeft=actor.offsetLeft+correctedX;
+ const nextBottom=container.clientHeight-actor.offsetTop-actor.offsetHeight-correctedY;
+ actor.style.setProperty("left",percent?(nextLeft/Math.max(1,container.clientWidth)*100)+"%":nextLeft+"px",percent?"important":"");
+ actor.style.setProperty("bottom",nextBottom+"px",percent?"important":"");
+ return nextLeft;
+}
 function bindCityCompanion(el,index){
  let gx=0,gy=0,sx=0,sy=0,moved=false;
  dragPointer(el,{
  start:e=>{const r=el.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=false;$("world-character").value=String(index);el.classList.add("cw-grabbed");},
- move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5||Math.abs(el.offsetLeft-(e.clientX-sky.getBoundingClientRect().left-gx))>2)moved=true;const r=sky.getBoundingClientRect();el.style.left=clamp(e.clientX-r.left-gx,0,sky.clientWidth-el.offsetWidth)+"px";el.style.bottom=clamp(r.bottom-e.clientY+gy-el.offsetHeight,0,sky.clientHeight-el.offsetHeight)+"px";},
+ move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5||Math.abs(el.offsetLeft-(e.clientX-sky.getBoundingClientRect().left-gx))>2)moved=true;const r=sky.getBoundingClientRect();dragActorTo(el,sky,e.clientX-gx,e.clientY-gy);},
  end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
  cancel:()=>el.classList.remove("cw-grabbed")
  });
 }
 dragPointer(cityPlayer,{
   start:e=>{stopWorldMove();$("world-character").value="0";const r=cityPlayer.getBoundingClientRect();cityGrabX=e.clientX-r.left;cityGrabY=e.clientY-r.top;cityStartX=e.clientX;cityStartY=e.clientY;cityMoved=false;cityPlayer.classList.add("cw-grabbed");},
-  move:e=>{if(Math.hypot(e.clientX-cityStartX,e.clientY-cityStartY)>5||Math.abs(worldX-(e.clientX-sky.getBoundingClientRect().left-cityGrabX))>2)cityMoved=true;const r=sky.getBoundingClientRect();worldX=clamp(e.clientX-r.left-cityGrabX,0,sky.clientWidth-cityPlayer.offsetWidth);cityPlayer.style.left=worldX+"px";cityPlayer.style.bottom=clamp(r.bottom-e.clientY+cityGrabY-cityPlayer.offsetHeight,0,sky.clientHeight-cityPlayer.offsetHeight)+"px";},
+  move:e=>{if(Math.hypot(e.clientX-cityStartX,e.clientY-cityStartY)>5||Math.abs(worldX-(e.clientX-sky.getBoundingClientRect().left-cityGrabX))>2)cityMoved=true;const r=sky.getBoundingClientRect();worldX=dragActorTo(cityPlayer,sky,e.clientX-cityGrabX,e.clientY-cityGrabY);},
   end:e=>{cityPlayer.classList.remove("cw-grabbed");if(!cityMoved)return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
   cancel:()=>cityPlayer.classList.remove("cw-grabbed")
 });
@@ -631,8 +643,8 @@ function openPlace(place){closeEmotionMenu();
     scene.append(actor);roomActors.set(index,actor);activeActor=actor;renderPortableHand(actor);
     let gx=0,gy=0;
     extraReleases.push(dragPointer(actor,{
-      start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left-r.width/2;gy=e.clientY-r.bottom;actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";actor.classList.add("cw-grabbed");},
-      move:e=>{const b=scene.getBoundingClientRect();actor.style.setProperty("left",clamp((e.clientX-gx-b.left)/b.width*100,8,92)+"%","important");actor.style.setProperty("bottom",clamp(b.bottom-e.clientY+gy,0,Math.max(0,b.height-actor.getBoundingClientRect().height))+"px","important");},
+      start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;actor.classList.add("cw-grabbed");},
+      move:e=>{if(actor.matches(".room-sitting,.room-sleeping")){actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";}dragActorTo(actor,scene,e.clientX-gx,e.clientY-gy,true);},
       end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target){const b=scene.getBoundingClientRect(),r=target.getBoundingClientRect(),sleep=target.matches(".room-bed");actor.style.setProperty("left",clamp((r.left+r.width/2-b.left)/b.width*100,8,92)+"%","important");actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.3)+"px","important");actor.classList.add(sleep?"room-sleeping":"room-sitting");if(sleep)actor.style.transform="translateX(-50%) scale(.65) rotate(90deg)";}},
       cancel:()=>actor.classList.remove("cw-grabbed")
     }));
@@ -665,8 +677,8 @@ function openPlace(place){closeEmotionMenu();
   };
   let grabX=0,grabY=0;
   const releaseAvatar=dragPointer(avatar,{
-    start:e=>{activeActor=avatar;stopRoomWalk();const r=avatar.getBoundingClientRect();const center=r.left+r.width/2,feet=r.bottom;stand();grabX=e.clientX-center;grabY=e.clientY-feet;avatar.classList.add("cw-grabbed");},
-    move:e=>{const b=scene.getBoundingClientRect();roomX=clamp((e.clientX-grabX-b.left)/b.width*100,8,92);avatar.style.setProperty("left",roomX+"%","important");avatar.style.setProperty("bottom",clamp(b.bottom-e.clientY+grabY,0,Math.max(0,b.height-avatar.getBoundingClientRect().height))+"px","important");},
+    start:e=>{activeActor=avatar;stopRoomWalk();const r=avatar.getBoundingClientRect();grabX=e.clientX-r.left;grabY=e.clientY-r.top;avatar.classList.add("cw-grabbed");},
+    move:e=>{if(avatar.matches(".room-sitting,.room-sleeping")){avatar.classList.remove("room-sitting","room-sleeping");avatar.style.transform="translateX(-50%) scale(.78)";}roomX=dragActorTo(avatar,scene,e.clientX-grabX,e.clientY-grabY,true)/Math.max(1,scene.clientWidth)*100;},
     end:e=>{avatar.classList.remove("cw-grabbed");const b=avatar.getBoundingClientRect();const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>{const r=o.getBoundingClientRect();return hit(b.left+b.width/2,b.bottom-15,r)||hit(e.clientX,e.clientY,r);});if(target)pose(target,target.matches(".room-bed"));},
     cancel:()=>avatar.classList.remove("cw-grabbed")
   });
