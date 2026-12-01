@@ -333,6 +333,7 @@ function resizeRoomContents(){
  const scale=Math.max(1,Math.min(2.7,w/540,h/250));
  scaledRoom.style.setProperty("--room-scale",String(scale));
  scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22));
+ scaledRoom._syncTableLamp?.();
 }
 if(typeof ResizeObserver==="function")new ResizeObserver(resizeRoomContents).observe(scaledRoom);
 window.addEventListener("resize",resizeRoomContents);
@@ -669,6 +670,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"><i></i><b></b></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[place]||roomScenes.house1;
+  scene._syncTableLamp=null;
   const tableLamp=scene.querySelector(".luna-table-lamp");
   if(tableLamp){
     const table=tableLamp.parentElement;
@@ -900,18 +902,22 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   if(tableLamp){
     const table=scene.querySelector(".room-nightstand");
     const b=scene.getBoundingClientRect(),r=table.getBoundingClientRect();
-    const lamp=tableLamp.getBoundingClientRect();
     tableLamp.style.left=(r.left+r.width/2-b.left-tableLamp.offsetWidth/2)+"px";
     tableLamp.style.bottom=(b.bottom-r.top)+"px";
     let dx=0,dy=0,sx=0,sy=0,moved=false;
+    let docked=layout.tableLampDocked===true||!Array.isArray(layout.tableLamp);
     const apply=()=>{tableLamp.style.translate=dx+"px "+dy+"px";};
     if(Array.isArray(layout.tableLamp)){dx=layout.tableLamp[0]*scene.clientWidth;dy=layout.tableLamp[1]*scene.clientHeight;apply();}
+    const snap=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();dx+=(t.left+t.width/2)-(l.left+l.width/2);dy+=t.top-l.bottom;apply();};
+    const nearTable=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();const center=l.left+l.width/2,tolerance=Math.max(12,t.height*.42);return center>=t.left-l.width*.25&&center<=t.right+l.width*.25&&l.bottom>=t.top-tolerance&&l.bottom<=t.bottom+tolerance;};
+    const persist=()=>{layout.tableLampDocked=docked;layout.tableLamp=[dx/Math.max(1,scene.clientWidth),dy/Math.max(1,scene.clientHeight)];saveLayout();};
+    scene._syncTableLamp=()=>{if(docked){snap();persist();}};
     const toggle=()=>{const lit=tableLamp.classList.toggle("lit");tableLamp.setAttribute("aria-pressed",String(lit));feedback(lit?"Abajur aceso!":"Abajur apagado!");};
     let oldX=0,oldY=0,bounds;
     extraReleases.push(dragPointer(tableLamp,{
       start:e=>{sx=e.clientX;sy=e.clientY;oldX=dx;oldY=dy;moved=false;const r=tableLamp.getBoundingClientRect(),b=scene.getBoundingClientRect();bounds={minX:oldX+b.left-r.left,maxX:oldX+b.right-r.right,minY:oldY+b.top-r.top,maxY:oldY+b.bottom-r.bottom};},
       move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;if(!moved)return;dx=clamp(oldX+e.clientX-sx,Math.min(oldX,bounds.minX),Math.max(oldX,bounds.maxX));dy=clamp(oldY+e.clientY-sy,Math.min(oldY,bounds.minY),Math.max(oldY,bounds.maxY));apply();},
-      end:()=>{if(!moved)toggle();else{layout.tableLamp=[dx/Math.max(1,scene.clientWidth),dy/Math.max(1,scene.clientHeight)];saveLayout();feedback("Abajur movido!");}},
+      end:()=>{if(!moved)toggle();else{docked=nearTable();if(docked)snap();persist();feedback(docked?"Abajur encaixado na cômoda!":"Abajur movido!");}},
       cancel:()=>{dx=oldX;dy=oldY;apply();}
     }));
     tableLamp.addEventListener("click",e=>{if(e.detail===0)toggle();});
@@ -928,7 +934,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
       if(object.animate)object.animate([{filter:"brightness(1)"},{filter:"brightness(1.35) drop-shadow(0 0 8px white)"},{filter:"brightness(1)"}],{duration:450});
       $("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;
     };
-    const render=()=>{object.style.translate=x+"px "+y+"px";};
+    const render=()=>{object.style.translate=x+"px "+y+"px";if(object.matches(".room-nightstand"))scene._syncTableLamp?.();};
     if(Array.isArray(layout[index])){x=Number(layout[index][0])*scene.clientWidth||0;y=Number(layout[index][1])*scene.clientHeight||0;render();}
     object.addEventListener("pointerdown",event=>{
       if(pointer!==null || event.button!==0)return;
@@ -973,6 +979,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   $("place-overlay").classList.remove("hidden");
   // Restaura coordenadas somente após o cenário ficar visível.
   scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&!o.matches(".room-window")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
+  scene._syncTableLamp?.();
   restorePortable(scene);
   $("close-place").focus();
 }
