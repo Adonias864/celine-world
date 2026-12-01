@@ -1164,10 +1164,30 @@ buildings.forEach(([selector,place])=>{
   building.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlace(place);}});
 });
 $("world-action").addEventListener("click",()=>{
-  const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"}];
+  const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"},{x:1920,place:"park"},{x:2180,place:"market"},{x:2440,place:"salon"},{x:2700,place:"pets"}];
   const nearest=spots.reduce((best,item)=>Math.abs(worldX-item.x)<Math.abs(worldX-best.x)?item:best);
   if(Math.abs(worldX-nearest.x)<150)openPlace(nearest.place);
   else $("world-hint").textContent="✨ Caminhe até uma casa ou à lojinha e toque no prédio para entrar!";
 });
 
 const dayButton=document.createElement("button");dayButton.type="button";dayButton.className="button button-light";dayButton.textContent="☀️ Dia";let night=false;function toggleCityTime(){night=!night;sky.classList.toggle("cw-night",night);dayButton.textContent=night?"🌙 Noite":"☀️ Dia";}dayButton.onclick=toggleCityTime;(document.querySelector(".world-actions")||document.querySelector(".world-bottom")).append(dayButton);setInterval(()=>{if(!$("world-screen").classList.contains("hidden"))toggleCityTime();},180000);
+
+/* Pets follow their owners, without intercepting character dragging. */
+const cityPets=new Map();
+function syncCityPets(){
+ if($("world-screen").classList.contains("hidden")||!$("place-overlay").classList.contains("hidden"))return;
+ const active=new Set();
+ for(const actor of sky.querySelectorAll(".world-player")){
+   const idx=actorIndex(actor),kind=characters[idx]?.pet;
+   if(!kind)continue;
+   active.add(idx);let pet=cityPets.get(idx);
+   if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet";pet.innerHTML='<i class="pet-tail"></i><i class="pet-body"></i><i class="pet-head"><b></b><b></b><em></em></i><i class="pet-paws"></i>';sky.append(pet);cityPets.set(idx,pet);}
+   pet.dataset.kind=kind==="🐱"?"cat":"dog";
+   const r=actor.getBoundingClientRect(),b=sky.getBoundingClientRect();
+   const x=Math.max(0,Math.min(sky.clientWidth-48,r.left-b.left-35)),y=Math.max(8,b.bottom-r.bottom+4);
+   const moving=Math.abs((Number(pet.dataset.x)||x)-x)>2;
+   pet.classList.toggle("pet-moving",moving);pet.dataset.x=String(x);pet.style.left=x+"px";pet.style.bottom=y+"px";
+ }
+ for(const [idx,pet] of cityPets)if(!active.has(idx)){pet.remove();cityPets.delete(idx);}
+}
+setInterval(syncCityPets,90);
