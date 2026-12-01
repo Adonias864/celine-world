@@ -1227,15 +1227,7 @@ const planetGrid=mapDialog.querySelector(".cw-map-grid");
 planetGrid.classList.add("cw-planet","cw-art-island");
 planetGrid.innerHTML='<div class="cw-island-rotor"><img draggable="false" alt="Mapa ilustrado de Celine World" src="https://i.imgur.com/4VOzAcc.png"><div class="cw-island-water"></div><div class="cw-island-spark spark-one"></div><div class="cw-island-spark spark-two"></div></div><div class="cw-island-cloud cloud-one"></div><div class="cw-island-cloud cloud-two"></div>';
 const rotor=planetGrid.querySelector(".cw-island-rotor");
-for(const [key,d] of Object.entries(districts)){const b=document.createElement("button");b.type="button";b.className="cw-island-zone zone-"+key;b.setAttribute("aria-label",d.name);b.title=d.name;b.onclick=()=>{if(!planetMoved)travelDistrict(key);};rotor.append(b);}
-let planetAngle=0,planetDrag=null,planetMoved=false;
-function drawPlanet(){rotor.style.transform="rotate("+planetAngle+"deg)";}
-planetGrid.addEventListener("pointerdown",e=>{if(e.button!==0)return;const r=planetGrid.getBoundingClientRect();planetDrag={x:e.clientX,y:e.clientY,lastAngle:Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2),id:e.pointerId};planetMoved=false;rotor.classList.add("dragging");});
-planetGrid.addEventListener("pointermove",e=>{if(!planetDrag||e.pointerId!==planetDrag.id)return;const dx=e.clientX-planetDrag.x,dy=e.clientY-planetDrag.y;if(Math.hypot(dx,dy)>4){planetMoved=true;if(!planetGrid.hasPointerCapture(e.pointerId))planetGrid.setPointerCapture(e.pointerId);}if(planetMoved){const r=planetGrid.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const angle=Math.atan2(e.clientY-cy,e.clientX-cx);let delta=angle-planetDrag.lastAngle;if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;planetAngle+=delta*180/Math.PI;planetDrag.lastAngle=angle;drawPlanet();}});
-function finishPlanet(e){planetDrag=null;rotor.classList.remove("dragging");if(planetGrid.hasPointerCapture(e.pointerId))planetGrid.releasePointerCapture(e.pointerId);}
-planetGrid.addEventListener("pointerup",finishPlanet);planetGrid.addEventListener("pointercancel",finishPlanet);
-planetGrid.addEventListener("click",e=>{if(planetMoved){e.preventDefault();e.stopImmediatePropagation();planetMoved=false;}},true);
-const planetControls=document.createElement("div");planetControls.className="cw-planet-controls";planetControls.innerHTML='<button type="button" aria-label="Girar para esquerda">‹</button><span>Arraste para girar · toque no bairro</span><button type="button" aria-label="Girar para direita">›</button>';mapDialog.append(planetControls);
-planetControls.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{planetAngle+=(i?1:-1)*90;drawPlanet();});
-mapButton.addEventListener("click",()=>{planetGrid.classList.toggle("planet-night",sky.classList.contains("cw-night"));planetMoved=false;rotor.querySelectorAll(".cw-island-zone").forEach(b=>b.classList.toggle("current",b.classList.contains("zone-"+district)));drawPlanet();});
-drawPlanet();
+for(const [key,d] of Object.entries(districts)){const b=document.createElement("button");b.type="button";b.className="cw-island-zone zone-"+key;b.setAttribute("aria-label",d.name);b.title=d.name;b.onclick=()=>travelDistrict(key);rotor.append(b);}
+
+const planetControls=document.createElement("div");planetControls.className="cw-planet-controls";planetControls.textContent="Toque no bairro que deseja visitar";mapDialog.append(planetControls);
+mapButton.addEventListener("click",()=>{planetGrid.classList.toggle("planet-night",sky.classList.contains("cw-night"));rotor.querySelectorAll(".cw-island-zone").forEach(b=>b.classList.toggle("current",b.classList.contains("zone-"+district)));});
