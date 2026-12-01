@@ -649,3 +649,8 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 
 /* Oculta placas de entrada; mantém as fachadas clicáveis. */
 .world-town .building-enter{display:none!important}
+
+.cw-food-effect{position:fixed;z-index:10002;pointer-events:none;font-size:28px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #62485b33)}
+.world-player:not(.cw-modular).cw-eating .player-mouth{border:0!important;background:#864c52!important;border-radius:50%!important;animation:cw-chew .24s infinite alternate!important}
+.world-player:not(.cw-modular).cw-drinking .player-mouth{border:0!important;background:#864c52!important;width:6px!important;height:6px!important;border-radius:50%!important}
+@keyframes cw-chew{from{height:3px}to{height:9px}}
