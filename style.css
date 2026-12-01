@@ -844,3 +844,5 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-bathroom,.cw-bath-floor{touch-action:none;user-select:none}.cw-bath-walk{display:none!important}
 
 .cw-slot-row{display:flex;align-items:center;gap:5px;min-width:0}.cw-slot-row .character-slot{flex:1;min-width:0}.cw-delete-character{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid #edc0c2;border-radius:10px;background:#fff0ef;color:#b85c68;cursor:pointer;touch-action:manipulation}.cw-delete-character:hover{background:#f8d5d8}
+
+.cw-street-door{position:absolute;left:2%;bottom:22%;width:clamp(42px,8%,85px);height:46%;border:5px solid #a97e60;border-radius:12px 12px 2px 2px;background:linear-gradient(90deg,#b6dfd0,#e2f5e7);box-shadow:inset 0 0 0 3px #fff9,0 3px 4px #76583d44;z-index:3;pointer-events:none}.cw-street-door i{position:absolute;right:9%;top:53%;width:9px;height:9px;border-radius:50%;background:#d5a64d}.cw-street-door span{position:absolute;top:8%;left:0;width:100%;text-align:center;font-size:10px;font-weight:800;color:#52796b}.place-scene[data-place="park"] .cw-street-door{bottom:8%;height:35%}
