@@ -1,0 +1,5 @@
+export let wardrobe=[];
+const allowed=new Set(['camisa','calca_cintura','calca_perna_esquerda','calca_perna_direita','sapato_esquerdo','sapato_direito','cabelo_tras','cabelo_frente','flor']);
+export const validVariant=v=>v&&typeof v.id==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v.id)&&allowed.has(v.part)&&typeof v.name==='string'&&typeof v.category==='string'&&typeof v.image==='string'&&/^data:image\/png;base64,/.test(v.image)&&v.geometry&&['x','y','w','h','px','py'].every(k=>Number.isFinite(v.geometry[k]))&&v.geometry.w>0&&v.geometry.h>0;
+export const wardrobeReady=fetch(new URL('./wardrobe.json',import.meta.url),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).then(j=>{wardrobe=Array.isArray(j.variants)?j.variants.filter(validVariant):[];return wardrobe}).catch(()=>[]);
+export function chosenVariant(character,part){return wardrobe.find(v=>v.part===part&&v.id===character.wardrobe?.[part]);}
