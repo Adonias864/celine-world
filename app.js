@@ -695,14 +695,35 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   avatar.querySelectorAll(".room-held").forEach(n=>n.remove());const hand=document.createElement("span");hand.className="room-held";avatar.append(hand);renderPortableHand(avatar);
   const feedback=t=>{$("place-feedback").textContent=t;};
   const stand=()=>{avatar.classList.remove("room-sitting","room-sleeping");avatar.style.removeProperty("bottom");avatar.style.transform="translateX(-50%) scale(.78)";};
-  const pose=(object,sleep)=>{
-    stopRoomWalk();stand();
+  const pose=(object,sleep,actor=activeActor)=>{
+    stopRoomWalk();
+    actor.classList.remove("room-sitting","room-sleeping");
     const b=scene.getBoundingClientRect(),r=object.getBoundingClientRect();
-    roomX=Math.max(8,Math.min(92,(r.left+r.width/2-b.left)/b.width*100));
-    avatar.style.setProperty("left",roomX+"%","important");
-    avatar.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*(sleep?.45:.2))+"px","important");
-    avatar.classList.add(sleep?"room-sleeping":"room-sitting");
-    avatar.style.transform=sleep?"translateX(-50%) scale(.65) rotate(90deg)":"translateX(-50%) scale(.78)";
+    const center=clamp((r.left+r.width/2-b.left)/b.width*100,8,92);
+    actor.style.setProperty("left",center+"%","important");
+    actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.2)+"px","important");
+    actor.classList.add(sleep?"room-sleeping":"room-sitting");
+    actor.style.transform=sleep?"translateX(-50%) scale(.65) rotate(-90deg)":"translateX(-50%) scale(.78)";
+    if(sleep){
+      // Align the rendered head with the pillow, including responsive scaling.
+      const pillow=object.querySelector(".bed-pillow")?.getBoundingClientRect();
+      const face=actor.querySelector(".player-face");
+      const canvas=actor.querySelector(".cw-modular-canvas");
+      let hx,hy;
+      if(canvas&&actor.classList.contains("cw-modular")){
+        const q=canvas.getBoundingClientRect();
+        hx=q.left+q.width*177/640;
+        hy=q.top+q.height*.5;
+      }else if(face){const q=face.getBoundingClientRect();hx=q.left+q.width/2;hy=q.top+q.height/2;}
+      else{const q=actor.getBoundingClientRect();hx=q.left+q.width*.25;hy=q.top+q.height/2;}
+      const targetX=pillow?pillow.left+pillow.width/2:r.left+r.width*.2;
+      const targetY=pillow?pillow.top+pillow.height/2:r.top+r.height*.45;
+      const left=actor.offsetLeft+targetX-hx;
+      const bottom=scene.clientHeight-actor.offsetTop-actor.offsetHeight-(targetY-hy);
+      actor.style.setProperty("left",left/Math.max(1,scene.clientWidth)*100+"%","important");
+      actor.style.setProperty("bottom",bottom+"px","important");
+    }
+    if(actor===avatar)roomX=actor.offsetLeft/Math.max(1,scene.clientWidth)*100;
   };
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
   const pick=object=>takePortable(object,activeActor,place);
@@ -719,7 +740,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     extraReleases.push(dragPointer(actor,{
       start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;actor.classList.add("cw-grabbed");},
       move:e=>{if(actor.matches(".room-sitting,.room-sleeping")){actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";}dragActorTo(actor,scene,e.clientX-gx,e.clientY-gy,true);},
-      end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target){const b=scene.getBoundingClientRect(),r=target.getBoundingClientRect(),sleep=target.matches(".room-bed");actor.style.setProperty("left",clamp((r.left+r.width/2-b.left)/b.width*100,8,92)+"%","important");actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.3)+"px","important");actor.classList.add(sleep?"room-sleeping":"room-sitting");if(sleep)actor.style.transform="translateX(-50%) scale(.65) rotate(90deg)";}},
+      end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target)pose(target,target.matches(".room-bed"),actor);},
       cancel:()=>actor.classList.remove("cw-grabbed")
     }));
     feedback((characters[index]?.name||"Personagem")+" entrou no ambiente!");
