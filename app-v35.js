@@ -968,16 +968,20 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
       bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
       bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
       const moveActor=x=>bathActor.style.setProperty("left",Math.max(9,Math.min(91,x))+"%","important");
-      const walkTo=x=>{
-        stopHygiene();cancelAnimationFrame(bathWalkFrame);
-        const target=Math.max(9,Math.min(91,x));let last=null;
-        bathActor.classList.add("room-walking");
-        const frame=now=>{if(!bath||!bathActor)return;const current=parseFloat(bathActor.style.left)||49,delta=target-current,step=Math.min(32,last===null?16:now-last)*.055;last=now;if(Math.abs(delta)<=step){moveActor(target);bathActor.classList.remove("room-walking");bathWalkFrame=null;return;}moveActor(current+Math.sign(delta)*step);bathWalkFrame=requestAnimationFrame(frame);};bathWalkFrame=requestAnimationFrame(frame);
-      };
-      bath.addEventListener("pointerdown",e=>{if(e.target.closest("button,.cw-bath-actions"))return;const r=bath.getBoundingClientRect();if(e.clientY<r.top+r.height*.48)return;e.stopPropagation();walkTo((e.clientX-r.left)/r.width*100);});
-      bathKey=e=>{if(!bath)return;const d=["ArrowLeft","a","A"].includes(e.key)?-1:["ArrowRight","d","D"].includes(e.key)?1:0;if(d){e.preventDefault();walkTo((parseFloat(bathActor.style.left)||49)+d*12);}};window.addEventListener("keydown",bathKey);
-      const controls=document.createElement("div");controls.className="cw-bath-walk";controls.innerHTML='<button type="button" aria-label="Andar para esquerda">◀</button><button type="button" aria-label="Andar para direita">▶</button>';bath.append(controls);controls.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>walkTo((parseFloat(bathActor.style.left)||49)+(i?15:-15)));
-
+      let bathDrag=null;
+      bath.addEventListener("pointerdown",e=>{
+        if(e.target.closest("button,.cw-bath-actions")||bathDrag)return;
+        const r=bath.getBoundingClientRect();if(e.clientY<r.top+r.height*.40)return;
+        e.preventDefault();e.stopPropagation();stopHygiene();cancelAnimationFrame(bathWalkFrame);
+        bathDrag={id:e.pointerId};bath.setPointerCapture(e.pointerId);bathActor.classList.add("room-walking");
+        moveActor((e.clientX-r.left)/r.width*100);
+      });
+      bath.addEventListener("pointermove",e=>{
+        if(bathDrag?.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
+        const r=bath.getBoundingClientRect();moveActor((e.clientX-r.left)/r.width*100);
+      });
+      const finishBathDrag=e=>{if(bathDrag?.id!==e.pointerId)return;bathDrag=null;bathActor?.classList.remove("room-walking");};
+      bath.addEventListener("pointerup",finishBathDrag);bath.addEventListener("pointercancel",finishBathDrag);bath.addEventListener("lostpointercapture",finishBathDrag);
       const action=type=>{
         if(type==="back"){closeBath();return;}
         cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;bathActor.classList.remove("room-walking");stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
