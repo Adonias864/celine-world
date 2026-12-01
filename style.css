@@ -391,3 +391,9 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .portable-ground{position:absolute!important;z-index:17;transform:translate(-50%,-50%);cursor:grab;touch-action:none!important;font-size:26px;user-select:none;-webkit-user-select:none;min-width:25px;min-height:25px}
 .portable-ground.cw-prop{font-size:0!important}
 .portable-ground.cw-drag-ghost,.portable-hand.cw-drag-ghost{position:fixed!important;z-index:9999!important;transform:none!important;pointer-events:none!important}
+
+.room-pickable{pointer-events:auto!important;cursor:grab;min-width:24px;min-height:24px;touch-action:none!important}
+.room-pickable[hidden]{display:none!important}
+.room-plant.room-pickable,.room-cat.room-pickable{position:absolute;animation:none!important}
+.room-pickable.cw-drag-ghost{position:fixed!important;right:auto!important;bottom:auto!important;animation:none!important;pointer-events:none!important}
+.room-shelf:before,.room-shelf:after,.shop-rack:before,.garden-table:after{pointer-events:none}
