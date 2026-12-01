@@ -224,7 +224,7 @@ let worldX=180, worldDirection=1, worldMoveTimer=null;
 function refreshStreetActors(){sky.querySelectorAll(".world-player[data-character-index]").forEach(a=>{a.style.display=characters[Number(a.dataset.characterIndex)]?.location?.place?"none":"";});const picker=$("world-character");Array.from(picker.options).forEach(o=>{const c=characters[Number(o.value)];if(c)o.textContent=(c.name||"Personagem")+(c.location?.place?" • "+(placeData[c.location.place]?.title||"Interior"):" • Rua");});}
 function renderWorldCharacter(){
   const picker=$("world-character");
-  picker.innerHTML="";
+  picker.innerHTML='<option value="" selected>Localizar personagem</option>';
   characters.forEach((character,index)=>{
     const option=document.createElement("option");
     option.value=String(index);option.textContent=(character.name||("Personagem "+(index+1)))+(character.location?.place?" • "+(placeData[character.location.place]?.title||"Interior"):" • Rua");picker.append(option);
@@ -326,12 +326,36 @@ html.cw-playing,body.cw-playing{overflow:hidden!important;overscroll-behavior:no
 @media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#world-screen:not(.hidden) #cw-rotate-notice{display:flex}}
 @media (max-height:500px){#world-screen .world-character-label,#world-screen .world-bottom p,#world-screen .place-heading .eyebrow,#world-screen .place-description,#world-screen .place-prompt{display:none}#world-screen .place-panel{padding:4px 8px}#world-screen .place-heading .button{padding:5px 9px;font-size:11px}}
 `;
+immersiveStyle.textContent += `
+@media (max-height:480px) and (orientation:landscape){
+ #world-screen .world-topline{padding:3px 6px;gap:4px}
+ #world-screen .world-actions{gap:3px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+ #world-screen .world-actions .button,#world-screen .world-actions select{font-size:10px;padding:4px 6px;min-height:26px}
+ #world-screen .world-topline h2{font-size:14px}
+ #world-screen .world-bottom{padding:3px 6px;gap:4px}
+ #world-screen .place-shortcuts{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;min-width:0;width:auto;flex:1;margin:0;gap:4px}
+ #world-screen .place-shortcut{flex:none;min-height:28px;padding:4px 8px;font-size:10px;white-space:nowrap}
+ #world-screen .world-bottom .button{padding:4px 8px;font-size:11px}
+ #world-screen .cw-district-label{display:none}
+ #world-screen .world-town{bottom:78px}
+ #world-screen .world-ground{height:86px}
+ #world-screen .sidewalk{height:30px}
+ #world-screen .road{height:56px}
+ #world-screen .road-mark{top:27px}
+ #world-screen .world-town .town-house,#world-screen .world-town .town-shop,#world-screen .world-town .cw-town-extra{scale:.65;transform-origin:bottom left}
+ #world-screen .world-viewport .world-player{scale:.72;transform-origin:bottom center;max-height:none}
+ #world-screen .place-scene{flex:1 1 0;min-height:0!important}
+ #world-screen .place-items{display:flex;flex-wrap:nowrap;overflow-x:auto;max-height:32px}
+ #world-screen .place-items button{flex:none;font-size:10px;padding:3px 6px}
+ #world-screen .place-feedback{font-size:10px;margin:0}
+}
+`;
 document.head.append(immersiveStyle);
 const scaledRoom=$("place-scene");
 function resizeRoomContents(){
  const w=scaledRoom.clientWidth,h=scaledRoom.clientHeight;
  if(!w||!h)return;
- const scale=Math.max(1,Math.min(2.7,w/540,h/250));
+ const scale=Math.max(.45,Math.min(2.7,w/540,h/250));
  scaledRoom.style.setProperty("--room-scale",String(scale));
  scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22));
  scaledRoom._syncTableLamp?.();
@@ -379,11 +403,20 @@ enterWorldButton.addEventListener("click",()=>{
  try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
 });
 $("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
-$("world-character").addEventListener("change",e=>{
- const idx=Number(e.target.value),loc=characters[idx]?.location;if(loc?.place&&placeData[loc.place]){if(loc.district&&districts[loc.district]&&district!==loc.district)travelDistrict(loc.district);openPlace(loc.place);return;}const el=sky.querySelector('[data-character-index="'+idx+'"]');if(!el)return;
- city.scrollLeft=clamp(el.offsetLeft-city.clientWidth/2,0,sky.clientWidth-city.clientWidth);
+function locateCharacter(idx){
+ const ch=characters[idx];if(!ch)return;
+ if(!$("place-overlay").classList.contains("hidden"))closePlace();
+ const loc=ch.location;
+ if(loc?.place&&placeData[loc.place]){
+   if(loc.district&&districts[loc.district]&&district!==loc.district)travelDistrict(loc.district);
+   openPlace(loc.place,null,idx);return;
+ }
+ const el=sky.querySelector('[data-character-index="'+idx+'"]');if(!el)return;
+ city.scrollLeft=clamp(el.offsetLeft-city.clientWidth/2,0,Math.max(0,sky.clientWidth-city.clientWidth));
  el.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.35)"},{filter:"brightness(1)"}],{duration:500});
-});
+}
+$("world-character").addEventListener("change",e=>{if(e.target.value!=="")locateCharacter(Number(e.target.value));});
+
 
 function bindHold(button,direction,start,stop,step){
   let active=null;
@@ -732,7 +765,7 @@ function openRoomWardrobe(actor,place){
  dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
  body.append(preview,choices);actions.append(cancel,save);dialog.append(title,hint,body,message,actions);immersiveWorld.append(dialog);dialog.showModal();render();wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog)render();});
 }
-function openPlace(place,enterIndex=null){closeRoomWardrobe();closeEmotionMenu();
+function openPlace(place,enterIndex=null,focusIndex=null){closeRoomWardrobe();closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
   document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
@@ -947,7 +980,7 @@ function openPlace(place,enterIndex=null){closeRoomWardrobe();closeEmotionMenu()
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=disposeRoom;
   scene.after(roomControls);
-  residents.slice(1).forEach(addActor);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();entering.style.setProperty("left",clamp((r.left+r.width/2-b.left)/Math.max(1,b.width)*100,8,92)+"%","important");entering.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom-8)+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");}scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
+  residents.slice(1).forEach(addActor);if(focusIndex!==null&&roomActors.has(focusIndex))activeActor=roomActors.get(focusIndex);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();entering.style.setProperty("left",clamp((r.left+r.width/2-b.left)/Math.max(1,b.width)*100,8,92)+"%","important");entering.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom-8)+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");}scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
