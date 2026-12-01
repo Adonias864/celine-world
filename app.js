@@ -258,17 +258,68 @@ function startWorldMove(direction){
 }
 function stopWorldMove(){if(worldMoveTimer){cancelAnimationFrame(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);$("world-player").classList.remove("world-walking");}
 // Entrada no mundo: pointerup responde de forma confiável ao toque em celulares.
+
+const immersiveWorld=$("world-screen");
+const immersiveStyle=document.createElement("style");
+immersiveStyle.textContent=`
+html.cw-playing,body.cw-playing{overflow:hidden!important;overscroll-behavior:none}
+#world-screen:not(.hidden){position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;box-sizing:border-box;padding:0!important;background:#fff4fa;display:flex;flex-direction:column;gap:0;overflow:hidden}
+#world-screen:fullscreen{width:100%;height:100%;background:#fff4fa}
+#world-screen .world-topline{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:space-between;margin:0;padding:6px 12px;gap:8px}
+#world-screen .world-topline h2{font-size:clamp(16px,2.5vw,25px);margin:0}
+#world-screen .world-topline .eyebrow{display:none}
+#world-screen .world-actions{width:auto;display:flex;align-items:center;gap:6px}
+#world-screen .world-actions .button{white-space:nowrap;padding:7px 10px;font-size:12px}
+#world-screen .world-actions select{padding:6px;max-width:120px}
+#world-screen .world-viewport{flex:1 1 0;min-height:0!important;height:auto!important;border:0;border-radius:0;width:100%;box-sizing:border-box}
+#world-screen .world-bottom{flex:0 0 auto;flex-wrap:nowrap;padding:5px 12px;gap:8px}
+#world-screen .world-bottom p{width:auto;text-align:left}
+#world-screen .world-bottom .button{padding:7px 12px}
+#world-screen .place-overlay:not(.hidden){position:absolute;inset:0;display:flex;padding:0;background:#fffafd;overflow:hidden}
+#world-screen .place-panel{display:flex;flex-direction:column;width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;padding:8px 12px;box-sizing:border-box;overflow:auto;gap:4px}
+#world-screen .place-heading{flex-shrink:0}
+#world-screen .place-heading h2{font-size:clamp(16px,2.5vw,24px);margin:0}
+#world-screen .place-description,#world-screen .place-prompt,#world-screen .place-feedback{margin:2px 0;font-size:11px}
+#world-screen .place-scene{flex:1 0 160px;min-height:160px!important;height:auto!important}
+#world-screen .place-items{flex-shrink:0}
+#cw-rotate-notice{display:none;position:absolute;inset:0;z-index:100;background:#fff4fa;color:#59466a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;gap:12px}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#world-screen:not(.hidden) #cw-rotate-notice{display:flex}}
+@media (max-height:500px){#world-screen .world-character-label,#world-screen .world-bottom p,#world-screen .place-heading .eyebrow,#world-screen .place-description,#world-screen .place-prompt{display:none}#world-screen .place-panel{padding:4px 8px}#world-screen .place-heading .button{padding:5px 9px;font-size:11px}}
+`;
+document.head.append(immersiveStyle);
+const fullButton=document.createElement("button");fullButton.type="button";fullButton.className="button button-light";fullButton.textContent="⛶ Tela cheia";fullButton.setAttribute("aria-label","Alternar tela cheia");
+$("leave-world").before(fullButton);
+const rotateNotice=document.createElement("div");rotateNotice.id="cw-rotate-notice";
+rotateNotice.innerHTML='<span style="font-size:48px">↻ 📱</span><strong>Vire o celular na horizontal</strong><span>Assim você aproveita todo o mundo!</span><button type="button" class="button button-primary">Tela cheia</button><button type="button" class="button button-light cw-rotate-exit">Voltar</button>';
+immersiveWorld.append(rotateNotice);
+async function startImmersive(){
+ if(immersiveWorld.classList.contains("hidden"))return;
+ document.documentElement.classList.add("cw-playing");document.body.classList.add("cw-playing");
+ try{if(!document.fullscreenElement&&immersiveWorld.requestFullscreen)await immersiveWorld.requestFullscreen();}catch(_){}
+ if(matchMedia("(pointer:coarse)").matches&&document.fullscreenElement){try{await screen.orientation?.lock?.("landscape");}catch(_){}}
+}
+function endImmersive(){
+ document.documentElement.classList.remove("cw-playing");document.body.classList.remove("cw-playing");
+ try{screen.orientation?.unlock?.();}catch(_){}
+ if(document.fullscreenElement===immersiveWorld)document.exitFullscreen?.().catch(()=>{});
+}
+fullButton.addEventListener("click",()=>{if(document.fullscreenElement===immersiveWorld){try{screen.orientation?.unlock?.();}catch(_){}document.exitFullscreen?.().catch(()=>{});}else startImmersive();});
+rotateNotice.querySelector(".button-primary").addEventListener("click",startImmersive);
+rotateNotice.querySelector(".cw-rotate-exit").addEventListener("click",()=>$("leave-world").click());
+document.addEventListener("fullscreenchange",()=>{fullButton.textContent=document.fullscreenElement===immersiveWorld?"⛶ Sair da tela cheia":"⛶ Tela cheia";});
+$("leave-world").addEventListener("click",endImmersive);
+
 const enterWorldButton=$("enter-world");
 enterWorldButton.addEventListener("pointerup",event=>{
   if(event.pointerType==="touch" || event.pointerType==="pen" || event.pointerType==="mouse"){
     event.preventDefault();
-    try{enterWorld();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
+    try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
   }
 });
 enterWorldButton.addEventListener("click",event=>{
   // Mantém acessibilidade por teclado sem disparar duas vezes após toque/clique.
   if(event.detail===0){
-    try{enterWorld();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
+    try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
   }
 });
 $("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
