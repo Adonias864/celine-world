@@ -457,13 +457,16 @@ function sitCityBench(actor,bench){
  const occupied=[...sky.querySelectorAll('.world-player.room-sitting')].filter(a=>a!==actor&&a.dataset.cityBench===bench.id);
  if(occupied.length>=2){portableFeedback("Este banco está ocupado!");return false;}
  const r=bench.getBoundingClientRect(),b=sky.getBoundingClientRect();
- const x=r.left-b.left+r.width*(occupied.length?.73:.30)-actor.offsetWidth/2;
+ const slot=[0,1].find(n=>!occupied.some(a=>Number(a.dataset.benchSlot)===n));
+ if(slot===undefined)return false;
+ const x=r.left-b.left+r.width*(slot===0?.25:.75)-actor.offsetWidth/2;
+ actor.dataset.benchSlot=String(slot);
  actor.style.left=x+"px";actor.style.bottom=(b.bottom-r.bottom-24)+"px";
  actor.classList.add("room-sitting");actor.dataset.cityBench=bench.id;
  if(actor===cityPlayer)worldX=x;
  portableFeedback("Que gostoso descansar na praça!");return true;
 }
-function standCityActor(actor){actor.classList.remove("room-sitting");delete actor.dataset.cityBench;}
+function standCityActor(actor){actor.classList.remove("room-sitting");delete actor.dataset.cityBench;delete actor.dataset.benchSlot;}
 function dropCityBench(actor,e){const bench=[...sky.querySelectorAll(".cw-city-bench")].find(b=>hit(e.clientX,e.clientY,b.getBoundingClientRect()));return bench?sitCityBench(actor,bench):false;}
 sky.querySelectorAll(".cw-city-bench").forEach(bench=>bench.addEventListener("click",()=>{
  const actor=sky.querySelector('[data-character-index="'+Number($("world-character").value)+'"]')||cityPlayer;
