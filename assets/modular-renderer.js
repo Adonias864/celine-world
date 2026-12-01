@@ -5,21 +5,33 @@ const parts=Object.fromEntries(Object.entries(baseParts).map(([k,p])=>[k,{...p,.
 const imgs=Object.fromEntries(Object.entries(assets).map(([k,v])=>{const i=new Image();i.src=v;return [k,i]}));
 const ready=Promise.all(Object.values(imgs).map(i=>i.decode())).then(()=>true).catch(()=>false);
 const sprites=new Map();
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const approach=(a,b,dt)=>a+(b-a)*(1-Math.exp(-dt/85));
 function draw(ctx,k,state,t,grouped=false){
  const p=parts[k];let src=k;
- if(k==='olhos'&&(state.sleep||state.emotion==='sleepy'||state.emotion==='laugh'||t%4300>4150))src='olhos_fechados';
+ if(k==='olhos'&&(state.sleep||state.emotion==='sleepy'||state.emotion==='laugh'||state.blink))src='olhos_fechados';
  if(k==='boca'&&state.emotion==='surprised')src='boca_surpresa';
  if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;
  const i=imgs[src];if(!p||!i?.naturalWidth)return;
  const x=p.w*p.px/100,y=p.h*p.py/100;
  ctx.save();ctx.translate(p.x+x,p.y+y);
- if(!grouped&&state.walk&&k.startsWith('braco'))ctx.rotate(Math.sin(t/145)*(k.endsWith('esquerdo')?1:-1)*.20);
+ if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
+ if(k==='sobrancelhas'){
+  if(state.emotion==='surprised')ctx.translate(0,-7);
+  if(state.emotion==='angry')ctx.translate(0,5);
+  if(state.emotion==='sad')ctx.translate(0,-3);
+ }
+ if(k==='boca'&&state.emotion==='laugh')ctx.scale(1.12,1.12);
+ if(k==='boca'&&['sad','angry'].includes(state.emotion)){
+  ctx.beginPath();ctx.moveTo(-x+5,-y+18);ctx.quadraticCurveTo(0,-y+1,p.w-x-5,-y+18);
+  ctx.strokeStyle='#79463d';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.stroke();ctx.restore();return;
+ }
  ctx.drawImage(i,-x,-y,p.w,p.h);ctx.restore();
 }
 function leg(ctx,side,state,t){
  const k='calca_perna_'+side,p=parts[k],suffix=side==='esquerda'?'esquerdo':'direito';
  const x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
- ctx.save();ctx.translate(x,y);ctx.rotate(state.walk?Math.sin(t/145)*(side==='esquerda'?1:-1)*.16:0);ctx.translate(-x,-y);
+ ctx.save();ctx.translate(x,y);ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);ctx.scale(1,1-.40*state.sit);ctx.translate(-x,-y);
  draw(ctx,'perna_'+side,state,t,true);draw(ctx,k,state,t,true);draw(ctx,'sapato_'+suffix,state,t,true);ctx.restore();
 }
 function frame(t){
@@ -27,10 +39,18 @@ function frame(t){
   if(!host.isConnected){sprites.delete(host);continue;}
   if(!host.getClientRects().length)continue;
   const {canvas,character}=record,ctx=canvas.getContext('2d');
-  const state={hair:character.hair,walk:host.matches('.cw-drag-walking,.room-walking,.world-walking'),sleep:host.classList.contains('room-sleeping'),emotion:host.dataset.emotion};
-  ctx.clearRect(0,0,520,640);
+  const sleep=host.classList.contains('room-sleeping'),sitting=host.classList.contains('room-sitting');
+  const walk=!sleep&&!sitting&&!reducedMotion.matches&&host.matches('.cw-drag-walking,.room-walking,.world-walking');
+  const dt=Math.min(50,Math.max(0,t-(record.last??t)));record.last=t;
+  record.walk=approach(record.walk??0,walk?1:0,dt);
+  record.sit=approach(record.sit??0,sitting?1:0,dt);
+  record.phase=(record.phase??0)+dt/145;
+  const blinkTime=(t+(record.offset??0))%4300;
+  const state={hair:character.hair,sleep,emotion:host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+56*record.sit);
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor'])draw(ctx,k,state,t);
+  ctx.restore();
  }
  requestAnimationFrame(frame);
 }
@@ -40,6 +60,6 @@ export function mountModular(host,character){
  if(!enabled){sprites.delete(host);host.querySelector('.cw-modular-canvas')?.remove();host.classList.remove('cw-modular');return;}
  let canvas=host.querySelector('.cw-modular-canvas');
  if(!canvas){canvas=document.createElement('canvas');canvas.className='cw-modular-canvas';canvas.width=520;canvas.height=640;canvas.setAttribute('aria-hidden','true');host.prepend(canvas);}
- const record={canvas,character};sprites.set(host,record);
+ const record={canvas,character,offset:Math.random()*4300};sprites.set(host,record);
  ready.then(ok=>{if(ok&&sprites.get(host)===record)host.classList.add('cw-modular');});
 }
