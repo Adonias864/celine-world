@@ -371,3 +371,12 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-roster{display:flex;flex:1;gap:6px;overflow-x:auto;min-width:0;touch-action:pan-x}
 .room-roster button{width:auto!important;min-width:66px;height:34px!important;font-size:11px!important;padding:0 8px;white-space:nowrap;flex-shrink:0;touch-action:manipulation!important}
 .room-character-label{position:absolute;left:50%;top:-12px;transform:translateX(-50%);background:#fff;color:#785b7c;font-size:11px;padding:2px 7px;border-radius:9px;white-space:nowrap}
+
+/* Passos durante arraste: apenas membros, sem deslocamento vertical do corpo. */
+.cw-drag-walking .leg-a{animation:cw-drag-step .28s ease-in-out infinite alternate!important}
+.cw-drag-walking .leg-b{animation:cw-drag-step .28s ease-in-out infinite alternate-reverse!important}
+.cw-drag-walking .arm-a{animation:cw-drag-arm .28s ease-in-out infinite alternate-reverse!important}
+.cw-drag-walking .arm-b{animation:cw-drag-arm .28s ease-in-out infinite alternate!important}
+@keyframes cw-drag-step{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
+@keyframes cw-drag-arm{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.cw-drag-walking .player-leg,.cw-drag-walking .player-arm{animation:none!important}}
