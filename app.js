@@ -5,7 +5,9 @@ let onAuthStateChanged, signOut, getDatabase, ref, get, set;
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "celine-world-demo-v1";
-const defaults = { skin:"#f4c49e", hair:"Longo", hairColor:"#76503f", outfit:"Casual", name:"Luna" };
+const defaults = { skin:"#f4c49e", hair:"Longo", hairColor:"#76503f", outfit:"Casual", name:"Luna", age:"Criança" };
+const ageProfiles={"Bebê":{key:"baby",height:92},"Criança":{key:"child",height:145},"Adolescente":{key:"teen",height:158},"Adulto":{key:"adult",height:175},"Idoso":{key:"elder",height:166}};
+function ageProfile(character){return ageProfiles[character.age]||ageProfiles["Criança"];}
 const palettes = {
   skin:["#f4c49e","#e7ad83","#c9825f","#8f563e","#f7d6bd","#6f4438"],
   hair:["#76503f","#302637","#d99a42","#e6c5a0","#c65c67","#8c78bd"],
@@ -64,6 +66,7 @@ function selectCharacter(index){
 }
 function fillEditor(){
   $("character-name").value=current.name||"";
+  renderChoices("age-options",Object.keys(ageProfiles),current.age||"Criança",v=>{current.age=v;updatePreview();});
   renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
   renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{current.hairColor=v;updatePreview();});
   renderChoices("hair-options",["Curto","Longo","Cacheado","Coque"],current.hair,v=>{current.hair=v;updatePreview();});
@@ -79,7 +82,7 @@ function renderChoices(id,values,active,onPick){
   values.forEach(value=>{const b=document.createElement("button");b.className="choice-chip"+(value===active?" selected":"");b.textContent=value;b.addEventListener("click",()=>{onPick(value);renderChoices(id,values,value,onPick);});root.append(b);});
 }
 function updatePreview(){
-  const avatar=$("avatar-preview");avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
+  const avatar=$("avatar-preview");avatar.dataset.age=ageProfile(current).key;avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
   const hair=avatar.querySelector(".preview-hair");
   hair.style.borderRadius=current.hair==="Curto"?"75% 75% 45% 25%":current.hair==="Coque"?"70% 70% 25% 25%":current.hair==="Cacheado"?"48% 48% 35% 35%":"75% 75% 25% 25%";
   hair.style.height=current.hair==="Curto"?"65px":current.hair==="Coque"?"95px":"85px";
@@ -89,7 +92,7 @@ function renderSlots(){
   characters.forEach((character,index)=>{
     const b=document.createElement("button");b.className="character-slot"+(!creating&&selected===index?" active":"");
     b.innerHTML='<span class="slot-avatar">☺</span><span><span class="slot-name"></span><span class="slot-sub">Personagem '+(index+1)+'</span></span>';
-    b.querySelector(".slot-name").textContent=character.name||"Sem nome";b.addEventListener("click",()=>selectCharacter(index));root.append(b);
+    b.querySelector(".slot-name").textContent=character.name||"Sem nome";b.querySelector(".slot-sub").textContent=character.age||"Criança";b.addEventListener("click",()=>selectCharacter(index));root.append(b);
   });
   if(characters.length<5){const b=document.createElement("button");b.className="character-slot add-slot";b.innerHTML='<span class="slot-avatar">＋</span><span><span class="slot-name">Criar personagem</span><span class="slot-sub">'+characters.length+' de 5 utilizados</span></span>';b.addEventListener("click",newCharacter);root.append(b);}
 }
@@ -97,6 +100,7 @@ function openAuth(){message("");$("auth-dialog").showModal();}
 $("character-name").addEventListener("input",e=>{current.name=e.target.value;});
 $("save-character").addEventListener("click",async()=>{
   current.name=$("character-name").value.trim()||"Meu personagem";
+  if(!ageProfiles[current.age])current.age="Criança";
   if(creating){if(characters.length>=5)return alert("Limite de 5 personagens atingido.");characters.push({...current});selected=characters.length-1;creating=false;}
   else characters[selected]={...current};
   try{await saveCharacters();$("editor-heading").textContent="Personalizar personagem";renderSlots();alert("Personagem salvo! ♡");}
@@ -210,6 +214,7 @@ function renderWorldCharacter(){
   });
 }
 function applyWorldCharacter(character,player=$("world-player")){
+  player.dataset.age=ageProfile(character).key;
   player.style.setProperty("--p-skin",character.skin||defaults.skin);
   player.style.setProperty("--p-hair",character.hairColor||defaults.hairColor);
   player.style.setProperty("--p-outfit",palettes.outfit[character.outfit]||palettes.outfit.Casual);
@@ -548,7 +553,7 @@ function openPlace(place){closeEmotionMenu();
     let gx=0,gy=0;
     extraReleases.push(dragPointer(actor,{
       start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left-r.width/2;gy=e.clientY-r.bottom;actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";actor.classList.add("cw-grabbed");},
-      move:e=>{const b=scene.getBoundingClientRect();actor.style.setProperty("left",clamp((e.clientX-gx-b.left)/b.width*100,8,92)+"%","important");actor.style.setProperty("bottom",clamp(b.bottom-e.clientY+gy,0,Math.max(0,b.height-115))+"px","important");},
+      move:e=>{const b=scene.getBoundingClientRect();actor.style.setProperty("left",clamp((e.clientX-gx-b.left)/b.width*100,8,92)+"%","important");actor.style.setProperty("bottom",clamp(b.bottom-e.clientY+gy,0,Math.max(0,b.height-actor.getBoundingClientRect().height))+"px","important");},
       end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target){const b=scene.getBoundingClientRect(),r=target.getBoundingClientRect(),sleep=target.matches(".room-bed");actor.style.setProperty("left",clamp((r.left+r.width/2-b.left)/b.width*100,8,92)+"%","important");actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.3)+"px","important");actor.classList.add(sleep?"room-sleeping":"room-sitting");if(sleep)actor.style.transform="translateX(-50%) scale(.65) rotate(90deg)";}},
       cancel:()=>actor.classList.remove("cw-grabbed")
     }));
@@ -582,7 +587,7 @@ function openPlace(place){closeEmotionMenu();
   let grabX=0,grabY=0;
   const releaseAvatar=dragPointer(avatar,{
     start:e=>{activeActor=avatar;stopRoomWalk();const r=avatar.getBoundingClientRect();const center=r.left+r.width/2,feet=r.bottom;stand();grabX=e.clientX-center;grabY=e.clientY-feet;avatar.classList.add("cw-grabbed");},
-    move:e=>{const b=scene.getBoundingClientRect();roomX=clamp((e.clientX-grabX-b.left)/b.width*100,8,92);avatar.style.setProperty("left",roomX+"%","important");avatar.style.setProperty("bottom",clamp(b.bottom-e.clientY+grabY,0,Math.max(0,b.height-115))+"px","important");},
+    move:e=>{const b=scene.getBoundingClientRect();roomX=clamp((e.clientX-grabX-b.left)/b.width*100,8,92);avatar.style.setProperty("left",roomX+"%","important");avatar.style.setProperty("bottom",clamp(b.bottom-e.clientY+grabY,0,Math.max(0,b.height-avatar.getBoundingClientRect().height))+"px","important");},
     end:e=>{avatar.classList.remove("cw-grabbed");const b=avatar.getBoundingClientRect();const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>{const r=o.getBoundingClientRect();return hit(b.left+b.width/2,b.bottom-15,r)||hit(e.clientX,e.clientY,r);});if(target)pose(target,target.matches(".room-bed"));},
     cancel:()=>avatar.classList.remove("cw-grabbed")
   });
