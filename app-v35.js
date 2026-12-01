@@ -865,7 +865,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     if(action==="checkout"){feedback("Compras prontas!");}
     if(action==="eat"){const item=carriedItems.get(idx);if(item&&["🍎","🍌","🍓","🥛"].includes(item.text)){carriedItems.delete(idx);renderPortableHand(actor);actor.classList.add("cw-eating");setTimeout(()=>actor.classList.remove("cw-eating"),1200);feedback("Que delícia!");}else feedback("Pegue um alimento primeiro.");}
     if((action==="hair"||action==="color")&&ch){if(action==="hair"){const choices=["Longo","Curto","Coque","Cacheado"];ch.hair=choices[(choices.indexOf(ch.hair)+1)%choices.length];}else ch.hairColor=palettes.hair[(palettes.hair.indexOf(ch.hairColor)+1)%palettes.hair.length];applyWorldCharacter(ch,actor);const outside=sky.querySelector('[data-character-index="'+idx+'"]');if(outside)applyWorldCharacter(ch,outside);saveCharacters().catch(console.error);feedback("Visual atualizado!");}
-    if(action==="adopt"){localStorage.setItem(expansionPetKey(),button.dataset.pet);if(ch){ch.pet=button.dataset.pet;saveCharacters().catch(console.error);}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.textContent=button.dataset.pet;feedback("Você adotou "+button.dataset.pet+"!");}
+    if(action==="adopt"){localStorage.setItem(expansionPetKey(),button.dataset.pet);if(ch){ch.pet=button.dataset.pet;delete ch.petStay;saveCharacters().catch(console.error);}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.textContent=button.dataset.pet;feedback("Você adotou "+button.dataset.pet+"!");}
     if(["feed","wash","walk"].includes(action)){const pet=getPet();if(!pet){feedback("Adote um pet primeiro!");return;}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.textContent=pet;p.animate?.([{translate:"0 0"},{translate:action==="walk"?"90px 0":"0 -15px"},{translate:"0 0"}],1000);feedback(action==="feed"?"Pet alimentado!":action==="wash"?"Pet limpinho!":"Hora do passeio!");}
   }));
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
@@ -1181,7 +1181,7 @@ function syncCityPets(){
    const idx=actorIndex(actor),kind=characters[idx]?.pet;
    if(!kind)continue;
    active.add(idx);let pet=cityPets.get(idx);
-   if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet";pet.innerHTML='<i class="pet-tail"></i><i class="pet-body"></i><i class="pet-head"><b></b><b></b><em></em></i><i class="pet-paws"></i>';sky.append(pet);cityPets.set(idx,pet);}
+   if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet";pet.innerHTML='<i class="pet-tail"></i><i class="pet-body"></i><i class="pet-head"><b></b><b></b><em></em></i><i class="pet-paws"></i>';sky.append(pet);cityPets.set(idx,pet);pet.addEventListener("click",e=>{e.stopPropagation();const ch=characters[idx];if(!ch)return;const old=sky.querySelector(".cw-pet-menu");old?.remove();const menu=document.createElement("div");menu.className="cw-pet-menu";menu.style.left=pet.style.left;menu.style.bottom="145px";const button=document.createElement("button");button.textContent=ch.petStay?"Me seguir":"Ficar aqui";button.onclick=()=>{if(ch.petStay)delete ch.petStay;else ch.petStay={district,x:Number(pet.dataset.x)||0};saveCharacters().catch(console.error);menu.remove();};menu.append(button);sky.append(menu);setTimeout(()=>menu.remove(),5000);});}
    pet.dataset.kind=kind==="🐱"?"cat":"dog";
    const r=actor.getBoundingClientRect(),b=sky.getBoundingClientRect();
    const x=Math.max(0,Math.min(sky.clientWidth-48,r.left-b.left-35)),y=Math.max(8,b.bottom-r.bottom+4);
@@ -1204,7 +1204,7 @@ document.body.append(mapDialog);mapDialog.querySelector("header button").onclick
 const mapButton=document.createElement("button");mapButton.type="button";mapButton.className="button button-light";mapButton.textContent="🗺️ Mapa";(document.querySelector(".world-actions")||document.querySelector(".world-bottom")).append(mapButton);
 const districtLabel=document.createElement("span");districtLabel.className="cw-district-label";document.querySelector(".world-bottom").prepend(districtLabel);
 function travelDistrict(key){
- district=key;const d=districts[key];sky.dataset.district=key;sky.style.width=d.width+"px";districtLabel.textContent=d.name;
+ sky.querySelector(".cw-pet-menu")?.remove();district=key;const d=districts[key];sky.dataset.district=key;sky.style.width=d.width+"px";districtLabel.textContent=d.name;
  buildings.forEach(([sel,place])=>{document.querySelector(sel).style.display=d.places.includes(place)?"":"none";});
  placeShortcuts.querySelectorAll("button").forEach(b=>b.hidden=!d.places.includes(b.dataset.destination));
  sky.querySelectorAll(".world-player[data-character-index]").forEach((actor,i)=>{standCityActor(actor);actor.style.left=(100+i*85)+"px";actor.style.bottom="104px";});
@@ -1218,12 +1218,12 @@ sky.dataset.district="home";sky.style.width="1800px";districtLabel.textContent=d
 const planetGrid=mapDialog.querySelector(".cw-map-grid");
 planetGrid.classList.add("cw-planet");
 const planetTiles=[...planetGrid.querySelectorAll(".cw-map-tile")];
-const globe=document.createElement("div");globe.className="cw-planet-globe";globe.innerHTML='<i></i><i></i><i></i><b></b><b></b>';planetGrid.prepend(globe);
+const globe=document.createElement("div");globe.className="cw-planet-globe";globe.innerHTML='<i></i><i></i><i></i><b></b><b></b><b></b><b></b><em></em><em></em>';planetGrid.prepend(globe);
 let planetAngle=0,planetDrag=null,planetMoved=false;
 function drawPlanet(){
  planetTiles.forEach((tile,i)=>{
  const t=planetAngle+i*Math.PI/2,depth=Math.cos(t),x=Math.sin(t);
- tile.style.left=(50+x*34)+"%";tile.style.top=(49+depth*24)+"%";
+ tile.style.left=(50+x*31)+"%";tile.style.top=(48+depth*25)+"%";
  tile.style.transform="translate(-50%,-50%) scale("+(0.73+(depth+1)*.19)+")";
  tile.style.zIndex=String(Math.round(10+depth*5));tile.style.opacity=String(.78+(depth+1)*.11);
  });
