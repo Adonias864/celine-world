@@ -281,3 +281,14 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-interactive,.room-interactive *,.room-cat{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .room-dragging,.room-dragging:active{animation:none!important;transition:none!important;transform:none!important;filter:drop-shadow(0 4px 5px #0002)}
 .move-button,.room-walk-controls button{touch-action:none!important;-webkit-tap-highlight-color:transparent}
+
+.room-held{position:absolute;right:-12px;top:90px;font-size:32px;z-index:12;line-height:1}
+.room-avatar.room-sitting .player-leg{height:24px;transform:rotate(-65deg);transform-origin:top center}
+.room-avatar.room-sitting,.room-avatar.room-sleeping{animation:none!important}
+.room-avatar.room-sleeping .player-eye{height:3px!important;border-radius:50%}
+.room-pickable{cursor:pointer;touch-action:manipulation!important;position:relative;z-index:5}
+.room-pickable[hidden]{display:none!important}
+.room-walk-controls .room-drop{width:auto;padding:0 10px;font-size:11px}
+.room-cabinet{position:absolute;left:37%;top:15%;width:53px;height:70px;border:3px solid #fff;border-radius:8px;background:#eab8d1;box-shadow:3px 4px #a97c99;z-index:5;cursor:pointer;font-size:19px}
+.room-cabinet.opened{background:#fff3d9;border-left:9px solid #be8ca7}
+.room-fridge{background:#bce5ed;height:95px}
