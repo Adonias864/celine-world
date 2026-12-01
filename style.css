@@ -544,3 +544,13 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-window.window-open .cw-window-panes>span:first-child{transform:rotateY(-115deg)}
 .room-window.window-open .cw-window-panes>span:last-child{transform:rotateY(115deg)}
 .place-scene .room-window.window-open:before,.place-scene .room-window.window-open:after{opacity:0}
+
+/* Expressões clássicas distintas, sem interferir na pose de sono. */
+[data-emotion="happy"]:not(.room-sleeping) .player-mouth{height:8px;border:0;border-bottom:2px solid #a75e69;background:none;border-radius:0 0 70% 70%}
+[data-emotion="angry"]:not(.room-sleeping) .player-mouth{height:2px;background:#a75e69;border:0;border-radius:2px}
+[data-emotion="surprised"]:not(.room-sleeping) .player-eye{height:13px;width:9px;border-radius:50%;background:#49374a}
+[data-emotion="love"]:not(.room-sleeping) .player-mouth{width:9px;height:5px;border:0;border-bottom:2px solid #d65d87;border-radius:0 0 60% 60%}
+[data-emotion="sleepy"] .player-eye{height:3px!important;border-top:0!important;border-bottom:2px solid #49374a!important;border-radius:0 0 50% 50%}
+[data-emotion="sleepy"] .player-mouth{width:5px;height:5px;border-radius:50%;left:26px}
+.room-sleeping:not(.cw-modular) .player-eye{height:3px!important;transform:none!important;background:transparent!important;border:0!important;border-bottom:2px solid #49374a!important;border-radius:0 0 50% 50%}
+.room-sleeping:not(.cw-modular) .player-mouth{border:0!important;left:26px!important}
