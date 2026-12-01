@@ -724,6 +724,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"><i></i><b></b></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[place]||roomScenes.house1;
+  if(place==="house1")scene.insertAdjacentHTML("beforeend",'<div class="cw-hygiene-entry"><button type="button" class="cw-bath-door" aria-label="Abrir banheiro"><span></span><i></i></button><small>Banheiro</small></div>');
   scene._syncTableLamp=null;
   const tableLamp=scene.querySelector(".luna-table-lamp");
   if(tableLamp){
@@ -896,6 +897,57 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=disposeRoom;
   scene.after(roomControls);
+  // Separate bathroom view, keeping the room and its existing furniture intact.
+  const bathEntry=scene.querySelector(".cw-bath-door");
+  if(bathEntry){
+    let bath=null,bathTimer=null,bathFrame=null,bathActor=null,previous=null;
+    const stopHygiene=()=>{
+      clearTimeout(bathTimer);bathTimer=null;cancelAnimationFrame(bathFrame);bathFrame=null;
+      bath?.classList.remove("cw-bathing","cw-brushing","cw-combing");
+      bath?.querySelector(".cw-bath-fx")?.replaceChildren();
+    };
+    const closeBath=()=>{
+      stopHygiene();
+      if(bathActor&&previous){bathActor.style.cssText=previous.style;bathActor.className=previous.className;bathActor.dataset.emotion=previous.emotion;scene.append(bathActor);}
+      bath?.remove();bath=null;bathActor=null;previous=null;
+    };
+    const oldDispose=scene._disposeRoom;scene._disposeRoom=()=>{closeBath();oldDispose?.();};
+    bathEntry.addEventListener("click",()=>{
+      if(bath)return;
+      stopRoomWalk();closeEmotionMenu();bathActor=activeActor;
+      previous={style:bathActor.style.cssText,className:bathActor.className,emotion:bathActor.dataset.emotion||"neutral"};
+      bath=document.createElement("div");bath.className="cw-bathroom";
+      bath.innerHTML='<div class="cw-bath-wall"></div><div class="cw-bath-floor"></div><div class="cw-bath-mirror"></div><button type="button" class="cw-bath-sink" aria-label="Escovar os dentes"><i></i><b></b></button><button type="button" class="cw-bath-shower" aria-label="Tomar banho"><i></i><b></b></button><div class="cw-bath-towel"></div><div class="cw-bath-fx" aria-hidden="true"></div><div class="cw-bath-actions"><button type="button" data-hygiene="brush">Escovar dentes</button><button type="button" data-hygiene="shower">Tomar banho</button><button type="button" data-hygiene="comb">Pentear cabelo</button><button type="button" data-hygiene="back">Voltar</button></div>';
+      scene.append(bath);bath.append(bathActor);
+      bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
+      bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
+      const moveActor=x=>bathActor.style.setProperty("left",x+"%","important");
+      const action=type=>{
+        if(type==="back"){closeBath();return;}
+        stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
+        const cls=type==="shower"?"cw-bathing":type==="brush"?"cw-brushing":"cw-combing";
+        bath.classList.add(cls);moveActor(type==="shower"?77:40);
+        if(type==="shower"){
+          for(let n=0;n<18;n++){const d=document.createElement("i");d.className="cw-water-drop";d.style.left=(66+(n%6)*4)+"%";d.style.animationDelay=-(n*.13)+"s";fx.append(d);}
+          feedback("Banho refrescante!");
+        }else{
+          const tool=document.createElement("i");tool.className=type==="brush"?"cw-brush-tool":"cw-comb-tool";fx.append(tool);
+          const tick=()=>{
+            if(!bath||!tool.isConnected)return;
+            const b=bath.getBoundingClientRect(),p=mouthPoint(bathActor),r=bathActor.querySelector(".cw-modular-canvas")?.getBoundingClientRect()||bathActor.getBoundingClientRect();
+            tool.style.left=(type==="brush"&&p?p.x-b.left+5:r.left+r.width*.72-b.left)+"px";
+            tool.style.top=(type==="brush"&&p?p.y-b.top:r.top+r.height*.18-b.top)+"px";
+            bathFrame=requestAnimationFrame(tick);
+          };tick();feedback(type==="brush"?"Escovando os dentinhos!":"Penteando o cabelo!");
+        }
+        bathTimer=setTimeout(()=>{stopHygiene();feedback(type==="shower"?"Banho terminado!":type==="brush"?"Dentinhos limpos!":"Cabelo arrumadinho!");},type==="shower"?4500:3000);
+      };
+      bath.querySelector(".cw-bath-sink").onclick=()=>action("brush");
+      bath.querySelector(".cw-bath-shower").onclick=()=>action("shower");
+      bath.querySelectorAll("[data-hygiene]").forEach(b=>b.onclick=()=>action(b.dataset.hygiene));
+      feedback("Hora de cuidar da higiene!");
+    });
+  }
   const objectMessages={
     ".room-bed":"Você se jogou na cama fofinha. Hora de descansar! 😴",
     ".room-sofa":"Você sentou no sofá para relaxar. 🥰",
