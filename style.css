@@ -476,3 +476,31 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-modular>.player-body{opacity:0}
 .avatar-preview.cw-modular>.cw-modular-canvas{height:110%;bottom:0}
 .cw-modular>.room-held,.cw-modular>.world-player-name,.cw-modular>.room-character-label{z-index:12}
+
+/* Casinha da Luna — coleção de interiores ilustrados. Peças continuam separadas e arrastáveis. */
+.place-scene[data-place="house1"]{background:#fae8ed;--luna-wood:#b47c69}
+.place-scene[data-place="house1"] .room-wall{background:repeating-linear-gradient(90deg,#fff0f4 0 32px,#f8dfe9 32px 64px);box-shadow:inset 0 12px #fff9}
+.place-scene[data-place="house1"] .room-wall:after{height:12px;background:linear-gradient(#fff7fa 0 25%,#d7a1b6 25% 38%,#efc6d5 38% 80%,#c28ca6 80%)}
+.place-scene[data-place="house1"] .room-floor{background:repeating-linear-gradient(90deg,#e8be99 0 47px,#c89c7b 48px 50px,#f0cbaa 51px 95px,#c89c7b 96px 98px)}
+.place-scene[data-place="house1"] .room-floor:before{background:repeating-linear-gradient(0deg,transparent 0 26px,#a36e5340 27px 28px),linear-gradient(#ac795533,transparent)}
+.place-scene[data-place="house1"] .room-window{top:12%;left:8%;width:102px;height:86px;border:6px solid #fff8ee;border-radius:38px 38px 7px 7px;background:linear-gradient(#a6d9f0 0 58%,#b7dba7 59% 76%,#88be96 77%);box-shadow:0 4px 0 #c696a3,0 0 0 2px #d4adbc}
+.place-scene[data-place="house1"] .room-window i{display:block;position:absolute;left:8px;top:15px;width:22px;height:8px;background:#fff;border-radius:50%;box-shadow:9px -4px #fff,17px 1px #fff}
+.place-scene[data-place="house1"] .room-window b{display:block;position:absolute;left:9px;bottom:0;width:25px;height:21px;border-radius:50% 50% 0 0;background:#8dbb90;box-shadow:39px 0 #83ab81}
+.place-scene[data-place="house1"] .room-window:before{width:4px;left:calc(50% - 2px)}
+.place-scene[data-place="house1"] .room-window:after{height:4px;animation:none}
+.place-scene[data-place="house1"] .room-bed{width:153px;height:66px;left:8%;bottom:28px;background:linear-gradient(#f8e7d7 0 12%,#fefaf5 12% 78%,#cd9b84 78%);border:2px solid #b98677;border-radius:12px 10px 7px 7px;box-shadow:0 6px #9d7062,0 10px 8px #805a5040;overflow:visible}
+.place-scene[data-place="house1"] .room-bed:before{content:"";position:absolute;left:-6px;bottom:0;width:13px;height:77px;background:linear-gradient(90deg,#ba8b76,#f0c7a7);border:2px solid #b47c69;border-radius:10px 10px 3px 3px;pointer-events:none}
+.place-scene[data-place="house1"] .bed-pillow{left:12px;top:8px;width:39px;height:34px;background:linear-gradient(135deg,#fff8f7,#f2c4d9);border:1px solid #e8aac5;border-radius:11px;box-shadow:0 2px 2px #bd789b55}
+.place-scene[data-place="house1"] .bed-blanket{left:53px;right:3px;top:4px;bottom:7px;background:radial-gradient(circle,#fff9 1.5px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#c4b7ed,#a89bd9);border:1px solid #9584c3;border-radius:7px;box-shadow:inset 5px 0 #e4dcfa}
+.place-scene[data-place="house1"] .room-nightstand{left:34%;bottom:31px;width:42px;height:43px;border:2px solid #bd8975;background:linear-gradient(#f9dfbe 0 15%,#e2b18c 15%);border-radius:6px;box-shadow:0 5px #ad7d68}
+.place-scene[data-place="house1"] .room-nightstand:after{content:"";position:absolute;top:16px;left:4px;right:4px;height:17px;border:1px solid #bd8975;border-radius:3px;background:radial-gradient(circle at center,#b17e69 2px,transparent 3px),#f4d0ac;pointer-events:none}
+.place-scene[data-place="house1"] .room-nightstand i{position:absolute;bottom:34px;left:9px;z-index:1}
+.place-scene[data-place="house1"] .room-sofa{right:9%;bottom:31px;width:146px;height:61px;background:linear-gradient(#e4a6c4,#ce84ab);border:2px solid #bc719c;border-radius:20px 20px 9px 9px;box-shadow:0 6px #ad7095,0 10px 6px #82577433}
+.place-scene[data-place="house1"] .room-sofa:before{left:0;right:0;top:auto;bottom:5px;height:17px;background:#e7afca;border:1px solid #bc719c;border-radius:9px}
+.place-scene[data-place="house1"] .room-sofa i,.place-scene[data-place="house1"] .room-sofa b{align-self:flex-start;margin-top:6px;width:38%;height:29px;background:linear-gradient(#f6d4e4,#e8b2cd);border:1px solid #d28eb5;border-radius:9px}
+.place-scene[data-place="house1"] .room-rug{left:32%;width:37%;background:repeating-radial-gradient(ellipse,#f8d8e7 0 6px,#eaa8c6 7px 10px,#f8d8e7 11px 15px);border:3px solid #f8eef4;box-shadow:0 3px 4px #805a5030}
+.place-scene[data-place="house1"] .room-wall-art{left:46%;top:11%;background:#fff4df;color:#d48eac;border:5px solid #e6b98e;box-shadow:0 3px #b78d79}
+.place-scene[data-place="house1"] .room-shelf{right:8%;top:20%;background:#dcb18d;border-color:#dcb18d;box-shadow:0 4px #b38a70}
+.place-scene[data-place="house1"] .room-shelf:before{background:#e9c49d;box-shadow:0 22px #e9c49d}
+.place-scene[data-place="house1"] .room-cabinet{left:36%;top:17%;width:58px;height:83px;background:linear-gradient(90deg,#e5bddc 0 48%,#bd91b6 49% 51%,#e5bddc 52%);border:3px solid #fff5ed;box-shadow:3px 5px #a77d9d;transform-origin:top center}
+.place-scene[data-place="house1"] .room-cabinet.opened{background:#fff3d9}
