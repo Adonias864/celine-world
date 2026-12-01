@@ -31,6 +31,7 @@ function draw(ctx,k,state,t,grouped=false){
   ctx.beginPath();ctx.moveTo(-x+5,-y+18);ctx.quadraticCurveTo(0,-y+1,p.w-x-5,-y+18);
   ctx.strokeStyle='#79463d';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.stroke();ctx.restore();return;
  }
+ if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';
  ctx.drawImage(i,-x,-y,p.w,p.h);ctx.restore();
 }
 function leg(ctx,side,state,t){
