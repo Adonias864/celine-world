@@ -354,3 +354,15 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-avatar,.room-avatar.room-walking{animation:none!important;translate:none;margin-bottom:0}
 @keyframes cw-stride{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes cw-swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+
+/* Modo de brincar por arraste direto */
+#world-viewport{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#world-player,.room-avatar{pointer-events:auto!important;touch-action:none!important;cursor:grab;user-select:none;-webkit-user-select:none}
+.cw-grabbed{cursor:grabbing!important;z-index:30!important;animation:none!important}
+.room-avatar.cw-grabbed{z-index:30!important}
+.world-bottom .touch-controls{display:none!important}
+.room-walk-controls{min-height:0;margin:5px 0}
+.room-walk-controls .room-drop{height:34px}
+.cw-drag-ghost{position:fixed!important;z-index:9999!important;pointer-events:none!important;right:auto!important;bottom:auto!important;translate:none!important;transform:none!important;animation:none!important;margin:0!important;font-size:25px;line-height:1}
+.cw-drag-ghost.cw-prop{font-size:0!important}
+.room-pickable{touch-action:none!important}
