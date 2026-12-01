@@ -1,3 +1,4 @@
+import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
 import {mountModular} from "./assets/modular-renderer.js";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
@@ -65,6 +66,28 @@ function selectCharacter(index){
   selected=index; creating=false; current={...characters[index]};
   $("editor-heading").textContent="Personalizar personagem"; fillEditor(); renderSlots();
 }
+const wardrobePanel=document.createElement("section");
+wardrobePanel.className="custom-group";wardrobePanel.id="modular-wardrobe";wardrobePanel.style.cssText="padding:12px;border:1px solid #efdde9;border-radius:14px;max-height:320px;overflow:auto";
+$("outfit-options").parentElement.after(wardrobePanel);
+function renderWardrobe(){
+ wardrobePanel.replaceChildren();
+ wardrobePanel.hidden=current.model!=="modular-v2";
+ if(wardrobePanel.hidden)return;
+ const heading=document.createElement("strong");heading.textContent="♡ Guarda-roupa modular";wardrobePanel.append(heading);
+ if(!wardrobe.length){const p=document.createElement("p");p.className="tiny-note";p.textContent="As novas peças publicadas aparecerão aqui.";wardrobePanel.append(p);return;}
+ for(const part of [...new Set(wardrobe.map(v=>v.part))]){
+  const options=wardrobe.filter(v=>v.part===part);
+  const label=document.createElement("label");label.className="field-label";label.textContent=options[0].category+" · "+(options[0].geometry.label||part.replaceAll("_"," "));
+  const sel=document.createElement("select");sel.style.cssText="width:100%;padding:8px;border:1px solid #eadde9;border-radius:9px";
+  sel.setAttribute("aria-label",label.textContent);
+  const original=document.createElement("option");original.value="";original.textContent="Original";sel.append(original);
+  options.forEach(v=>{const o=document.createElement("option");o.value=v.id;o.textContent=v.name;sel.append(o)});
+  sel.value=current.wardrobe?.[part]||"";
+  sel.onchange=()=>{current.wardrobe={...current.wardrobe};if(sel.value)current.wardrobe[part]=sel.value;else delete current.wardrobe[part];updatePreview();};
+  label.append(sel);wardrobePanel.append(label);
+ }
+}
+wardrobeReady.then(()=>renderWardrobe());
 function fillEditor(){
   $("character-name").value=current.name||"";
   renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
@@ -84,6 +107,7 @@ function renderChoices(id,values,active,onPick){
   values.forEach(value=>{const b=document.createElement("button");b.className="choice-chip"+(value===active?" selected":"");b.textContent=value;b.addEventListener("click",()=>{onPick(value);renderChoices(id,values,value,onPick);});root.append(b);});
 }
 function updatePreview(){
+  renderWardrobe();
   const avatar=$("avatar-preview");avatar.dataset.age=ageProfile(current).key;mountModular(avatar,current);avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
   const hair=avatar.querySelector(".preview-hair");
   hair.style.borderRadius=current.hair==="Curto"?"75% 75% 45% 25%":current.hair==="Coque"?"70% 70% 25% 25%":current.hair==="Cacheado"?"48% 48% 35% 35%":"75% 75% 25% 25%";
