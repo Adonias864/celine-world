@@ -654,3 +654,6 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .world-player:not(.cw-modular).cw-eating .player-mouth{border:0!important;background:#864c52!important;border-radius:50%!important;animation:cw-chew .24s infinite alternate!important}
 .world-player:not(.cw-modular).cw-drinking .player-mouth{border:0!important;background:#864c52!important;width:6px!important;height:6px!important;border-radius:50%!important}
 @keyframes cw-chew{from{height:3px}to{height:9px}}
+
+.cw-food-effect.cw-drink-glass{width:20px;height:27px;border:2px solid #a2c4d3;border-top:2px solid #d9edf5;border-radius:3px 3px 6px 6px;background:#dbeef44d;box-sizing:border-box;overflow:hidden;transform-origin:50% 25%;box-shadow:inset 3px 0 #ffffff66}
+.cw-drink-liquid{position:absolute;bottom:0;left:1px;right:1px;height:82%;background:#fff9e8;border-radius:0 0 3px 3px}
