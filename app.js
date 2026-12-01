@@ -287,25 +287,42 @@ const worldReleases=[];
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const hit=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
 function dragPointer(el,{start,move,end,cancel}){
-  let id=null,walkTimer=null,lastX=0,lastY=0;
+  let id=null,walkTimer=null,lastX=0,lastY=0,edgeFrame=null,edgeLast=null,edgeEvent=null;
   const isActor=el.classList.contains("world-player");
   const stopWalk=()=>{clearTimeout(walkTimer);el.classList.remove("cw-drag-walking");};
+  const animateWalk=()=>{el.classList.add("cw-drag-walking");clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);};
+  const stopEdge=()=>{if(edgeFrame!==null)cancelAnimationFrame(edgeFrame);edgeFrame=null;edgeLast=null;edgeEvent=null;};
+  const edgeTick=now=>{
+    edgeFrame=null;if(id===null||!edgeEvent||!el.isConnected)return;
+    const viewport=el.closest("#world-viewport");
+    if(!viewport||!$("place-overlay").classList.contains("hidden")||$("world-screen").classList.contains("hidden"))return;
+    const r=viewport.getBoundingClientRect(),zone=Math.min(85,r.width*.25),x=edgeEvent.clientX;
+    const strength=x<r.left+zone?-clamp((r.left+zone-x)/zone,0,1):x>r.right-zone?clamp((x-r.right+zone)/zone,0,1):0;
+    const dt=edgeLast===null?16:Math.min(32,now-edgeLast);edgeLast=now;
+    if(strength){
+      const before=viewport.scrollLeft;
+      viewport.scrollLeft=before+Math.sign(strength)*Math.pow(Math.abs(strength),1.5)*.65*dt;
+      if(viewport.scrollLeft!==before){move(edgeEvent);animateWalk();}
+    }
+    edgeFrame=requestAnimationFrame(edgeTick);
+  };
   el.addEventListener("pointerdown",e=>{
     if(id!==null||e.button!==0||start(e)===false)return;
-    id=e.pointerId;lastX=e.clientX;lastY=e.clientY;stopWalk();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
+    id=e.pointerId;lastX=e.clientX;lastY=e.clientY;stopWalk();stopEdge();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
   });
   el.addEventListener("pointermove",e=>{
     if(e.pointerId!==id)return;
     e.preventDefault();move(e);
+    if(isActor&&el.closest("#world-viewport")){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
     if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
       lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
       clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);
     }
   });
   for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{
-    if(e.pointerId!==id)return;id=null;stopWalk();if(type==="pointerup")end?.(e);else cancel?.(e);
+    if(e.pointerId!==id)return;id=null;stopWalk();stopEdge();if(type==="pointerup")end?.(e);else cancel?.(e);
   });
-  return ()=>{stopWalk();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
+  return ()=>{stopWalk();stopEdge();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
 }
 const city=$("world-viewport"),cityPlayer=$("world-player"),sky=city.querySelector(".world-sky");
 let cityGrabX=0,cityGrabY=0,panX=0,panScroll=0,cityMoved=false,cityStartX=0,cityStartY=0;
@@ -313,14 +330,14 @@ function bindCityCompanion(el,index){
  let gx=0,gy=0,sx=0,sy=0,moved=false;
  dragPointer(el,{
  start:e=>{const r=el.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=false;$("world-character").value=String(index);el.classList.add("cw-grabbed");},
- move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;const r=sky.getBoundingClientRect();el.style.left=clamp(e.clientX-r.left-gx,0,sky.clientWidth-el.offsetWidth)+"px";el.style.bottom=clamp(r.bottom-e.clientY+gy-el.offsetHeight,0,sky.clientHeight-el.offsetHeight)+"px";},
+ move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5||Math.abs(el.offsetLeft-(e.clientX-sky.getBoundingClientRect().left-gx))>2)moved=true;const r=sky.getBoundingClientRect();el.style.left=clamp(e.clientX-r.left-gx,0,sky.clientWidth-el.offsetWidth)+"px";el.style.bottom=clamp(r.bottom-e.clientY+gy-el.offsetHeight,0,sky.clientHeight-el.offsetHeight)+"px";},
  end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
  cancel:()=>el.classList.remove("cw-grabbed")
  });
 }
 dragPointer(cityPlayer,{
   start:e=>{stopWorldMove();$("world-character").value="0";const r=cityPlayer.getBoundingClientRect();cityGrabX=e.clientX-r.left;cityGrabY=e.clientY-r.top;cityStartX=e.clientX;cityStartY=e.clientY;cityMoved=false;cityPlayer.classList.add("cw-grabbed");},
-  move:e=>{if(Math.hypot(e.clientX-cityStartX,e.clientY-cityStartY)>5)cityMoved=true;const r=sky.getBoundingClientRect();worldX=clamp(e.clientX-r.left-cityGrabX,0,sky.clientWidth-cityPlayer.offsetWidth);cityPlayer.style.left=worldX+"px";cityPlayer.style.bottom=clamp(r.bottom-e.clientY+cityGrabY-cityPlayer.offsetHeight,0,sky.clientHeight-cityPlayer.offsetHeight)+"px";},
+  move:e=>{if(Math.hypot(e.clientX-cityStartX,e.clientY-cityStartY)>5||Math.abs(worldX-(e.clientX-sky.getBoundingClientRect().left-cityGrabX))>2)cityMoved=true;const r=sky.getBoundingClientRect();worldX=clamp(e.clientX-r.left-cityGrabX,0,sky.clientWidth-cityPlayer.offsetWidth);cityPlayer.style.left=worldX+"px";cityPlayer.style.bottom=clamp(r.bottom-e.clientY+cityGrabY-cityPlayer.offsetHeight,0,sky.clientHeight-cityPlayer.offsetHeight)+"px";},
   end:e=>{cityPlayer.classList.remove("cw-grabbed");if(!cityMoved)return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
   cancel:()=>cityPlayer.classList.remove("cw-grabbed")
 });
