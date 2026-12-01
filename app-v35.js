@@ -854,7 +854,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   };
   scene.querySelectorAll("[data-preview]").forEach(el=>el.innerHTML=petArt(el.dataset.preview));
   const expansionPetKey=()=> "cw-pet-"+(currentUser?.uid||"demo")+"-"+actorIndex(activeActor);
-  const getPet=()=>characters[actorIndex(activeActor)]?.pet||localStorage.getItem(expansionPetKey())||"";
+  const getPet=()=>ownedPets(characters[actorIndex(activeActor)],actorIndex(activeActor))[0]?.breed||"";
   scene.querySelectorAll("[data-exp]").forEach(button=>button.addEventListener("click",()=>{
     const action=button.dataset.exp, actor=activeActor, idx=actorIndex(actor), ch=characters[idx];
     const anim=(frames,duration)=>actor.animate?.(frames,{duration,easing:"ease-in-out"});
@@ -866,8 +866,8 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     if(action==="checkout"){feedback("Compras prontas!");}
     if(action==="eat"){const item=carriedItems.get(idx);if(item&&["🍎","🍌","🍓","🥛"].includes(item.text)){carriedItems.delete(idx);renderPortableHand(actor);actor.classList.add("cw-eating");setTimeout(()=>actor.classList.remove("cw-eating"),1200);feedback("Que delícia!");}else feedback("Pegue um alimento primeiro.");}
     if((action==="hair"||action==="color")&&ch){if(action==="hair"){const choices=["Longo","Curto","Coque","Cacheado"];ch.hair=choices[(choices.indexOf(ch.hair)+1)%choices.length];}else ch.hairColor=palettes.hair[(palettes.hair.indexOf(ch.hairColor)+1)%palettes.hair.length];applyWorldCharacter(ch,actor);const outside=sky.querySelector('[data-character-index="'+idx+'"]');if(outside)applyWorldCharacter(ch,outside);saveCharacters().catch(console.error);feedback("Visual atualizado!");}
-    if(action==="adopt"){localStorage.setItem(expansionPetKey(),button.dataset.pet);if(ch){ch.pet=button.dataset.pet;delete ch.petStay;saveCharacters().catch(console.error);}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.innerHTML=petArt(button.dataset.pet);feedback("Você adotou "+petBreeds[petBreed(button.dataset.pet)].name+"!");}
-    if(["feed","wash","walk"].includes(action)){const pet=getPet();if(!pet){feedback("Adote um pet primeiro!");return;}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.innerHTML=petArt(pet);p.animate?.([{translate:"0 0"},{translate:action==="walk"?"90px 0":"0 -15px"},{translate:"0 0"}],1000);feedback(action==="feed"?"Pet alimentado!":action==="wash"?"Pet limpinho!":"Hora do passeio!");}
+    if(action==="adopt"){if(!ch)return;const list=ownedPets(ch,idx);if(list.length>=3){feedback("Você já tem 3 animais!");return;}list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),breed:button.dataset.pet});saveCharacters().catch(console.error);syncCityPets();feedback("Você adotou "+petBreeds[petBreed(button.dataset.pet)].name+"! "+list.length+"/3");}
+    if(["feed","wash","walk"].includes(action)){if(!getPet()){feedback("Adote um pet primeiro!");return;}scene.querySelectorAll(".cw-follow-pet").forEach(p=>{if(Number(p.dataset.owner)===idx)p.animate?.([{translate:"0 0"},{translate:action==="walk"?"30px 0":"0 -12px"},{translate:"0 0"}],1000);});feedback(action==="feed"?"Pets alimentados!":action==="wash"?"Pets limpinhos!":"Hora do passeio!");}
   }));
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
   const pick=object=>takePortable(object,activeActor,place);
@@ -1194,26 +1194,34 @@ const cityPets=new Map();
 const actorFacingPositions=new WeakMap();
 function syncActorFacing(){document.querySelectorAll(".world-player[data-character-index],.room-avatar").forEach(actor=>{if(!actor.getClientRects().length)return;const x=actor.offsetLeft,old=actorFacingPositions.get(actor);if(old!==undefined&&Math.abs(x-old)>1)actor.dataset.facing=x<old?"left":"right";actorFacingPositions.set(actor,x);});}
 setInterval(syncActorFacing,50);
+function ownedPets(ch,idx){
+ if(!Array.isArray(ch.pets)){const old=ch.pet||localStorage.getItem("cw-pet-"+(currentUser?.uid||"demo")+"-"+idx);ch.pets=old?[{id:"legacy-"+idx,breed:petBreed(old),...(ch.petStay?{stay:ch.petStay}:{})}]:[];delete ch.pet;delete ch.petStay;}
+ return ch.pets;
+}
 function syncCityPets(){
  if($("world-screen").classList.contains("hidden"))return;
  const inside=!$("place-overlay").classList.contains("hidden"),container=inside?$("place-scene"):sky,place=inside?container.dataset.place:"street";
  const active=new Set(),actors=[...container.querySelectorAll(".world-player[data-character-index]")];
- characters.forEach((ch,idx)=>{
- const kind=ch.pet||localStorage.getItem("cw-pet-"+(currentUser?.uid||"demo")+"-"+idx);if(!kind)return;
- const parked=ch.petStay,actor=actors.find(a=>actorIndex(a)===idx);
+ characters.forEach((ch,idx)=>ownedPets(ch,idx).forEach((record,slot)=>{
+ const key=idx+":"+record.id,parked=record.stay,actor=actors.find(a=>actorIndex(a)===idx);
  if(parked?(parked.district!==district||(parked.place||"street")!==place):!actor)return;
- active.add(idx);let pet=cityPets.get(idx);
- if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet";pet.innerHTML='<i class="pet-tail"></i><i class="pet-body"></i><i class="pet-head"><b></b><b></b><em></em></i><i class="pet-paws"></i>';cityPets.set(idx,pet);
- pet.addEventListener("pointerdown",e=>e.stopPropagation());
- pet.addEventListener("click",e=>{e.stopPropagation();const owner=characters[idx];if(!owner)return;document.querySelectorAll(".cw-pet-menu").forEach(n=>n.remove());const menu=document.createElement("div");menu.className="cw-pet-menu";menu.style.left=pet.style.left;menu.style.bottom=(parseFloat(pet.style.bottom)+45)+"px";const button=document.createElement("button");button.type="button";button.textContent=owner.petStay?"Me seguir":"Ficar aqui";button.onclick=ev=>{ev.stopPropagation();if(owner.petStay)delete owner.petStay;else {const host=pet.parentElement;const actualPlace=host===$("place-scene")?host.dataset.place:"street";owner.petStay={district,place:actualPlace,x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.bottom)||8};}saveCharacters().catch(console.error);menu.remove();};menu.append(button);pet.parentElement.append(menu);setTimeout(()=>menu.remove(),7000);});
+ active.add(key);let pet=cityPets.get(key);
+ if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet";pet.dataset.owner=idx;pet.innerHTML=petArt(record.breed);cityPets.set(key,pet);
+ let drag=null;
+ pet.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:parseFloat(pet.style.left)||0,bottom:parseFloat(pet.style.bottom)||8,moved:false};pet.setPointerCapture(e.pointerId);});
+ pet.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;if(!drag.moved)return;pet.dataset.dragging="1";const host=pet.parentElement;pet.style.left=Math.max(0,Math.min(host.clientWidth-48,drag.left+e.clientX-drag.x))+"px";pet.style.bottom=Math.max(0,Math.min(host.clientHeight-38,drag.bottom-e.clientY+drag.y))+"px";});
+ const finish=e=>{if(!drag)return;const moved=drag.moved;drag=null;delete pet.dataset.dragging;if(e.type==="pointercancel")return;const owner=characters[idx],list=ownedPets(owner,idx),rec=list.find(p=>p.id===record.id);if(!rec)return;const host=pet.parentElement,loc=host===$("place-scene")?host.dataset.place:"street";
+ if(moved){const panel=loc==="pets"?host.querySelector(".cw-exp-petpens"):null,r=panel?.getBoundingClientRect();if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){owner.pets=list.filter(p=>p.id!==rec.id);localStorage.removeItem("cw-pet-"+(currentUser?.uid||"demo")+"-"+idx);pet.remove();cityPets.delete(key);portableFeedback("Animal devolvido ao Pet Shop!");}else{rec.stay={district,place:loc,x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.bottom)||8};}saveCharacters().catch(console.error);return;}
+ document.querySelectorAll(".cw-pet-menu").forEach(n=>n.remove());const menu=document.createElement("div");menu.className="cw-pet-menu";menu.style.left=pet.style.left;menu.style.bottom=(parseFloat(pet.style.bottom)+45)+"px";const button=document.createElement("button");button.type="button";button.textContent=rec.stay?"Me seguir":"Ficar aqui";button.onclick=ev=>{ev.stopPropagation();if(rec.stay)delete rec.stay;else rec.stay={district,place:loc,x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.bottom)||8};saveCharacters().catch(console.error);menu.remove();};menu.append(button);host.append(menu);setTimeout(()=>menu.remove(),7000);};
+ pet.addEventListener("pointerup",finish);pet.addEventListener("pointercancel",finish);pet.addEventListener("click",e=>e.stopPropagation());
  }
- if(pet.parentElement!==container)container.append(pet);
- const breed=petBreed(kind);if(pet.dataset.breed!==breed){pet.dataset.breed=breed;pet.innerHTML=petArt(kind);}pet.dataset.kind=breed==="cat"?"cat":"dog";
- const b=container.getBoundingClientRect(),r=actor?.getBoundingClientRect();
- const x=Math.max(0,Math.min(container.clientWidth-48,parked?parked.x:actor.dataset.facing==="left"?r.right-b.left+5:r.left-b.left-40)),y=parked?(parked.y??96):Math.max(8,b.bottom-r.bottom+4);
- const prev=Number(pet.dataset.x);if(Number.isFinite(prev)&&Math.abs(x-prev)>2)pet.dataset.facing=x<prev?"left":"right";else if(!parked&&actor?.dataset.facing)pet.dataset.facing=actor.dataset.facing;pet.classList.toggle("pet-moving",Number.isFinite(prev)&&Math.abs(prev-x)>2);pet.dataset.x=String(x);pet.style.left=x+"px";pet.style.bottom=y+"px";
- });
- for(const [idx,pet] of cityPets)if(!active.has(idx)){pet.remove();cityPets.delete(idx);}
+ if(pet.parentElement!==container)container.append(pet);if(pet.dataset.dragging)return;
+ const breed=petBreed(record.breed);pet.dataset.kind=breed==="cat"?"cat":"dog";
+ const b=container.getBoundingClientRect(),r=actor?.getBoundingClientRect(),left=actor?.dataset.facing==="left";
+ const x=Math.max(0,Math.min(container.clientWidth-48,parked?parked.x:left?r.right-b.left+5+slot*43:r.left-b.left-40-slot*43)),y=parked?(parked.y??96):Math.max(8,b.bottom-r.bottom+4+slot*8);
+ const prev=Number(pet.dataset.x);if(!parked&&actor?.dataset.facing)pet.dataset.facing=actor.dataset.facing;pet.classList.toggle("pet-moving",Number.isFinite(prev)&&Math.abs(prev-x)>2);pet.dataset.x=String(x);pet.style.left=x+"px";pet.style.bottom=y+"px";
+ }));
+ for(const [key,pet] of cityPets)if(!active.has(key)){pet.remove();cityPets.delete(key);}
 }
 setInterval(syncCityPets,90);
 
