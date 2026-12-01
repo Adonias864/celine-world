@@ -263,7 +263,7 @@ const immersiveWorld=$("world-screen");
 const immersiveStyle=document.createElement("style");
 immersiveStyle.textContent=`
 html.cw-playing,body.cw-playing{overflow:hidden!important;overscroll-behavior:none}
-#world-screen:not(.hidden){position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;box-sizing:border-box;padding:0!important;background:#fff4fa;display:flex;flex-direction:column;gap:0;overflow:hidden}
+#world-screen:not(.hidden){position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;max-width:none;box-sizing:border-box;padding:0!important;background:#fff4fa;display:flex;flex-direction:column;gap:0;overflow:hidden}
 #world-screen:fullscreen{width:100%;height:100%;background:#fff4fa}
 #world-screen .world-topline{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:space-between;margin:0;padding:6px 12px;gap:8px}
 #world-screen .world-topline h2{font-size:clamp(16px,2.5vw,25px);margin:0}
@@ -318,35 +318,39 @@ $("leave-world").before(fullButton);
 const rotateNotice=document.createElement("div");rotateNotice.id="cw-rotate-notice";
 rotateNotice.innerHTML='<span style="font-size:48px">↻ 📱</span><strong>Vire o celular na horizontal</strong><span>Assim você aproveita todo o mundo!</span><button type="button" class="button button-primary">Tela cheia</button><button type="button" class="button button-light cw-rotate-exit">Voltar</button>';
 immersiveWorld.append(rotateNotice);
+const fullscreenRoot=document.documentElement;
+const currentFullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement;
 async function startImmersive(){
  if(immersiveWorld.classList.contains("hidden"))return;
  document.documentElement.classList.add("cw-playing");document.body.classList.add("cw-playing");
- try{if(!document.fullscreenElement&&immersiveWorld.requestFullscreen)await immersiveWorld.requestFullscreen();}catch(_){}
- if(matchMedia("(pointer:coarse)").matches&&document.fullscreenElement){try{await screen.orientation?.lock?.("landscape");}catch(_){}}
+ try{
+  const request=fullscreenRoot.requestFullscreen||fullscreenRoot.webkitRequestFullscreen;
+  if(!currentFullscreen()&&request)await request.call(fullscreenRoot);
+ }catch(error){console.warn("Tela cheia indisponível",error);}
+ if(matchMedia("(pointer:coarse)").matches&&currentFullscreen()){
+  try{await screen.orientation?.lock?.("landscape");}catch(_){}
+ }
+ refreshFullscreen();
+}
+function exitImmersiveFullscreen(){
+ try{screen.orientation?.unlock?.();}catch(_){}
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ if(currentFullscreen()&&exit){try{Promise.resolve(exit.call(document)).catch(()=>{});}catch(_){}}
 }
 function endImmersive(){
  document.documentElement.classList.remove("cw-playing");document.body.classList.remove("cw-playing");
- try{screen.orientation?.unlock?.();}catch(_){}
- if(document.fullscreenElement===immersiveWorld)document.exitFullscreen?.().catch(()=>{});
+ exitImmersiveFullscreen();
 }
-fullButton.addEventListener("click",()=>{if(document.fullscreenElement===immersiveWorld){try{screen.orientation?.unlock?.();}catch(_){}document.exitFullscreen?.().catch(()=>{});}else startImmersive();});
+function refreshFullscreen(){fullButton.textContent=currentFullscreen()?"⛶ Sair da tela cheia":"⛶ Tela cheia";}
+fullButton.addEventListener("click",()=>{if(currentFullscreen())exitImmersiveFullscreen();else startImmersive();});
 rotateNotice.querySelector(".button-primary").addEventListener("click",startImmersive);
 rotateNotice.querySelector(".cw-rotate-exit").addEventListener("click",()=>$("leave-world").click());
-document.addEventListener("fullscreenchange",()=>{fullButton.textContent=document.fullscreenElement===immersiveWorld?"⛶ Sair da tela cheia":"⛶ Tela cheia";});
+document.addEventListener("fullscreenchange",refreshFullscreen);
+document.addEventListener("webkitfullscreenchange",refreshFullscreen);
 $("leave-world").addEventListener("click",endImmersive);
-
 const enterWorldButton=$("enter-world");
-enterWorldButton.addEventListener("pointerup",event=>{
-  if(event.pointerType==="touch" || event.pointerType==="pen" || event.pointerType==="mouse"){
-    event.preventDefault();
-    try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
-  }
-});
-enterWorldButton.addEventListener("click",event=>{
-  // Mantém acessibilidade por teclado sem disparar duas vezes após toque/clique.
-  if(event.detail===0){
-    try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
-  }
+enterWorldButton.addEventListener("click",()=>{
+ try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
 });
 $("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
 $("world-character").addEventListener("change",e=>{
