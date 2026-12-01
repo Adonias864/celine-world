@@ -1,3 +1,4 @@
+import {mountModular} from "./assets/modular-renderer.js";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -66,6 +67,7 @@ function selectCharacter(index){
 }
 function fillEditor(){
   $("character-name").value=current.name||"";
+  renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
   renderChoices("age-options",Object.keys(ageProfiles),current.age||"Criança",v=>{current.age=v;updatePreview();});
   renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
   renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{current.hairColor=v;updatePreview();});
@@ -82,7 +84,7 @@ function renderChoices(id,values,active,onPick){
   values.forEach(value=>{const b=document.createElement("button");b.className="choice-chip"+(value===active?" selected":"");b.textContent=value;b.addEventListener("click",()=>{onPick(value);renderChoices(id,values,value,onPick);});root.append(b);});
 }
 function updatePreview(){
-  const avatar=$("avatar-preview");avatar.dataset.age=ageProfile(current).key;avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
+  const avatar=$("avatar-preview");avatar.dataset.age=ageProfile(current).key;mountModular(avatar,current);avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
   const hair=avatar.querySelector(".preview-hair");
   hair.style.borderRadius=current.hair==="Curto"?"75% 75% 45% 25%":current.hair==="Coque"?"70% 70% 25% 25%":current.hair==="Cacheado"?"48% 48% 35% 35%":"75% 75% 25% 25%";
   hair.style.height=current.hair==="Curto"?"65px":current.hair==="Coque"?"95px":"85px";
@@ -214,7 +216,7 @@ function renderWorldCharacter(){
   });
 }
 function applyWorldCharacter(character,player=$("world-player")){
-  player.dataset.age=ageProfile(character).key;
+  player.dataset.age=ageProfile(character).key;mountModular(player,character);
   player.style.setProperty("--p-skin",character.skin||defaults.skin);
   player.style.setProperty("--p-hair",character.hairColor||defaults.hairColor);
   player.style.setProperty("--p-outfit",palettes.outfit[character.outfit]||palettes.outfit.Casual);
