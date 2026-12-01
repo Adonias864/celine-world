@@ -221,7 +221,7 @@ initializeFirebase();
 
 // Exploração inicial da cidade lateral
 let worldX=180, worldDirection=1, worldMoveTimer=null;
-function refreshStreetActors(){sky.querySelectorAll(".world-player[data-character-index]").forEach(a=>{a.style.display=characters[Number(a.dataset.characterIndex)]?.location?.place?"none":"";});const picker=$("world-character");Array.from(picker.options).forEach(o=>{const c=characters[Number(o.value)];if(c)o.textContent=(c.name||"Personagem")+(c.location?.place?" • "+(placeData[c.location.place]?.title||"Interior"):" • Rua");});}
+function refreshStreetActors(){sky.querySelectorAll(".world-player[data-character-index]").forEach(a=>{a.style.display=characters[Number(a.dataset.characterIndex)]?.location?.place?"none":"";});const picker=$("world-character");Array.from(picker.options).forEach(o=>{if(o.value==="")return;const c=characters[Number(o.value)];if(c)o.textContent=(c.name||"Personagem")+(c.location?.place?" • "+(placeData[c.location.place]?.title||"Interior"):" • Rua");});}
 function renderWorldCharacter(){
   const picker=$("world-character");
   picker.innerHTML='<option value="" selected>Localizar personagem</option>';
