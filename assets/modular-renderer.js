@@ -26,6 +26,7 @@ function draw(ctx,k,state,t,grouped=false){
   if(state.emotion==='angry')ctx.translate(0,5);
   if(state.emotion==='sad')ctx.translate(0,-3);
  }
+ if(k==='boca'&&(state.sleep||state.emotion==='sleepy')){ctx.beginPath();ctx.moveTo(-6,3);ctx.quadraticCurveTo(0,6,6,3);ctx.strokeStyle='#945c55';ctx.lineWidth=2.8;ctx.lineCap='round';ctx.stroke();ctx.restore();return;}
  if(k==='boca'&&state.emotion==='laugh')ctx.scale(1.12,1.12);
  if(k==='boca'&&['sad','angry'].includes(state.emotion)){
   ctx.beginPath();ctx.moveTo(-x+5,-y+18);ctx.quadraticCurveTo(0,-y+1,p.w-x-5,-y+18);
@@ -52,7 +53,7 @@ function frame(t){
   record.sit=approach(record.sit??0,sitting?1:0,dt);
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
-  const state={character,hair:character.hair,sleep,emotion:host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  const state={character,hair:character.hair,sleep,emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
   ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+56*record.sit);
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor'])draw(ctx,k,state,t);
