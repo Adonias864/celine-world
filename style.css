@@ -347,3 +347,10 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-bag:before{width:12px;height:9px;left:6px;top:-7px;border:3px solid #b87b9c;border-bottom:0;border-radius:8px 8px 0 0}
 .room-held.cw-prop{position:absolute;right:-12px;top:90px;transform:scale(1.15)}
 @media(prefers-reduced-motion:reduce){.world-walking .player-leg,.world-walking .player-arm,.room-walking .player-leg,.room-walking .player-arm{animation:none!important}}
+
+/* Movimento sincronizado com os frames; sem oscilação vertical do corpo. */
+.world-player{transition:none!important}
+.world-viewport{scroll-behavior:auto!important;scroll-snap-type:none!important;overflow-anchor:none}
+.room-avatar,.room-avatar.room-walking{animation:none!important;translate:none;margin-bottom:0}
+@keyframes cw-stride{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes cw-swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
