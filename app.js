@@ -671,10 +671,22 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   scene.innerHTML=roomScenes[place]||roomScenes.house1;
   const tableLamp=scene.querySelector(".luna-table-lamp");
   if(tableLamp){
-    tableLamp.addEventListener("pointerdown",e=>e.stopPropagation());
-    tableLamp.addEventListener("click",e=>{e.stopPropagation();const lit=tableLamp.classList.toggle("lit");tableLamp.setAttribute("aria-pressed",String(lit));$("place-feedback").textContent=lit?"Abajur aceso!":"Abajur apagado!";});
+    const table=tableLamp.parentElement;
+    scene.append(tableLamp);
+    tableLamp.style.left="34%";tableLamp.style.bottom="74px";
   }
-
+  scene.querySelectorAll(".room-window").forEach(win=>{
+    win.setAttribute("role","button");win.tabIndex=0;
+    win.setAttribute("aria-label","Abrir ou fechar janela");win.setAttribute("aria-expanded","false");
+    const shutters=document.createElement("span");shutters.className="cw-window-panes";shutters.innerHTML="<span></span><span></span>";win.append(shutters);
+    let start=null;
+    const toggle=()=>{const opened=win.classList.toggle("window-open");win.setAttribute("aria-expanded",String(opened));$("place-feedback").textContent=opened?"Janela aberta! Que brisa gostosa!":"Janela fechada!";};
+    win.addEventListener("pointerdown",e=>{if(e.button!==0)return;start={x:e.clientX,y:e.clientY,id:e.pointerId};e.stopPropagation();e.preventDefault();try{win.setPointerCapture(e.pointerId)}catch(_){}});
+    win.addEventListener("pointerup",e=>{if(start?.id!==e.pointerId)return;const tap=Math.hypot(e.clientX-start.x,e.clientY-start.y)<8;start=null;e.stopPropagation();if(tap)toggle();});
+    win.addEventListener("pointercancel",()=>start=null);
+    win.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)toggle();});
+    win.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
+  });
   // Detalhes decorativos sem interceptar os controles de toque.
   const decor=document.createElement("div");decor.className="room-decor";decor.setAttribute("aria-hidden","true");
   decor.innerHTML='<span class="decor-bunting"></span><span class="decor-baseboard"></span><span class="decor-light"></span>';
@@ -885,8 +897,27 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const saveLayout=()=>{try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}};
   $("place-overlay").classList.remove("hidden");
   resizeRoomContents();
+  if(tableLamp){
+    const table=scene.querySelector(".room-nightstand");
+    const b=scene.getBoundingClientRect(),r=table.getBoundingClientRect();
+    const lamp=tableLamp.getBoundingClientRect();
+    tableLamp.style.left=(r.left+r.width/2-b.left-tableLamp.offsetWidth/2)+"px";
+    tableLamp.style.bottom=(b.bottom-r.top)+"px";
+    let dx=0,dy=0,sx=0,sy=0,moved=false;
+    const apply=()=>{tableLamp.style.translate=dx+"px "+dy+"px";};
+    if(Array.isArray(layout.tableLamp)){dx=layout.tableLamp[0]*scene.clientWidth;dy=layout.tableLamp[1]*scene.clientHeight;apply();}
+    const toggle=()=>{const lit=tableLamp.classList.toggle("lit");tableLamp.setAttribute("aria-pressed",String(lit));feedback(lit?"Abajur aceso!":"Abajur apagado!");};
+    let oldX=0,oldY=0,bounds;
+    extraReleases.push(dragPointer(tableLamp,{
+      start:e=>{sx=e.clientX;sy=e.clientY;oldX=dx;oldY=dy;moved=false;const r=tableLamp.getBoundingClientRect(),b=scene.getBoundingClientRect();bounds={minX:oldX+b.left-r.left,maxX:oldX+b.right-r.right,minY:oldY+b.top-r.top,maxY:oldY+b.bottom-r.bottom};},
+      move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;if(!moved)return;dx=clamp(oldX+e.clientX-sx,Math.min(oldX,bounds.minX),Math.max(oldX,bounds.maxX));dy=clamp(oldY+e.clientY-sy,Math.min(oldY,bounds.minY),Math.max(oldY,bounds.maxY));apply();},
+      end:()=>{if(!moved)toggle();else{layout.tableLamp=[dx/Math.max(1,scene.clientWidth),dy/Math.max(1,scene.clientHeight)];saveLayout();feedback("Abajur movido!");}},
+      cancel:()=>{dx=oldX;dy=oldY;apply();}
+    }));
+    tableLamp.addEventListener("click",e=>{if(e.detail===0)toggle();});
+  }
   scene.querySelectorAll("[data-message]").forEach((object,index)=>{
-    if(object.classList.contains("room-pickable"))return;
+    if(object.classList.contains("room-pickable")||object.matches(".room-window"))return;
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
     object.style.touchAction="none";
     let pointer=null,startX=0,startY=0,x=0,y=0,baseX=0,baseY=0,moved=false,bounds=null;
@@ -941,7 +972,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   });
   $("place-overlay").classList.remove("hidden");
   // Restaura coordenadas somente após o cenário ficar visível.
-  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
+  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&!o.matches(".room-window")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
   restorePortable(scene);
   $("close-place").focus();
 }
