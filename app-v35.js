@@ -268,10 +268,10 @@ let worldWalkVisual=null;
 function moveWorld(direction, distance=7){
   const player=$("world-player");standCityActor(player);player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
   worldDirection=direction;
-  worldX=Math.max(25,Math.min(1710,worldX+direction*distance));
+  worldX=Math.max(25,Math.min(sky.clientWidth-90,worldX+direction*distance));
   $("world-player").style.left=worldX+"px";
   const viewport=$("world-viewport");
-  const target=Math.max(0,Math.min(1800-viewport.clientWidth,worldX-viewport.clientWidth*.42));
+  const target=Math.max(0,Math.min(sky.clientWidth-viewport.clientWidth,worldX-viewport.clientWidth*.42));
   viewport.scrollLeft=target;
 }
 function startWorldMove(direction){
@@ -676,6 +676,10 @@ function openEmotionMenu(actor){
 document.addEventListener("pointerdown",e=>{if(emotionMenu&&!e.target.closest(".emotion-menu"))closeEmotionMenu();},true);
 window.addEventListener("orientationchange",closeEmotionMenu);
 const placeData={
+ park:{title:"Parque da Celine",description:"Brinque ao ar livre!",items:[]},
+ market:{title:"Mercadinho",description:"Escolha frutas e lanches.",items:[]},
+ salon:{title:"Salão de beleza",description:"Experimente novos penteados.",items:[]},
+ pets:{title:"Pet shop",description:"Adote e cuide de um amiguinho.",items:[]},
   house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
   shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
   house2:{title:"Casa da Amizade",description:"Um cantinho perfeito para receber os amigos.",items:[["🛏️","Descansar","Um soninho gostoso para recuperar as energias. 😴"],["📚","Ler um livro","Era uma vez uma aventura maravilhosa... 📖"],["🎨","Pintar","Uma obra de arte está nascendo! 🎨"]]},
@@ -737,6 +741,10 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   scene.dataset.place=place;
   scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
   const roomScenes={
+ park:`<div class="cw-exp-sky"></div><div class="cw-exp-grass"></div><div class="cw-exp-swing"><i></i><button data-exp="swing" aria-label="Balançar"></button></div><div class="cw-exp-slide"><button data-exp="slide">Escorregar</button></div><div class="cw-exp-seesaw"><button data-exp="seesaw">Gangorra</button></div><button class="cw-exp-sandbox" data-exp="sand">🏖️</button>`,
+ market:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-shelves"><strong>FRUTAS E LANCHES</strong><button data-exp="food" data-food="🍎">🍎</button><button data-exp="food" data-food="🍌">🍌</button><button data-exp="food" data-food="🍓">🍓</button><button data-exp="food" data-food="🥛">🥛</button></div><button class="cw-exp-cart" data-exp="cart">🛒</button><button class="cw-exp-counter" data-exp="checkout">CAIXA</button><button class="cw-exp-eat" data-exp="eat">Comer / beber</button>`,
+ salon:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-mirror"></div><div class="cw-exp-chair garden-chair"></div><div class="cw-exp-tools"><button data-exp="hair">✂️ Penteado</button><button data-exp="color">🎨 Cor</button></div>`,
+ pets:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-petpens"><button data-exp="adopt" data-pet="🐶">🐶</button><button data-exp="adopt" data-pet="🐱">🐱</button></div><div class="cw-exp-petcare"><button data-exp="feed">🥣 Alimentar</button><button data-exp="wash">🫧 Banho</button><button data-exp="walk">🐾 Passear</button></div>`,
     house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div>`,
     shop:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="shop-sign">♡ LOJINHA DA CELINE ♡</div><div class="shop-shelf"><i>🧸</i><i>🎁</i><i>🪆</i></div><div class="shop-rack"><i>👗</i><i>👕</i><i>🎀</i></div><div class="shop-counter"><span>CAIXA</span><b>🛍️</b></div><div class="shop-stool"></div><div class="room-rug rug-yellow"></div><div class="room-plant">🌿</div>`,
     house2:`<div class="room-wall wall-blue"></div><div class="room-floor floor-wood"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-rainbow">🌈</div><div class="room-shelf"><i>📚</i><i>📚</i><i>🏆</i></div><div class="friend-desk"><i>🎨</i><b></b></div><div class="room-sofa sofa-blue"><i></i><b></b></div><div class="room-rug rug-blue"></div><div class="toy-box">🧸</div><div class="room-plant">🪴</div>`,
@@ -774,7 +782,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const initialIndex=Number($("world-character").value)||0;
   const avatar=$("world-player").cloneNode(true);
   avatar.removeAttribute("id");
-  avatar.classList.remove("world-walking");
+  avatar.classList.remove("world-walking","room-sitting");delete avatar.dataset.cityBench;delete avatar.dataset.benchSlot;
   avatar.classList.add("room-avatar");
   avatar.querySelector("#world-player-name")?.removeAttribute("id");
   avatar.querySelector(".world-player-name")?.remove();
@@ -844,6 +852,22 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     }
     if(actor===avatar)roomX=actor.offsetLeft/Math.max(1,scene.clientWidth)*100;
   };
+  const expansionPetKey=()=> "cw-pet-"+(currentUser?.uid||"demo")+"-"+actorIndex(activeActor);
+  const getPet=()=>localStorage.getItem(expansionPetKey())||"";
+  scene.querySelectorAll("[data-exp]").forEach(button=>button.addEventListener("click",()=>{
+    const action=button.dataset.exp, actor=activeActor, idx=actorIndex(actor), ch=characters[idx];
+    const anim=(frames,duration)=>actor.animate?.(frames,{duration,easing:"ease-in-out"});
+    if(action==="swing"){pose(button,false);anim([{translate:"-24px 0",rotate:"-12deg"},{translate:"24px -8px",rotate:"12deg"},{translate:"0 0",rotate:"0deg"}],1800);feedback("Vamos balançar!");}
+    if(action==="slide"){anim([{translate:"0 -80px"},{translate:"70px 0"}],900);feedback("Uhuu!");}
+    if(action==="seesaw"){pose(button,false);anim([{translate:"0 0"},{translate:"0 -25px"},{translate:"0 0"}],1000);feedback("Gangorra!");}
+    if(action==="sand"){anim([{rotate:"-5deg"},{rotate:"5deg"},{rotate:"0deg"}],600);feedback("Castelinho de areia!");}
+    if(action==="food"||action==="cart"){if(carriedItems.has(idx)){feedback("Solte o item da mão primeiro.");return;}carriedItems.set(idx,{id:"market-"+(++itemSerial),text:button.dataset.food||"🛒",classes:[]});renderPortableHand(actor);feedback("Item na mão!");}
+    if(action==="checkout"){feedback("Compras prontas!");}
+    if(action==="eat"){const item=carriedItems.get(idx);if(item&&["🍎","🍌","🍓","🥛"].includes(item.text)){carriedItems.delete(idx);renderPortableHand(actor);actor.classList.add("cw-eating");setTimeout(()=>actor.classList.remove("cw-eating"),1200);feedback("Que delícia!");}else feedback("Pegue um alimento primeiro.");}
+    if((action==="hair"||action==="color")&&ch){if(action==="hair"){const choices=["Longo","Curto","Coque","Cacheado"];ch.hair=choices[(choices.indexOf(ch.hair)+1)%choices.length];}else ch.hairColor=palettes.hair[(palettes.hair.indexOf(ch.hairColor)+1)%palettes.hair.length];applyWorldCharacter(ch,actor);const outside=sky.querySelector('[data-character-index="'+idx+'"]');if(outside)applyWorldCharacter(ch,outside);saveCharacters().catch(console.error);feedback("Visual atualizado!");}
+    if(action==="adopt"){localStorage.setItem(expansionPetKey(),button.dataset.pet);feedback("Você adotou "+button.dataset.pet+"!");}
+    if(["feed","wash","walk"].includes(action)){const pet=getPet();if(!pet){feedback("Adote um pet primeiro!");return;}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.textContent=pet;p.animate?.([{translate:"0 0"},{translate:action==="walk"?"90px 0":"0 -15px"},{translate:"0 0"}],1000);feedback(action==="feed"?"Pet alimentado!":action==="wash"?"Pet limpinho!":"Hora do passeio!");}
+  }));
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
   const pick=object=>takePortable(object,activeActor,place);
   const extraReleases=[];
@@ -1115,7 +1139,7 @@ $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-o
 const placeShortcuts=document.createElement("div");
 placeShortcuts.className="place-shortcuts";
 placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
-[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"]].forEach(([label,place])=>{
+[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"],["🎠 Parque","park"],["🛒 Mercado","market"],["✂️ Salão","salon"],["🐾 Pet shop","pets"]].forEach(([label,place])=>{
   const button=document.createElement("button");
   button.type="button";
   button.className="place-shortcut";
@@ -1124,7 +1148,7 @@ placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
   placeShortcuts.append(button);
 });
 document.querySelector(".world-bottom").prepend(placeShortcuts);
-const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
+const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"],[".cw-town-park","park"],[".cw-town-market","market"],[".cw-town-salon","salon"],[".cw-town-pets","pets"]];
 buildings.forEach(([selector,place])=>{
   const building=document.querySelector(selector);
   building.setAttribute("role","button");
@@ -1145,3 +1169,5 @@ $("world-action").addEventListener("click",()=>{
   if(Math.abs(worldX-nearest.x)<150)openPlace(nearest.place);
   else $("world-hint").textContent="✨ Caminhe até uma casa ou à lojinha e toque no prédio para entrar!";
 });
+
+const dayButton=document.createElement("button");dayButton.type="button";dayButton.className="button button-light";dayButton.textContent="☀️ Dia";let night=false;function toggleCityTime(){night=!night;sky.classList.toggle("cw-night",night);dayButton.textContent=night?"🌙 Noite":"☀️ Dia";}dayButton.onclick=toggleCityTime;document.querySelector(".world-actions").append(dayButton);setInterval(()=>{if(!$("world-screen").classList.contains("hidden"))toggleCityTime();},180000);
