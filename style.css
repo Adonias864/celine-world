@@ -842,3 +842,5 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-decor-toggle{position:absolute;top:8px;right:8px;z-index:45;width:42px;height:42px;border:2px solid #fff;border-radius:14px;background:#fff0dc;color:#9c705e;display:grid;place-items:center;box-shadow:0 3px 0 #c9a68d;touch-action:manipulation;cursor:pointer}.cw-decor-toggle[aria-pressed="true"]{background:#83c7a1;color:#fff;box-shadow:0 3px 0 #569a76}.cw-decorating [data-message]:not(.room-pickable){cursor:grab;outline:2px dashed #fff9;outline-offset:2px}.cw-decorating .room-dragging{cursor:grabbing}
 
 .cw-bathroom,.cw-bath-floor{touch-action:none;user-select:none}.cw-bath-walk{display:none!important}
+
+.cw-slot-row{display:flex;align-items:center;gap:5px;min-width:0}.cw-slot-row .character-slot{flex:1;min-width:0}.cw-delete-character{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid #edc0c2;border-radius:10px;background:#fff0ef;color:#b85c68;cursor:pointer;touch-action:manipulation}.cw-delete-character:hover{background:#f8d5d8}
