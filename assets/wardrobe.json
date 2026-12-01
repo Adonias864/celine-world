@@ -1,4 +1,404 @@
 {
   "version": 1,
-  "variants": []
+  "variants": [
+    {
+      "id": "encantado_camisa_aurora",
+      "part": "camisa",
+      "category": "Camisas",
+      "name": "Aurora lilás",
+      "collection": "Mundo Encantado",
+      "basePart": "camisa",
+      "hue": 65,
+      "geometry": {
+        "label": "Camisa",
+        "x": 168,
+        "y": 273,
+        "w": 184,
+        "h": 137,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_camisa_menta",
+      "part": "camisa",
+      "category": "Camisas",
+      "name": "Brisa de menta",
+      "collection": "Mundo Encantado",
+      "basePart": "camisa",
+      "hue": 175,
+      "geometry": {
+        "label": "Camisa",
+        "x": 168,
+        "y": 273,
+        "w": 184,
+        "h": 137,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_camisa_sol",
+      "part": "camisa",
+      "category": "Camisas",
+      "name": "Raio de sol",
+      "collection": "Mundo Encantado",
+      "basePart": "camisa",
+      "hue": 115,
+      "geometry": {
+        "label": "Camisa",
+        "x": 168,
+        "y": 273,
+        "w": 184,
+        "h": 137,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_camisa_oceano",
+      "part": "camisa",
+      "category": "Camisas",
+      "name": "Oceano azul",
+      "collection": "Mundo Encantado",
+      "basePart": "camisa",
+      "hue": 230,
+      "geometry": {
+        "label": "Camisa",
+        "x": 168,
+        "y": 273,
+        "w": 184,
+        "h": 137,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_calca_cintura_lavanda",
+      "part": "calca_cintura",
+      "category": "Calças",
+      "name": "Lavanda",
+      "collection": "Mundo Encantado",
+      "basePart": "calca_cintura",
+      "hue": 65,
+      "geometry": {
+        "label": "Cintura da calça",
+        "x": 191,
+        "y": 381,
+        "w": 138,
+        "h": 50.9,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_calca_cintura_jardim",
+      "part": "calca_cintura",
+      "category": "Calças",
+      "name": "Jardim verde",
+      "collection": "Mundo Encantado",
+      "basePart": "calca_cintura",
+      "hue": 150,
+      "geometry": {
+        "label": "Cintura da calça",
+        "x": 191,
+        "y": 381,
+        "w": 138,
+        "h": 50.9,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_calca_perna_esquerda_lavanda",
+      "part": "calca_perna_esquerda",
+      "category": "Calças",
+      "name": "Lavanda",
+      "collection": "Mundo Encantado",
+      "basePart": "calca_perna_esquerda",
+      "hue": 65,
+      "geometry": {
+        "label": "Calça – perna esquerda",
+        "x": 191,
+        "y": 421.25,
+        "w": 70.12,
+        "h": 92.34,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_calca_perna_esquerda_jardim",
+      "part": "calca_perna_esquerda",
+      "category": "Calças",
+      "name": "Jardim verde",
+      "collection": "Mundo Encantado",
+      "basePart": "calca_perna_esquerda",
+      "hue": 150,
+      "geometry": {
+        "label": "Calça – perna esquerda",
+        "x": 191,
+        "y": 421.25,
+        "w": 70.12,
+        "h": 92.34,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_calca_perna_direita_lavanda",
+      "part": "calca_perna_direita",
+      "category": "Calças",
+      "name": "Lavanda",
+      "collection": "Mundo Encantado",
+      "basePart": "calca_perna_direita",
+      "hue": 65,
+      "geometry": {
+        "label": "Calça – perna direita",
+        "x": 261.12,
+        "y": 421.25,
+        "w": 67.88,
+        "h": 92.34,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_calca_perna_direita_jardim",
+      "part": "calca_perna_direita",
+      "category": "Calças",
+      "name": "Jardim verde",
+      "collection": "Mundo Encantado",
+      "basePart": "calca_perna_direita",
+      "hue": 150,
+      "geometry": {
+        "label": "Calça – perna direita",
+        "x": 261.12,
+        "y": 421.25,
+        "w": 67.88,
+        "h": 92.34,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_sapato_esquerdo_doce",
+      "part": "sapato_esquerdo",
+      "category": "Sapatos",
+      "name": "Doce de uva",
+      "collection": "Mundo Encantado",
+      "basePart": "sapato_esquerdo",
+      "hue": 75,
+      "geometry": {
+        "label": "Sapato esquerdo",
+        "x": 188,
+        "y": 531,
+        "w": 80,
+        "h": 57,
+        "px": 75,
+        "py": 15,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_sapato_esquerdo_mar",
+      "part": "sapato_esquerdo",
+      "category": "Sapatos",
+      "name": "Mar azul",
+      "collection": "Mundo Encantado",
+      "basePart": "sapato_esquerdo",
+      "hue": 190,
+      "geometry": {
+        "label": "Sapato esquerdo",
+        "x": 188,
+        "y": 531,
+        "w": 80,
+        "h": 57,
+        "px": 75,
+        "py": 15,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_sapato_direito_doce",
+      "part": "sapato_direito",
+      "category": "Sapatos",
+      "name": "Doce de uva",
+      "collection": "Mundo Encantado",
+      "basePart": "sapato_direito",
+      "hue": 75,
+      "geometry": {
+        "label": "Sapato direito",
+        "x": 263,
+        "y": 531,
+        "w": 83,
+        "h": 57,
+        "px": 25,
+        "py": 15,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_sapato_direito_mar",
+      "part": "sapato_direito",
+      "category": "Sapatos",
+      "name": "Mar azul",
+      "collection": "Mundo Encantado",
+      "basePart": "sapato_direito",
+      "hue": 190,
+      "geometry": {
+        "label": "Sapato direito",
+        "x": 263,
+        "y": 531,
+        "w": 83,
+        "h": 57,
+        "px": 25,
+        "py": 15,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_cabelo_tras_ameixa",
+      "part": "cabelo_tras",
+      "category": "Cabelos",
+      "name": "Ameixa",
+      "collection": "Mundo Encantado",
+      "basePart": "cabelo_tras",
+      "hue": 285,
+      "geometry": {
+        "label": "Cabelo traseiro",
+        "x": 83,
+        "y": 30,
+        "w": 354,
+        "h": 355,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_cabelo_tras_mel",
+      "part": "cabelo_tras",
+      "category": "Cabelos",
+      "name": "Mel dourado",
+      "collection": "Mundo Encantado",
+      "basePart": "cabelo_tras",
+      "hue": 25,
+      "geometry": {
+        "label": "Cabelo traseiro",
+        "x": 83,
+        "y": 30,
+        "w": 354,
+        "h": 355,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_cabelo_frente_ameixa",
+      "part": "cabelo_frente",
+      "category": "Cabelos",
+      "name": "Ameixa",
+      "collection": "Mundo Encantado",
+      "basePart": "cabelo_frente",
+      "hue": 285,
+      "geometry": {
+        "label": "Cabelo frontal",
+        "x": 112,
+        "y": 25,
+        "w": 296,
+        "h": 268,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_cabelo_frente_mel",
+      "part": "cabelo_frente",
+      "category": "Cabelos",
+      "name": "Mel dourado",
+      "collection": "Mundo Encantado",
+      "basePart": "cabelo_frente",
+      "hue": 25,
+      "geometry": {
+        "label": "Cabelo frontal",
+        "x": 112,
+        "y": 25,
+        "w": 296,
+        "h": 268,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_flor_lilas",
+      "part": "flor",
+      "category": "Acessórios",
+      "name": "Flor lilás",
+      "collection": "Mundo Encantado",
+      "basePart": "flor",
+      "hue": 65,
+      "geometry": {
+        "label": "Flor",
+        "x": 320,
+        "y": 74,
+        "w": 65,
+        "h": 55,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_flor_menta",
+      "part": "flor",
+      "category": "Acessórios",
+      "name": "Flor menta",
+      "collection": "Mundo Encantado",
+      "basePart": "flor",
+      "hue": 175,
+      "geometry": {
+        "label": "Flor",
+        "x": 320,
+        "y": 74,
+        "w": 65,
+        "h": 55,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    },
+    {
+      "id": "encantado_flor_sol",
+      "part": "flor",
+      "category": "Acessórios",
+      "name": "Flor dourada",
+      "collection": "Mundo Encantado",
+      "basePart": "flor",
+      "hue": 115,
+      "geometry": {
+        "label": "Flor",
+        "x": 320,
+        "y": 74,
+        "w": 65,
+        "h": 55,
+        "px": 50,
+        "py": 10,
+        "visible": true
+      }
+    }
+  ]
 }
