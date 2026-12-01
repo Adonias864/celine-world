@@ -517,3 +517,18 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-avatar.room-sitting:not(.cw-modular) .player-leg.leg-a{translate:-2px 0}
 .room-avatar.room-sitting:not(.cw-modular) .player-leg.leg-b{translate:2px 0}
 .room-avatar[data-age="baby"].room-sitting:not(.cw-modular) .player-leg{height:13px}
+
+/* Cama estofada e abajur de mesa da Luna. Mantém a posição do travesseiro. */
+.place-scene[data-place="house1"] .room-bed{height:72px;width:160px;background:linear-gradient(#fffdf8 0 15%,#f9e9e6 15% 76%,#d79ab8 76%);border:2px solid #ba83a4;border-radius:15px 12px 10px 10px;box-shadow:0 6px #a96e93,0 11px 8px #73526435}
+.place-scene[data-place="house1"] .room-bed:before{left:-7px;bottom:1px;width:17px;height:86px;border:2px solid #b87a9e;border-radius:16px 16px 5px 5px;background:radial-gradient(circle,#e9c1db 1.5px,transparent 2px) 0 0/8px 10px,linear-gradient(90deg,#bd85aa,#f1c6de);box-shadow:inset 3px 0 #fbe3ef}
+.place-scene[data-place="house1"] .room-bed:after{content:"";position:absolute;left:9px;right:9px;bottom:-10px;height:6px;border-left:6px solid #976784;border-right:6px solid #976784;pointer-events:none}
+.place-scene[data-place="house1"] .bed-pillow{left:14px;top:8px;width:43px;height:34px;background:linear-gradient(135deg,#fffefd,#f7d7e8);border:1px solid #e7aacb;border-radius:12px;box-shadow:inset 0 0 0 3px #fff5,0 3px 3px #bd789b45}
+.place-scene[data-place="house1"] .bed-blanket{left:59px;right:4px;top:4px;bottom:9px;border:1px solid #9380c4;border-radius:9px;background:radial-gradient(circle,#fff9 1.5px,transparent 2px) 0 0/11px 11px,linear-gradient(145deg,#d7c9f4,#a49add);box-shadow:inset 6px 0 #eee5ff,inset 0 -6px #9384cc55}
+.place-scene[data-place="house1"] .room-nightstand{overflow:visible}
+.luna-table-lamp{position:absolute;z-index:5;left:50%;bottom:100%;transform:translateX(-50%);width:40px;height:47px;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.luna-table-lamp span{position:absolute;display:block;pointer-events:none}
+.luna-table-lamp .lamp-shade{left:2px;top:2px;width:36px;height:23px;background:repeating-linear-gradient(90deg,#d9a7c7 0 4px,#eac2dc 4px 8px);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);border-radius:5px 5px 8px 8px;z-index:2}
+.luna-table-lamp .lamp-stem{left:17px;top:22px;width:6px;height:20px;background:linear-gradient(90deg,#aa8066,#f2d0a5);border-radius:3px}
+.luna-table-lamp .lamp-base{left:8px;bottom:0;width:24px;height:7px;background:linear-gradient(#e7bc98,#b48a75);border:1px solid #ad806a;border-radius:50%}
+.luna-table-lamp.lit .lamp-shade{background:repeating-linear-gradient(90deg,#ffdc9c 0 4px,#ffefc2 4px 8px)}
+.luna-table-lamp.lit{filter:drop-shadow(0 -3px 9px #ffd47a99)}
