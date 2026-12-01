@@ -226,10 +226,10 @@ function enterWorld(){
   requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
 let worldWalkVisual=null;
-function moveWorld(direction){
+function moveWorld(direction, distance=7){
   const player=$("world-player");player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
   worldDirection=direction;
-  worldX=Math.max(25,Math.min(1710,worldX+direction*7));
+  worldX=Math.max(25,Math.min(1710,worldX+direction*distance));
   $("world-player").style.left=worldX+"px";
   const viewport=$("world-viewport");
   const target=Math.max(0,Math.min(1800-viewport.clientWidth,worldX-viewport.clientWidth*.42));
@@ -237,9 +237,11 @@ function moveWorld(direction){
 }
 function startWorldMove(direction){
   stopWorldMove();moveWorld(direction);
-  worldMoveTimer=setInterval(()=>moveWorld(direction),35);
+  let last=null;
+  const frame=now=>{if(last!==null)moveWorld(direction,Math.min(32,now-last)*.20);last=now;worldMoveTimer=requestAnimationFrame(frame);};
+  worldMoveTimer=requestAnimationFrame(frame);
 }
-function stopWorldMove(){if(worldMoveTimer){clearInterval(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);$("world-player").classList.remove("world-walking");}
+function stopWorldMove(){if(worldMoveTimer){cancelAnimationFrame(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);$("world-player").classList.remove("world-walking");}
 // Entrada no mundo: pointerup responde de forma confiável ao toque em celulares.
 const enterWorldButton=$("enter-world");
 enterWorldButton.addEventListener("pointerup",event=>{
@@ -346,21 +348,23 @@ function openPlace(place){
   const roomRight=roomControls.querySelectorAll("button")[1];
   const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);roomControls.append(dropButton);
   let roomWalkVisual=null;
-  const moveRoom=direction=>{
-    stand();
-    roomX=Math.max(8,Math.min(92,roomX+direction*2.8));
+  const moveRoom=(direction,distance=2.8)=>{
+    if(avatar.classList.contains("room-sitting")||avatar.classList.contains("room-sleeping"))stand();
+    roomX=Math.max(8,Math.min(92,roomX+direction*distance));
     avatar.style.setProperty("left",roomX+"%","important");
     avatar.style.transform="translateX(-50%) scale(.78) scaleX("+ (direction<0?-1:1) +")";
     avatar.classList.add("room-walking");clearTimeout(roomWalkVisual);roomWalkVisual=setTimeout(()=>avatar.classList.remove("room-walking"),180);
   };
   let roomMoveTimer=null;
   const stopRoomWalk=()=>{
-    if(roomMoveTimer){clearInterval(roomMoveTimer);roomMoveTimer=null;}
+    if(roomMoveTimer){cancelAnimationFrame(roomMoveTimer);roomMoveTimer=null;}
     clearTimeout(roomWalkVisual);avatar.classList.remove("room-walking");
   };
   const startRoomWalk=direction=>{
     stopRoomWalk();moveRoom(direction);
-    roomMoveTimer=setInterval(()=>moveRoom(direction),55);
+    let last=null;
+    const frame=now=>{if(last!==null)moveRoom(direction,Math.min(32,now-last)*.045);last=now;roomMoveTimer=requestAnimationFrame(frame);};
+    roomMoveTimer=requestAnimationFrame(frame);
   };
   const roomReleases=[[roomLeft,-1],[roomRight,1]].map(([button,direction])=>bindHold(button,direction,startRoomWalk,stopRoomWalk,moveRoom));
   const releaseRoom=e=>roomReleases.forEach(fn=>fn(e));
