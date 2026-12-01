@@ -741,7 +741,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   scene.dataset.place=place;
   scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
   const roomScenes={
- park:`<div class="cw-exp-sky"></div><div class="cw-exp-grass"></div><div class="cw-exp-swing"><i></i><button data-exp="swing" aria-label="Balançar"></button></div><div class="cw-exp-slide"><button data-exp="slide">Escorregar</button></div><div class="cw-exp-seesaw"><button data-exp="seesaw">Gangorra</button></div><button class="cw-exp-sandbox" data-exp="sand">🏖️</button>`,
+ park:`<div class="cw-exp-sky"></div><div class="cw-exp-grass"></div><div class="cw-exp-swing"><i></i><button data-exp="swing" aria-label="Balançar"></button></div><div class="cw-exp-slide"><button data-exp="slide">Escorregar</button></div><div class="cw-exp-seesaw"><button data-exp="seesaw" data-side="0">◀</button><button data-exp="seesaw" data-side="1">▶</button></div><button class="cw-exp-sandbox" data-exp="sand">🏖️</button>`,
  market:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-shelves"><strong>FRUTAS E LANCHES</strong><button data-exp="food" data-food="🍎">🍎</button><button data-exp="food" data-food="🍌">🍌</button><button data-exp="food" data-food="🍓">🍓</button><button data-exp="food" data-food="🥛">🥛</button></div><button class="cw-exp-cart" data-exp="cart">🛒</button><button class="cw-exp-counter" data-exp="checkout">CAIXA</button><button class="cw-exp-eat" data-exp="eat">Comer / beber</button>`,
  salon:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-mirror"></div><div class="cw-exp-chair garden-chair"></div><div class="cw-exp-tools"><button data-exp="hair">✂️ Penteado</button><button data-exp="color">🎨 Cor</button></div>`,
  pets:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-petpens"><button data-exp="adopt" data-pet="🐶">🐶</button><button data-exp="adopt" data-pet="🐱">🐱</button></div><div class="cw-exp-petcare"><button data-exp="feed">🥣 Alimentar</button><button data-exp="wash">🫧 Banho</button><button data-exp="walk">🐾 Passear</button></div>`,
@@ -853,19 +853,19 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     if(actor===avatar)roomX=actor.offsetLeft/Math.max(1,scene.clientWidth)*100;
   };
   const expansionPetKey=()=> "cw-pet-"+(currentUser?.uid||"demo")+"-"+actorIndex(activeActor);
-  const getPet=()=>localStorage.getItem(expansionPetKey())||"";
+  const getPet=()=>characters[actorIndex(activeActor)]?.pet||localStorage.getItem(expansionPetKey())||"";
   scene.querySelectorAll("[data-exp]").forEach(button=>button.addEventListener("click",()=>{
     const action=button.dataset.exp, actor=activeActor, idx=actorIndex(actor), ch=characters[idx];
     const anim=(frames,duration)=>actor.animate?.(frames,{duration,easing:"ease-in-out"});
     if(action==="swing"){pose(button,false);anim([{translate:"-24px 0",rotate:"-12deg"},{translate:"24px -8px",rotate:"12deg"},{translate:"0 0",rotate:"0deg"}],1800);feedback("Vamos balançar!");}
     if(action==="slide"){anim([{translate:"0 -80px"},{translate:"70px 0"}],900);feedback("Uhuu!");}
-    if(action==="seesaw"){pose(button,false);anim([{translate:"0 0"},{translate:"0 -25px"},{translate:"0 0"}],1000);feedback("Gangorra!");}
+    if(action==="seesaw"){const side=button.dataset.side;const riders=[...roomActors.values()];if(riders.some(a=>a!==actor&&a.classList.contains("room-sitting")&&a.dataset.seesaw===side)){feedback("Lugar ocupado!");return;}actor.dataset.seesaw=side;pose(button,false);const pair=riders.filter(a=>a.classList.contains("room-sitting")&&a.dataset.seesaw!==undefined);pair.forEach(a=>{const sign=a.dataset.seesaw==="0"?1:-1;a.animate?.([{translate:"0 0"},{translate:"0 "+(sign*22)+"px"},{translate:"0 "+(-sign*22)+"px"},{translate:"0 0"}],{duration:1600,iterations:2});});feedback(pair.length===2?"Vamos brincar juntos!":"Convide outro personagem!");}
     if(action==="sand"){anim([{rotate:"-5deg"},{rotate:"5deg"},{rotate:"0deg"}],600);feedback("Castelinho de areia!");}
     if(action==="food"||action==="cart"){if(carriedItems.has(idx)){feedback("Solte o item da mão primeiro.");return;}carriedItems.set(idx,{id:"market-"+(++itemSerial),text:button.dataset.food||"🛒",classes:[]});renderPortableHand(actor);feedback("Item na mão!");}
     if(action==="checkout"){feedback("Compras prontas!");}
     if(action==="eat"){const item=carriedItems.get(idx);if(item&&["🍎","🍌","🍓","🥛"].includes(item.text)){carriedItems.delete(idx);renderPortableHand(actor);actor.classList.add("cw-eating");setTimeout(()=>actor.classList.remove("cw-eating"),1200);feedback("Que delícia!");}else feedback("Pegue um alimento primeiro.");}
     if((action==="hair"||action==="color")&&ch){if(action==="hair"){const choices=["Longo","Curto","Coque","Cacheado"];ch.hair=choices[(choices.indexOf(ch.hair)+1)%choices.length];}else ch.hairColor=palettes.hair[(palettes.hair.indexOf(ch.hairColor)+1)%palettes.hair.length];applyWorldCharacter(ch,actor);const outside=sky.querySelector('[data-character-index="'+idx+'"]');if(outside)applyWorldCharacter(ch,outside);saveCharacters().catch(console.error);feedback("Visual atualizado!");}
-    if(action==="adopt"){localStorage.setItem(expansionPetKey(),button.dataset.pet);feedback("Você adotou "+button.dataset.pet+"!");}
+    if(action==="adopt"){localStorage.setItem(expansionPetKey(),button.dataset.pet);if(ch){ch.pet=button.dataset.pet;saveCharacters().catch(console.error);}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.textContent=button.dataset.pet;feedback("Você adotou "+button.dataset.pet+"!");}
     if(["feed","wash","walk"].includes(action)){const pet=getPet();if(!pet){feedback("Adote um pet primeiro!");return;}let p=scene.querySelector(".cw-exp-pet");if(!p){p=document.createElement("span");p.className="cw-exp-pet";scene.append(p);}p.textContent=pet;p.animate?.([{translate:"0 0"},{translate:action==="walk"?"90px 0":"0 -15px"},{translate:"0 0"}],1000);feedback(action==="feed"?"Pet alimentado!":action==="wash"?"Pet limpinho!":"Hora do passeio!");}
   }));
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
@@ -882,7 +882,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     let gx=0,gy=0;
     extraReleases.push(dragPointer(actor,{
       start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;actor.classList.add("cw-grabbed");},
-      move:e=>{if(actor.matches(".room-sitting,.room-sleeping")){actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";}dragActorTo(actor,scene,e.clientX-gx,e.clientY-gy,true);},
+      move:e=>{if(actor.matches(".room-sitting,.room-sleeping")){actor.classList.remove("room-sitting","room-sleeping");delete actor.dataset.seesaw;actor.style.transform="translateX(-50%) scale(.78)";}dragActorTo(actor,scene,e.clientX-gx,e.clientY-gy,true);},
       end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target)pose(target,target.matches(".room-bed"),actor);},
       cancel:()=>actor.classList.remove("cw-grabbed")
     }));
@@ -916,7 +916,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   let grabX=0,grabY=0;
   const releaseAvatar=dragPointer(avatar,{
     start:e=>{activeActor=avatar;stopRoomWalk();const r=avatar.getBoundingClientRect();grabX=e.clientX-r.left;grabY=e.clientY-r.top;avatar.classList.add("cw-grabbed");},
-    move:e=>{if(avatar.matches(".room-sitting,.room-sleeping")){avatar.classList.remove("room-sitting","room-sleeping");avatar.style.transform="translateX(-50%) scale(.78)";}roomX=dragActorTo(avatar,scene,e.clientX-grabX,e.clientY-grabY,true)/Math.max(1,scene.clientWidth)*100;},
+    move:e=>{if(avatar.matches(".room-sitting,.room-sleeping")){avatar.classList.remove("room-sitting","room-sleeping");delete avatar.dataset.seesaw;avatar.style.transform="translateX(-50%) scale(.78)";}roomX=dragActorTo(avatar,scene,e.clientX-grabX,e.clientY-grabY,true)/Math.max(1,scene.clientWidth)*100;},
     end:e=>{avatar.classList.remove("cw-grabbed");const b=avatar.getBoundingClientRect();const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>{const r=o.getBoundingClientRect();return hit(b.left+b.width/2,b.bottom-15,r)||hit(e.clientX,e.clientY,r);});if(target)pose(target,target.matches(".room-bed"));},
     cancel:()=>avatar.classList.remove("cw-grabbed")
   });
@@ -1170,4 +1170,4 @@ $("world-action").addEventListener("click",()=>{
   else $("world-hint").textContent="✨ Caminhe até uma casa ou à lojinha e toque no prédio para entrar!";
 });
 
-const dayButton=document.createElement("button");dayButton.type="button";dayButton.className="button button-light";dayButton.textContent="☀️ Dia";let night=false;function toggleCityTime(){night=!night;sky.classList.toggle("cw-night",night);dayButton.textContent=night?"🌙 Noite":"☀️ Dia";}dayButton.onclick=toggleCityTime;document.querySelector(".world-actions").append(dayButton);setInterval(()=>{if(!$("world-screen").classList.contains("hidden"))toggleCityTime();},180000);
+const dayButton=document.createElement("button");dayButton.type="button";dayButton.className="button button-light";dayButton.textContent="☀️ Dia";let night=false;function toggleCityTime(){night=!night;sky.classList.toggle("cw-night",night);dayButton.textContent=night?"🌙 Noite":"☀️ Dia";}dayButton.onclick=toggleCityTime;(document.querySelector(".world-actions")||document.querySelector(".world-bottom")).append(dayButton);setInterval(()=>{if(!$("world-screen").classList.contains("hidden"))toggleCityTime();},180000);
