@@ -282,6 +282,16 @@ html.cw-playing,body.cw-playing{overflow:hidden!important;overscroll-behavior:no
 #world-screen .place-description,#world-screen .place-prompt,#world-screen .place-feedback{margin:2px 0;font-size:11px}
 #world-screen .place-scene{flex:1 0 160px;min-height:160px!important;height:auto!important}
 #world-screen .place-items{flex-shrink:0}
+/* A personagem acompanha a altura disponível sem mudar suas proporções. */
+#world-screen .world-viewport,#world-screen .place-scene{container-type:size}
+#world-screen .world-viewport .world-player{scale:clamp(1,calc(100cqh / 340px),1.65);transform-origin:bottom center}
+#world-screen .place-scene .world-player{scale:clamp(1.15,calc(100cqh / 260px),1.9);transform-origin:bottom center}
+@supports not (scale:calc(100px / 100px)){
+ #world-screen .world-viewport .world-player{scale:1.25}
+ #world-screen .place-scene .world-player{scale:1.45}
+ @media(max-height:500px){#world-screen .world-viewport .world-player{scale:1}#world-screen .place-scene .world-player{scale:1.15}}
+}
+
 #cw-rotate-notice{display:none;position:absolute;inset:0;z-index:100;background:#fff4fa;color:#59466a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;gap:12px}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#world-screen:not(.hidden) #cw-rotate-notice{display:flex}}
 @media (max-height:500px){#world-screen .world-character-label,#world-screen .world-bottom p,#world-screen .place-heading .eyebrow,#world-screen .place-description,#world-screen .place-prompt{display:none}#world-screen .place-panel{padding:4px 8px}#world-screen .place-heading .button{padding:5px 9px;font-size:11px}}
