@@ -21,12 +21,17 @@ function draw(ctx,k,state,t,grouped=false){
  const x=p.w*p.px/100,y=p.h*p.py/100;
  ctx.save();ctx.translate(p.x+x,p.y+y);
  if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
+ if(k==='olhos'&&(state.sleep||state.emotion==='sleepy')){
+  ctx.strokeStyle='#553a36';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+  for(const center of [p.w*.23,p.w*.77]){const ex=center-x,ey=p.h*.50-y;ctx.moveTo(ex-15,ey-3);ctx.quadraticCurveTo(ex,ey+9,ex+15,ey-3);}
+  ctx.stroke();ctx.restore();return;
+ }
  if(k==='sobrancelhas'){
   if(state.emotion==='surprised')ctx.translate(0,-7);
   if(state.emotion==='angry')ctx.translate(0,5);
   if(state.emotion==='sad')ctx.translate(0,-3);
  }
- if(k==='boca'&&(state.sleep||state.emotion==='sleepy')){ctx.beginPath();ctx.moveTo(-6,3);ctx.quadraticCurveTo(0,6,6,3);ctx.strokeStyle='#945c55';ctx.lineWidth=2.8;ctx.lineCap='round';ctx.stroke();ctx.restore();return;}
+ if(k==='boca'&&(state.sleep||state.emotion==='sleepy')){ctx.beginPath();ctx.ellipse(0,7,5.5,4+Math.sin(t/850)*1.2,0,0,Math.PI*2);ctx.fillStyle='#8c534f';ctx.fill();ctx.restore();return;}
  if(k==='boca'&&state.emotion==='laugh')ctx.scale(1.12,1.12);
  if(k==='boca'&&['sad','angry'].includes(state.emotion)){
   ctx.beginPath();ctx.moveTo(-x+5,-y+18);ctx.quadraticCurveTo(0,-y+1,p.w-x-5,-y+18);
