@@ -1,5 +1,5 @@
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular} from "./assets/modular-renderer-v35.js?v=37";
+import {mountModular} from "./assets/modular-renderer-v35.js?v=44";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -521,6 +521,43 @@ function clothingTarget(container,x,y){
     return x>=r.left-padding&&x<=r.right+padding&&y>=r.top-padding&&y<=r.bottom+padding;
   });
 }
+const edibleItems=new Map([["🍓","eat"],["🥛","drink"]]);
+function mouthPoint(actor){
+ const canvas=actor.querySelector(".cw-modular-canvas");
+ if(canvas&&actor.classList.contains("cw-modular")){
+  const r=canvas.getBoundingClientRect();
+  return {x:r.left+r.width*.5,y:r.top+r.height*(actor.classList.contains("room-sitting")?284:236)/640,radius:Math.max(14,r.width*.16)};
+ }
+ const r=actor.querySelector(".player-mouth")?.getBoundingClientRect();
+ return r?{x:r.left+r.width/2,y:r.top+r.height/2,radius:Math.max(14,r.width*1.7)}:null;
+}
+function foodTarget(container,text,x,y){
+ if(!edibleItems.has(text))return null;
+ return [...container.querySelectorAll(".world-player")].reverse().find(actor=>{
+  if(actor.matches(".room-sleeping,.cw-eating,.cw-drinking")||!actor.getClientRects().length)return false;
+  const p=mouthPoint(actor);
+  return p&&Math.hypot(x-p.x,y-p.y)<=p.radius;
+ });
+}
+function consumeFood(actor,text,id){
+ if(!edibleItems.has(text)||actor.matches(".room-sleeping,.cw-eating,.cw-drinking"))return false;
+ const drink=edibleItems.get(text)==="drink",cls=drink?"cw-drinking":"cw-eating";
+ actor.classList.add(cls);
+ const p=mouthPoint(actor),effect=document.createElement("span");
+ effect.className="cw-food-effect";effect.textContent=text;effect.setAttribute("aria-hidden","true");
+ immersiveWorld.append(effect);
+ if(p){effect.style.left=p.x+"px";effect.style.top=p.y+"px";}
+ effect.animate?.([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) scale(.55)",opacity:1,offset:.65},{transform:"translate(-50%,-50%) scale(.1)",opacity:0}],{duration:1150,fill:"forwards"});
+ portableFeedback(drink?"Glup, glup! 🥛":"Nhac, nhac! 🍓");
+ setTimeout(()=>{
+  effect.remove();actor.classList.remove(cls);
+  if(actor.isConnected)portableFeedback(drink?"Que refrescante!":"Hummm, que delícia!");
+  // A new serving becomes available only after this one has been consumed.
+  const source=[...document.querySelectorAll("[data-source-item]")].find(el=>el.dataset.sourceItem===id);
+  if(source&&!([...carriedItems.values(),...placedItems.values()].some(i=>i.id===id)))source.hidden=false;
+ },1300);
+ return true;
+}
 function bindPortableHand(node,actor){
   let ghost=null,origin=null,sx=0,sy=0;
   const clear=()=>{ghost?.remove();ghost=null;node.style.opacity="";};
@@ -529,6 +566,8 @@ function bindPortableHand(node,actor){
     move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
     end:e=>{clear();if(!origin||carriedItems.get(actorIndex(actor))!==origin||Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;
       const container=actor.closest(".place-scene")||sky;
+      const eater=foodTarget(container,origin.text,e.clientX,e.clientY);
+      if(eater&&consumeFood(eater,origin.text,origin.id)){carriedItems.delete(actorIndex(actor));renderPortableHand(actor);return;}
       const wearer=clothingOutfit(origin.text)&&clothingTarget(container,e.clientX,e.clientY);
       if(wearer&&dressActor(wearer,origin.text)){carriedItems.delete(actorIndex(actor));renderPortableHand(actor);return;}
       if(hit(e.clientX,e.clientY,actor.getBoundingClientRect()))return;
@@ -556,7 +595,7 @@ function renderPlacedItem(container,item){
   dragPointer(el,{
     start:e=>{ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";el.style.opacity=".3";},
     move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
-    end:e=>{clear();const wearer=clothingOutfit(item.text)&&clothingTarget(container,e.clientX,e.clientY);if(wearer&&dressActor(wearer,item.text)){placedItems.delete(item.id);el.remove();return;}const target=[...container.querySelectorAll(".world-player")].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));
+    end:e=>{clear();const eater=foodTarget(container,item.text,e.clientX,e.clientY);if(eater&&consumeFood(eater,item.text,item.id)){placedItems.delete(item.id);el.remove();return;}const wearer=clothingOutfit(item.text)&&clothingTarget(container,e.clientX,e.clientY);if(wearer&&dressActor(wearer,item.text)){placedItems.delete(item.id);el.remove();return;}const target=[...container.querySelectorAll(".world-player")].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));
       if(target){const idx=actorIndex(target);if(carriedItems.has(idx)){const r=target.getBoundingClientRect();dropPortable(target,container,r.right+12,r.bottom-8);}placedItems.delete(item.id);carriedItems.set(idx,item);el.remove();renderPortableHand(target);portableFeedback("Objeto na mão!");}
       else if(hit(e.clientX,e.clientY,container.getBoundingClientRect())){const r=container.getBoundingClientRect();item.x=clamp((e.clientX-r.left)/r.width,.02,.98);item.y=clamp((e.clientY-r.top)/r.height,.08,.94);el.style.left=item.x*100+"%";el.style.top=item.y*100+"%";}
     },cancel:clear
@@ -873,8 +912,8 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     const use=(actor,apply=false)=>{
       if(apply&&clothingOutfit(el.textContent)){
         dressActor(actor,el.textContent);
-      }else if(apply&&el.matches(".garden-table i,.garden-table b")){
-        el.hidden=true;actor.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.4)"},{filter:"brightness(1)"}],{duration:500});feedback("Que delícia! 😋");setTimeout(()=>{el.hidden=false;},900);
+      }else if(apply&&edibleItems.has(el.textContent)){
+        if(consumeFood(actor,el.textContent,el.dataset.sourceItem))el.hidden=true;else takePortable(el,actor,place);
       }else takePortable(el,actor,place);
     };
     let ghost=null,sx=0,sy=0,moved=false,oldX=0,oldY=0;
@@ -882,7 +921,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     extraReleases.push(dragPointer(el,{
       start:e=>{sx=e.clientX;sy=e.clientY;moved=false;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
       move:e=>{if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);el.style.opacity=".25";}ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";},
-      end:e=>{clear();if(!moved){use(activeActor);return;}const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target,!clothingOutfit(el.textContent)||clothingTarget(scene,e.clientX,e.clientY)===target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
+      end:e=>{clear();if(!moved){use(activeActor);return;}const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target,edibleItems.has(el.textContent)?foodTarget(scene,el.textContent,e.clientX,e.clientY)===target:!clothingOutfit(el.textContent)||clothingTarget(scene,e.clientX,e.clientY)===target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
       cancel:clear
     }));
     el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use(activeActor);});
