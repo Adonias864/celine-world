@@ -713,3 +713,22 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 @keyframes cw-hygiene-comb{0%{transform:translate(-8px,-5px) rotate(60deg)}100%{transform:translate(5px,20px) rotate(80deg)}}
 .cw-bath-actions{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:12;flex-wrap:wrap}
 .cw-bath-actions button{border:1px solid #d5c0c9;background:#fff7f8;border-radius:10px;padding:5px 8px;color:#74566c;font-size:clamp(9px,1.7vw,13px);font-weight:800;cursor:pointer}
+
+/* v49: bathroom illustration and full-height entrance */
+.cw-hygiene-entry{top:auto;bottom:29%;right:2%;scale:none;gap:2px}
+.cw-bath-door{width:clamp(48px,9vw,100px);height:clamp(95px,24vh,180px);border:5px solid #fff4e6;border-radius:18px 18px 3px 3px;background:linear-gradient(90deg,#8bb9c9,#c4e3e7 15%,#b4d8df 85%,#8bb9c9);box-shadow:3px 4px #779eac}
+.cw-bath-door span{inset:8% 12% 32%;border:3px solid #8eb6c5;background:linear-gradient(135deg,#eafaff,#c9e5ee 48%,#fff 49% 53%,#d5eef4 54%)}
+.cw-bath-door i{width:9px;height:9px;right:10%;background:#d8a36a;box-shadow:0 2px #a67a50}
+.cw-hygiene-entry small{font-size:clamp(9px,1.5vw,13px);position:absolute;top:12%;background:#fff9f1;padding:3px 5px;pointer-events:none}
+.cw-bath-wall{background:linear-gradient(0deg,#a5d5d8 0 12%,transparent 12%),repeating-linear-gradient(0deg,transparent 0 29px,#fff9 30px 32px),repeating-linear-gradient(90deg,#e2f2ef 0 29px,#fff9 30px 32px)}
+.cw-bath-floor{background:repeating-conic-gradient(#f8e6d7 0 25%,#ead4c6 0 50%) 0 0/40px 40px}
+.cw-bath-mirror{border:6px solid #e6b98d;border-radius:48% 48% 20% 20%;box-shadow:0 4px #b7a08e,inset 0 0 0 2px #fff}
+.cw-bath-sink{background:linear-gradient(90deg,#e5b1a0,#f8d7bf 12% 88%,#e5b1a0);border-radius:12px;box-shadow:0 6px #b9917c}
+.cw-bath-sink:before{height:33%;top:-18%;background:radial-gradient(ellipse at 50% 40%,#9ebdc8 0 4%,#d3e5ea 5% 35%,#fff 37% 67%,#e5edf0 69%);border-radius:48% 48% 30% 30%}
+.cw-bath-sink i{border-color:#91aebc;box-shadow:inset 2px 0 #e8f5fa}
+.cw-bath-sink b{background:radial-gradient(circle at 43% 50%,#bc8d63 0 3px,transparent 4px),radial-gradient(circle at 57% 50%,#bc8d63 0 3px,transparent 4px),linear-gradient(90deg,#f9dfcb 49%,#c4a08b 50%,#f9dfcb 51%);border:2px solid #d1aa91}
+.cw-bath-shower{border:5px solid #a0bdc8;border-radius:20px 20px 12px 12px;background:linear-gradient(115deg,#e9fbff88 0 25%,#fff8 26% 29%,#c8eaf244 30% 65%,#fff6 66% 69%,#d7edf477 70%);box-shadow:inset 0 0 0 2px #fff9,0 5px #a1b9bf}
+.cw-bath-shower:after{content:"";position:absolute;left:12%;top:42%;height:15%;width:5px;border-radius:5px;background:#8ca9b5;box-shadow:2px 0 #e9f5f8;pointer-events:none}
+.cw-bath-shower i:after{background:radial-gradient(circle,#7997a5 1px,transparent 2px) 0 0/5px 5px,#d0e0e6;height:16px}
+.cw-bath-towel{border-top:5px solid #b49a83;border-radius:5px;background:repeating-linear-gradient(90deg,#f4b8cb 0 7px,#f7c4d4 8px 10px);box-shadow:inset 0 -9px #e99fb6,2px 3px #b8a7a54d}
+.cw-bath-floor:after{content:"";position:absolute;left:39%;top:20%;width:20%;height:48%;border-radius:50%;background:repeating-radial-gradient(ellipse,#f6c0d3 0 5px,#eaa8c2 6px 8px);box-shadow:0 3px #c7a4a0}
