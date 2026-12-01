@@ -1175,6 +1175,9 @@ const dayButton=document.createElement("button");dayButton.type="button";dayButt
 /* Pets follow their owners, without intercepting character dragging. */
 
 const cityPets=new Map();
+const actorFacingPositions=new WeakMap();
+function syncActorFacing(){document.querySelectorAll(".world-player[data-character-index],.room-avatar").forEach(actor=>{if(!actor.getClientRects().length)return;const x=actor.offsetLeft,old=actorFacingPositions.get(actor);if(old!==undefined&&Math.abs(x-old)>1)actor.dataset.facing=x<old?"left":"right";actorFacingPositions.set(actor,x);});}
+setInterval(syncActorFacing,50);
 function syncCityPets(){
  if($("world-screen").classList.contains("hidden"))return;
  const inside=!$("place-overlay").classList.contains("hidden"),container=inside?$("place-scene"):sky,place=inside?container.dataset.place:"street";
@@ -1191,8 +1194,8 @@ function syncCityPets(){
  if(pet.parentElement!==container)container.append(pet);
  pet.dataset.kind=kind==="🐱"?"cat":"dog";
  const b=container.getBoundingClientRect(),r=actor?.getBoundingClientRect();
- const x=Math.max(0,Math.min(container.clientWidth-48,parked?parked.x:r.left-b.left-40)),y=parked?(parked.y??96):Math.max(8,b.bottom-r.bottom+4);
- pet.classList.toggle("pet-moving",Math.abs((Number(pet.dataset.x)||x)-x)>2);pet.dataset.x=String(x);pet.style.left=x+"px";pet.style.bottom=y+"px";
+ const x=Math.max(0,Math.min(container.clientWidth-48,parked?parked.x:actor.dataset.facing==="left"?r.right-b.left+5:r.left-b.left-40)),y=parked?(parked.y??96):Math.max(8,b.bottom-r.bottom+4);
+ const prev=Number(pet.dataset.x);if(Number.isFinite(prev)&&Math.abs(x-prev)>2)pet.dataset.facing=x<prev?"left":"right";else if(!parked&&actor?.dataset.facing)pet.dataset.facing=actor.dataset.facing;pet.classList.toggle("pet-moving",Number.isFinite(prev)&&Math.abs(prev-x)>2);pet.dataset.x=String(x);pet.style.left=x+"px";pet.style.bottom=y+"px";
  });
  for(const [idx,pet] of cityPets)if(!active.has(idx)){pet.remove();cityPets.delete(idx);}
 }
