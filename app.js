@@ -1,5 +1,5 @@
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular} from "./assets/modular-renderer.js";
+import {mountModular} from "./assets/modular-renderer.js?v=28";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -697,6 +697,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const stand=()=>{avatar.classList.remove("room-sitting","room-sleeping");avatar.style.removeProperty("bottom");avatar.style.transform="translateX(-50%) scale(.78)";};
   const pose=(object,sleep,actor=activeActor)=>{
     stopRoomWalk();
+    actor._sleepEffect?.remove();actor._sleepEffect=null;
     actor.classList.remove("room-sitting","room-sleeping");
     const b=scene.getBoundingClientRect(),r=object.getBoundingClientRect();
     const center=clamp((r.left+r.width/2-b.left)/b.width*100,8,92);
@@ -722,6 +723,14 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
       const bottom=scene.clientHeight-actor.offsetTop-actor.offsetHeight-(targetY-hy);
       actor.style.setProperty("left",left/Math.max(1,scene.clientWidth)*100+"%","important");
       actor.style.setProperty("bottom",bottom+"px","important");
+    }
+    if(sleep){
+      const z=document.createElement("span");z.className="cw-sleep-zzz";z.setAttribute("aria-hidden","true");z.innerHTML="<i>Z</i><i>z</i><i>z</i>";scene.append(z);actor._sleepEffect=z;
+      const tick=()=>{
+        if(!z.isConnected||!actor.isConnected||!actor.classList.contains("room-sleeping")){z.remove();return;}
+        const b=scene.getBoundingClientRect(),q=actor.querySelector(".cw-modular-canvas")?.getBoundingClientRect()||actor.getBoundingClientRect();
+        z.style.left=(q.left+q.width*.27-b.left)+"px";z.style.top=Math.max(0,q.top+q.height*.25-b.top-22)+"px";requestAnimationFrame(tick);
+      };tick();
     }
     if(actor===avatar)roomX=actor.offsetLeft/Math.max(1,scene.clientWidth)*100;
   };
