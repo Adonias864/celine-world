@@ -636,18 +636,18 @@ function openRoomWardrobe(actor,place){
    const variants=wardrobe.filter(v=>v.part===part);
    const label=document.createElement("label");label.className="field-label";label.textContent=variants[0].geometry.label||part.replaceAll("_"," ");
    const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;overflow-x:auto;padding:3px";
-   const make=(id,name,image)=>{
+   const make=(id,name,image,hue)=>{
     const b=document.createElement("button");b.type="button";b.style.cssText="flex:0 0 76px;min-height:64px;border:2px solid #eadbe8;border-radius:10px;background:white;color:#594669;font-size:10px;padding:4px;display:grid;place-items:center;gap:3px";
     b.setAttribute("aria-pressed",String((draft.wardrobe[part]||"")===id));if(b.getAttribute("aria-pressed")==="true")b.style.borderColor="#d86eae";
-    if(image){const im=document.createElement("img");im.src=image;im.alt="";im.style.cssText="width:42px;height:38px;object-fit:contain";b.append(im);}
+    if(image){const im=document.createElement("img");im.src=image;im.alt="";im.style.cssText="width:42px;height:38px;object-fit:contain";if(Number.isFinite(hue))im.style.filter="hue-rotate("+hue+"deg)";b.append(im);}
     const span=document.createElement("span");span.textContent=name;b.append(span);b.onclick=()=>{if(id)draft.wardrobe[part]=id;else delete draft.wardrobe[part];refresh();for(const item of row.children){item.style.borderColor="#eadbe8";item.setAttribute("aria-pressed","false");}b.style.borderColor="#d86eae";b.setAttribute("aria-pressed","true");};row.append(b);
    };
-   make("","Original");variants.forEach(v=>make(v.id,v.name,v.image));choices.append(label,row);
+   make("","Original");variants.forEach(v=>make(v.id,v.name,v.image,v.hue));choices.append(label,row);
   }
  }
  cancel.onclick=closeRoomWardrobe;
  save.onclick=async()=>{save.disabled=true;const previous=characters[index];const next={...previous,wardrobe:{...draft.wardrobe}};characters[index]=next;
-  try{await saveCharacters();document.querySelectorAll(".world-player").forEach(el=>{if(actorIndex(el)===index)applyWorldCharacter(next,el);});if(!creating&&selected===index){current={...next};updatePreview();}portableFeedback("Visual salvo! ♡");closeRoomWardrobe();}
+  try{await saveCharacters();document.querySelectorAll(".world-player").forEach(el=>{if(el.hasAttribute("data-character-index")&&actorIndex(el)===index)applyWorldCharacter(next,el);});if(!creating&&selected===index){current={...next};updatePreview();}portableFeedback("Visual salvo! ♡");closeRoomWardrobe();}
   catch(error){characters[index]=previous;message.textContent="Não foi possível salvar. Tente novamente.";save.disabled=false;}
  };
  dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
