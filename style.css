@@ -823,4 +823,4 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 @media (min-width:900px) and (pointer:fine){.world-town .town-house{transform:scale(1.35);transform-origin:bottom left}.world-town .town-shop,.world-town .cw-town-extra{scale:1.2;transform-origin:bottom left}.world-town .cw-city-bench{width:205px;height:72px}.world-town .cw-city-bench:before{height:17px;bottom:9px}.world-town .cw-city-bench:after{height:17px;width:9px;box-shadow:177px 0 #92735c}.world-sky[data-district="home"] .house-three{left:1390px}.world-sky[data-district="home"] #cw-bench-2{left:1120px}}
 
 /* v68 directional walking */
-.cw-follow-pet[data-facing="left"]{scale:-1 1}.cw-follow-pet[data-facing="right"]{scale:1 1}.world-player[data-facing="left"]:not(.room-sitting):not(.room-sleeping)>.cw-modular-canvas,.room-avatar[data-facing="left"]:not(.room-sitting):not(.room-sleeping)>.cw-modular-canvas{transform:translateX(-50%) scaleX(-1)}
+.cw-follow-pet[data-facing="left"]{scale:-1 1}.cw-follow-pet[data-facing="right"]{scale:1 1}
