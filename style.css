@@ -418,3 +418,54 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 [data-emotion="love"] .player-mouth{width:13px;left:22px;height:8px}
 .room-sleeping .player-eye{transform:none!important;background:transparent!important;border-top:2px solid #49374a}
 .room-sleeping .player-eye:before,.room-sleeping .player-eye:after{display:none!important}
+
+/* Faixas etárias: geometria real, sem alterar a escala usada pelos gestos. */
+.world-player[data-age="baby"]{height:92px;width:65px}
+.world-player[data-age="baby"] .player-face{top:9px;left:6px;width:53px;height:51px}
+.world-player[data-age="baby"] .player-hair{top:2px;left:5px;width:55px;max-height:30px}
+.world-player[data-age="baby"] .player-eye{top:24px}
+.world-player[data-age="baby"] .player-blush{top:33px}
+.world-player[data-age="baby"] .player-mouth{top:37px;left:23px}
+.world-player[data-age="baby"] .player-body{top:55px;left:12px;width:41px;height:26px;border-radius:14px}
+.world-player[data-age="baby"] .player-body:after{top:6px;left:12px;font-size:10px}
+.world-player[data-age="baby"] .player-body:before{display:none}
+.world-player[data-age="baby"] .player-arm{top:56px;height:25px;width:12px}
+.world-player[data-age="baby"] .player-leg{top:74px;height:18px;width:14px}
+.world-player[data-age="baby"] .player-leg.leg-a{left:17px}
+.world-player[data-age="baby"] .player-leg.leg-b{right:17px}
+.world-player[data-age="baby"] .player-leg:after{width:16px;height:8px}
+.world-player[data-age="baby"] .room-held{top:61px;right:-10px}
+.world-player[data-age="teen"]{height:158px}
+.world-player[data-age="teen"] .player-body{height:49px}
+.world-player[data-age="teen"] .player-leg{top:117px;height:41px}
+.world-player[data-age="teen"] .player-arm{height:46px}
+.world-player[data-age="adult"]{height:175px;width:78px}
+.world-player[data-age="adult"] .player-face{left:11px}
+.world-player[data-age="adult"] .player-hair{left:8px}
+.world-player[data-age="adult"] .player-body{left:13px;width:52px;height:57px}
+.world-player[data-age="adult"] .player-arm{height:54px}
+.world-player[data-age="adult"] .player-leg{top:124px;height:51px}
+.world-player[data-age="adult"] .room-held{top:106px}
+.world-player[data-age="elder"]{height:166px;width:76px}
+.world-player[data-age="elder"] .player-face{left:10px}
+.world-player[data-age="elder"] .player-hair{left:7px}
+.world-player[data-age="elder"] .player-body{height:53px;width:50px;left:13px}
+.world-player[data-age="elder"] .player-leg{top:120px;height:46px}
+.world-player[data-age="elder"] .player-arm{height:50px}
+.world-player[data-age="elder"] .player-face:after{content:"";position:absolute;left:5px;right:5px;top:35px;height:3px;border-top:1px solid #875a5038;border-radius:50%;pointer-events:none}
+.avatar-preview{transform-origin:bottom center}
+.avatar-preview[data-age="baby"]{transform:scale(.68)}
+.avatar-preview[data-age="baby"] .preview-body{top:163px;height:70px;border-radius:34px}
+.avatar-preview[data-age="baby"] .preview-leg{top:222px;height:40px}
+.avatar-preview[data-age="baby"] .preview-arm{top:170px;height:56px}
+.avatar-preview[data-age="teen"] .preview-leg{top:224px;height:71px}
+.avatar-preview[data-age="adult"] .preview-face{transform:scale(.90);transform-origin:bottom center}
+.avatar-preview[data-age="adult"] .preview-hair{transform:scale(.90);transform-origin:bottom center}
+.avatar-preview[data-age="adult"] .preview-body{top:152px;height:93px}
+.avatar-preview[data-age="adult"] .preview-leg{top:229px;height:71px}
+.avatar-preview[data-age="elder"] .preview-face{transform:scale(.94);transform-origin:bottom center}
+.avatar-preview[data-age="elder"] .preview-face:after{content:"";position:absolute;left:15px;right:15px;top:84px;border-top:2px solid #875a5033;border-radius:50%;pointer-events:none}
+.avatar-preview[data-age="elder"] .preview-hair{transform:scale(.94);transform-origin:bottom center}
+.world-player.room-sitting .player-leg{height:24px;transform:rotate(-65deg);transform-origin:top center}
+.world-player[data-age="baby"].room-sitting .player-leg{height:13px}
+#age-options{flex-wrap:wrap}
