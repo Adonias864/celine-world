@@ -1003,14 +1003,17 @@ document.querySelector(".world-bottom").prepend(placeShortcuts);
 const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
 buildings.forEach(([selector,place])=>{
   const building=document.querySelector(selector);
-  const enter=document.createElement("button");
-  enter.type="button";enter.className="building-enter";enter.textContent="ENTRAR ↗";
-  enter.setAttribute("aria-label","Entrar em "+placeData[place].title);
-  enter.addEventListener("pointerup",event=>{event.preventDefault();event.stopPropagation();openPlace(place);});
-  enter.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(event.detail===0)openPlace(place);});
-  building.append(enter);
-  building.setAttribute("role","group");
-  building.setAttribute("aria-label",placeData[place].title);
+  building.setAttribute("role","button");
+  building.tabIndex=0;
+  building.setAttribute("aria-label","Entrar em "+placeData[place].title);
+  let press=null;
+  building.addEventListener("pointerdown",e=>{press={id:e.pointerId,x:e.clientX,y:e.clientY};});
+  building.addEventListener("pointercancel",()=>{press=null;});
+  building.addEventListener("pointerup",e=>{
+    const p=press;press=null;
+    if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<10){e.stopPropagation();openPlace(place);}
+  });
+  building.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlace(place);}});
 });
 $("world-action").addEventListener("click",()=>{
   const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"}];
