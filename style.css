@@ -366,3 +366,8 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-drag-ghost{position:fixed!important;z-index:9999!important;pointer-events:none!important;right:auto!important;bottom:auto!important;translate:none!important;transform:none!important;animation:none!important;margin:0!important;font-size:25px;line-height:1}
 .cw-drag-ghost.cw-prop{font-size:0!important}
 .room-pickable{touch-action:none!important}
+
+.city-companion{pointer-events:auto!important;touch-action:none!important;cursor:grab;user-select:none;-webkit-user-select:none}
+.room-roster{display:flex;flex:1;gap:6px;overflow-x:auto;min-width:0;touch-action:pan-x}
+.room-roster button{width:auto!important;min-width:66px;height:34px!important;font-size:11px!important;padding:0 8px;white-space:nowrap;flex-shrink:0;touch-action:manipulation!important}
+.room-character-label{position:absolute;left:50%;top:-12px;transform:translateX(-50%);background:#fff;color:#785b7c;font-size:11px;padding:2px 7px;border-radius:9px;white-space:nowrap}
