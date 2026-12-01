@@ -740,3 +740,5 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-hygiene-entry .cw-bath-door:after{content:"";position:absolute;inset:61% 12% 8%;border:2px solid #a3c8c2;border-radius:5px;background:#cbe5df;pointer-events:none}
 .cw-hygiene-entry .cw-bath-door i{right:9%;top:53%;width:12px;height:5px;border-radius:5px;background:#c49358;box-shadow:0 1px #987447}
 .cw-hygiene-entry small{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(8px,1.2vw,12px);color:#527c75;background:transparent;padding:0;white-space:nowrap}
+
+.cw-bathing .world-player:not(.cw-modular) .player-body{background:radial-gradient(circle,#fff4df 1.5px,transparent 2px) 0 0/9px 9px,#73c9d2;border-color:#439aa9;border-radius:10px 10px 8px 8px}.cw-bathing .world-player:not(.cw-modular) .player-body:after{content:""}.cw-bathing .world-player:not(.cw-modular) .player-leg:after{display:none}
