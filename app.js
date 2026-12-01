@@ -908,7 +908,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     let docked=layout.tableLampDocked===true||!Array.isArray(layout.tableLamp);
     const apply=()=>{tableLamp.style.translate=dx+"px "+dy+"px";};
     if(Array.isArray(layout.tableLamp)){dx=layout.tableLamp[0]*scene.clientWidth;dy=layout.tableLamp[1]*scene.clientHeight;apply();}
-    const snap=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();dx+=(t.left+t.width/2)-(l.left+l.width/2);dy+=t.top-l.bottom;apply();};
+    const snap=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();dx+=(t.left+t.width/2)-(l.left+l.width/2);dy+=t.top-l.bottom+2;apply();};
     const nearTable=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();const center=l.left+l.width/2,tolerance=Math.max(12,t.height*.42);return center>=t.left-l.width*.25&&center<=t.right+l.width*.25&&l.bottom>=t.top-tolerance&&l.bottom<=t.bottom+tolerance;};
     const persist=()=>{layout.tableLampDocked=docked;layout.tableLamp=[dx/Math.max(1,scene.clientWidth),dy/Math.max(1,scene.clientHeight)];saveLayout();};
     scene._syncTableLamp=()=>{if(docked){snap();persist();}};
