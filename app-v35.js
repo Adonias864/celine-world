@@ -453,12 +453,12 @@ function dragActorTo(actor,container,left,top,percent=false){
  actor.style.setProperty("bottom",nextBottom+"px",percent?"important":"");
  return nextLeft;
 }
-function sitCityBench(actor,bench){
+function sitCityBench(actor,bench,preferredSlot){
  const occupied=[...sky.querySelectorAll('.world-player.room-sitting')].filter(a=>a!==actor&&a.dataset.cityBench===bench.id);
  if(occupied.length>=2){portableFeedback("Este banco está ocupado!");return false;}
  const r=bench.getBoundingClientRect(),b=sky.getBoundingClientRect();
- const slot=[0,1].find(n=>!occupied.some(a=>Number(a.dataset.benchSlot)===n));
- if(slot===undefined)return false;
+ const slot=preferredSlot??[0,1].find(n=>!occupied.some(a=>Number(a.dataset.benchSlot)===n));
+ if(slot===undefined||occupied.some(a=>Number(a.dataset.benchSlot)===slot)){portableFeedback('Este lugar está ocupado! Escolha o assento vazio.');return false;}
  const x=r.left-b.left+r.width*(slot===0?.25:.75)-actor.offsetWidth/2;
  actor.dataset.benchSlot=String(slot);
  actor.style.left=x+"px";actor.style.bottom=(b.bottom-r.bottom-24)+"px";
@@ -467,10 +467,10 @@ function sitCityBench(actor,bench){
  portableFeedback("Que gostoso descansar na praça!");return true;
 }
 function standCityActor(actor){actor.classList.remove("room-sitting");delete actor.dataset.cityBench;delete actor.dataset.benchSlot;}
-function dropCityBench(actor,e){const bench=[...sky.querySelectorAll(".cw-city-bench")].find(b=>hit(e.clientX,e.clientY,b.getBoundingClientRect()));return bench?sitCityBench(actor,bench):false;}
-sky.querySelectorAll(".cw-city-bench").forEach(bench=>bench.addEventListener("click",()=>{
+function dropCityBench(actor,e){const bench=[...sky.querySelectorAll(".cw-city-bench")].find(b=>hit(e.clientX,e.clientY,b.getBoundingClientRect()));if(!bench)return false;const r=bench.getBoundingClientRect();sitCityBench(actor,bench,e.clientX<r.left+r.width/2?0:1);return true;}
+sky.querySelectorAll(".cw-city-bench").forEach(bench=>bench.addEventListener("click",e=>{
  const actor=sky.querySelector('[data-character-index="'+Number($("world-character").value)+'"]')||cityPlayer;
- if(actor.dataset.cityBench===bench.id){standCityActor(actor);return;}sitCityBench(actor,bench);
+ const r=bench.getBoundingClientRect();const slot=e.detail===0?undefined:(e.clientX<r.left+r.width/2?0:1);if(actor.dataset.cityBench===bench.id&&Number(actor.dataset.benchSlot)===slot){standCityActor(actor);return;}sitCityBench(actor,bench,slot);
 }));
 function bindCityCompanion(el,index){
  let gx=0,gy=0,sx=0,sy=0,moved=false;
