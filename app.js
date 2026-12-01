@@ -200,13 +200,13 @@ function renderWorldCharacter(){
   });
   const character=characters[0]||{...defaults};
   applyWorldCharacter(character);
-  cityPlayer.dataset.characterIndex="0";
+  cityPlayer.dataset.characterIndex="0";updateEmotion(cityPlayer);
   sky.querySelectorAll(".city-companion").forEach(el=>el.remove());
   characters.slice(1).forEach((c,i)=>{
     const el=cityPlayer.cloneNode(true);el.removeAttribute("id");el.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
     el.classList.add("city-companion");el.dataset.characterIndex=String(i+1);
     el.style.left=(65+(i%2)*75+Math.floor(i/2)*75)+"px";el.style.bottom=(i<2?15:65)+"px";
-    applyWorldCharacter(c,el);sky.append(el);bindCityCompanion(el,i+1);
+    applyWorldCharacter(c,el);updateEmotion(el);sky.append(el);bindCityCompanion(el,i+1);
   });
 }
 function applyWorldCharacter(character,player=$("world-player")){
@@ -229,7 +229,7 @@ function enterWorld(){
   $("world-screen").classList.remove("hidden");
   worldX=180;
   $("world-player").style.left=worldX+"px";$("world-player").style.bottom="104px";
-  resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
+  closeEmotionMenu();emotionStates.clear();resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
   renderWorldCharacter();restorePortable(sky);
   requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
@@ -290,6 +290,7 @@ const hit=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
 function dragPointer(el,{start,move,end,cancel}){
   let id=null,walkTimer=null,lastX=0,lastY=0,edgeFrame=null,edgeLast=null,edgeEvent=null;
   const isActor=el.classList.contains("world-player");
+  let tapX=0,tapY=0,tapMoved=false;
   const stopWalk=()=>{clearTimeout(walkTimer);el.classList.remove("cw-drag-walking");};
   const animateWalk=()=>{el.classList.add("cw-drag-walking");clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);};
   const stopEdge=()=>{if(edgeFrame!==null)cancelAnimationFrame(edgeFrame);edgeFrame=null;edgeLast=null;edgeEvent=null;};
@@ -309,11 +310,11 @@ function dragPointer(el,{start,move,end,cancel}){
   };
   el.addEventListener("pointerdown",e=>{
     if(id!==null||e.button!==0||start(e)===false)return;
-    id=e.pointerId;lastX=e.clientX;lastY=e.clientY;stopWalk();stopEdge();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
+    id=e.pointerId;tapX=e.clientX;tapY=e.clientY;tapMoved=false;if(isActor)closeEmotionMenu();lastX=e.clientX;lastY=e.clientY;stopWalk();stopEdge();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
   });
   el.addEventListener("pointermove",e=>{
     if(e.pointerId!==id)return;
-    e.preventDefault();move(e);
+    e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;move(e);
     if(isActor&&el.closest("#world-viewport")){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
     if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
       lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
@@ -321,7 +322,7 @@ function dragPointer(el,{start,move,end,cancel}){
     }
   });
   for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{
-    if(e.pointerId!==id)return;id=null;stopWalk();stopEdge();if(type==="pointerup")end?.(e);else cancel?.(e);
+    if(e.pointerId!==id)return;id=null;stopWalk();stopEdge();if(type==="pointerup"){if(isActor&&!tapMoved){cancel?.(e);openEmotionMenu(el);}else end?.(e);}else cancel?.(e);
   });
   return ()=>{stopWalk();stopEdge();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
 }
@@ -448,13 +449,41 @@ function takePortable(el,actor,place){
   const item={id,text:el.textContent,classes:[...el.classList].filter(c=>c.startsWith("cw-")&&c!=="cw-prop")};
   carriedItems.set(idx,item);el.hidden=true;renderPortableHand(actor);portableFeedback("Objeto na mão! Arraste-o para entregar ou soltar.");
 }
+const emotions=[["happy","😊","Feliz"],["laugh","😄","Rindo"],["sad","😢","Triste"],["angry","😠","Bravo"],["surprised","😮","Surpreso"],["love","😍","Carinhoso"],["sleepy","😴","Sonolento"],["neutral","🙂","Normal"]];
+const emotionStates=new Map();
+let emotionMenu=null;
+function closeEmotionMenu(){emotionMenu?.remove();emotionMenu=null;}
+function updateEmotion(actor){
+  actor.dataset.emotion=emotionStates.get(actorIndex(actor))||"neutral";
+}
+function openEmotionMenu(actor){
+  closeEmotionMenu();
+  const panel=document.createElement("div");panel.className="emotion-menu";panel.setAttribute("role","group");panel.setAttribute("aria-label","Expressões do personagem");
+  const title=document.createElement("span");title.className="emotion-title";title.textContent="Como estou me sentindo?";
+  const options=document.createElement("div");options.className="emotion-options";
+  emotions.forEach(([key,emoji,label])=>{
+    const b=document.createElement("button");b.type="button";b.textContent=emoji;b.title=label;b.setAttribute("aria-label",label);b.setAttribute("aria-pressed",String((emotionStates.get(actorIndex(actor))||"neutral")===key));
+    b.addEventListener("click",()=>{
+      emotionStates.set(actorIndex(actor),key);
+      document.querySelectorAll(".world-player").forEach(updateEmotion);
+      portableFeedback((characters[actorIndex(actor)]?.name||"Personagem")+" · "+label);
+      closeEmotionMenu();
+    });options.append(b);
+  });
+  panel.append(title,options);document.body.append(panel);emotionMenu=panel;
+  const r=actor.getBoundingClientRect(),p=panel.getBoundingClientRect();
+  panel.style.left=Math.max(6,Math.min(window.innerWidth-p.width-6,r.left+r.width/2-p.width/2))+"px";
+  panel.style.top=Math.max(6,Math.min(window.innerHeight-p.height-6,r.top-p.height-8))+"px";
+}
+document.addEventListener("pointerdown",e=>{if(emotionMenu&&!e.target.closest(".emotion-menu"))closeEmotionMenu();},true);
+window.addEventListener("resize",closeEmotionMenu);
 const placeData={
   house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
   shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
   house2:{title:"Casa da Amizade",description:"Um cantinho perfeito para receber os amigos.",items:[["🛏️","Descansar","Um soninho gostoso para recuperar as energias. 😴"],["📚","Ler um livro","Era uma vez uma aventura maravilhosa... 📖"],["🎨","Pintar","Uma obra de arte está nascendo! 🎨"]]},
   house3:{title:"Casinha do Jardim",description:"Uma casa alegre pertinho das árvores.",items:[["🌼","Ver as flores","Que jardim colorido e cheiroso! 🌼"],["🐱","Fazer carinho","Miau! Você ganhou um novo amiguinho. 🐾"],["🍓","Fazer um lanche","Hummm, que delícia! 🍓"]]}
 };
-function openPlace(place){
+function openPlace(place){closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
   document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
@@ -485,7 +514,7 @@ function openPlace(place){
   avatar.classList.add("room-avatar");
   avatar.querySelector("#world-player-name")?.removeAttribute("id");
   avatar.querySelector(".world-player-name")?.remove();
-  avatar.dataset.characterIndex=String(initialIndex);applyWorldCharacter(characters[initialIndex]||defaults,avatar);
+  avatar.dataset.characterIndex=String(initialIndex);applyWorldCharacter(characters[initialIndex]||defaults,avatar);updateEmotion(avatar);
   avatar.style.left="52%";
   avatar.style.bottom="8px";
   avatar.style.top="auto";
@@ -512,7 +541,7 @@ function openPlace(place){
   const addActor=index=>{
     if(roomActors.has(index)){activeActor=roomActors.get(index);feedback("Personagem selecionado!");return;}
     const actor=avatar.cloneNode(true);actor.classList.remove("room-sitting","room-sleeping","cw-grabbed","room-walking");actor.querySelector(".room-held")?.remove();
-    actor.dataset.characterIndex=String(index);applyWorldCharacter(characters[index]||defaults,actor);
+    actor.dataset.characterIndex=String(index);applyWorldCharacter(characters[index]||defaults,actor);updateEmotion(actor);
     actor.style.setProperty("left",(15+((roomActors.size-1)*18)%72)+"%","important");actor.style.setProperty("bottom","5px","important");actor.style.transform="translateX(-50%) scale(.78)";
     const label=document.createElement("span");label.className="room-character-label";label.textContent=characters[index]?.name||"Personagem";actor.append(label);
     scene.append(actor);roomActors.set(index,actor);activeActor=actor;renderPortableHand(actor);
@@ -693,7 +722,7 @@ function openPlace(place){
   restorePortable(scene);
   $("close-place").focus();
 }
-function closePlace(){$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+function closePlace(){closeEmotionMenu();$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
 // Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
