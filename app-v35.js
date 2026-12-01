@@ -976,12 +976,15 @@ function openPlace(place,enterIndex=null){closeRoomWardrobe();closeEmotionMenu()
       const moveActor=x=>bathActor.style.setProperty("left",Math.max(9,Math.min(91,x))+"%","important");
       let bathDrag=null;
       bath.addEventListener("pointerdown",e=>{
-        if(e.target.closest("button,.cw-bath-actions")||bathDrag)return;
-        const r=bath.getBoundingClientRect();if(e.clientY<r.top+r.height*.40)return;
+        if(bathDrag||e.target.closest(".cw-bath-actions"))return;
+        const p=bathActor.getBoundingClientRect();
+        const onActor=e.clientX>=p.left&&e.clientX<=p.right&&e.clientY>=p.top&&e.clientY<=p.bottom;
+        if(!onActor&&e.target.closest("button"))return;
+        const r=bath.getBoundingClientRect();if(!onActor&&e.clientY<r.top+r.height*.40)return;
         e.preventDefault();e.stopPropagation();stopHygiene();cancelAnimationFrame(bathWalkFrame);
         bathDrag={id:e.pointerId};bath.setPointerCapture(e.pointerId);bathActor.classList.add("room-walking");
         moveActor((e.clientX-r.left)/r.width*100);
-      });
+      },true);
       bath.addEventListener("pointermove",e=>{
         if(bathDrag?.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
         const r=bath.getBoundingClientRect();moveActor((e.clientX-r.left)/r.width*100);
