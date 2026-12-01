@@ -739,6 +739,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   $("place-description").textContent=data.description;
   const scene=$("place-scene");
   scene.dataset.place=place;
+  const isHouse=/^house[123]$/.test(place);let decorating=!isHouse;
   scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
   const roomScenes={
  park:`<div class="cw-exp-sky"></div><div class="cw-exp-grass"></div><div class="cw-exp-swing"><i></i><button data-exp="swing" aria-label="Balançar"></button></div><div class="cw-exp-slide"><button data-exp="slide">Escorregar</button></div><div class="cw-exp-seesaw"><button data-exp="seesaw" data-side="0">◀</button><button data-exp="seesaw" data-side="1">▶</button></div><button class="cw-exp-sandbox" data-exp="sand">🏖️</button>`,
@@ -1055,6 +1056,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     cabinet.addEventListener("click",()=>{const opened=cabinet.classList.toggle("opened");if(opened&&place==="house1")openRoomWardrobe(activeActor,place);cabinet.innerHTML=opened?(place==="house3"?'<span class="cw-fridge-stock" aria-label="Alimentos na geladeira"><i class="cw-fridge-apple"></i><i class="cw-fridge-bottle"></i><i class="cw-fridge-cheese"></i><i class="cw-fridge-jar"></i></span>':"<span>👕 🧸</span>"):(place==="house3"?"<span>❄️</span>":"<span>♡</span>");feedback(opened?"Aberto!":"Fechado!");});
     scene.append(cabinet);
   }
+  if(isHouse){const brush=document.createElement("button");brush.type="button";brush.className="cw-decor-toggle";brush.setAttribute("aria-label","Mover móveis");brush.setAttribute("aria-pressed","false");brush.title="Mover móveis";brush.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4-4 4 4-10 10-4-4z"/><path d="M8 12c-5 0-2 7-6 9 6 1 10-2 10-5"/></svg>';brush.onclick=()=>{decorating=!decorating;scene.classList.toggle("cw-decorating",decorating);brush.setAttribute("aria-pressed",String(decorating));brush.title=decorating?"Bloquear móveis":"Mover móveis";feedback(decorating?"Modo decoração: arraste os móveis!":"Móveis bloqueados!");};scene.append(brush);}
   const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+place;
   let layout={};try{layout=JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
   const saveLayout=()=>{try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}};
@@ -1077,8 +1079,8 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     let oldX=0,oldY=0,bounds;
     extraReleases.push(dragPointer(tableLamp,{
       start:e=>{sx=e.clientX;sy=e.clientY;oldX=dx;oldY=dy;moved=false;const r=tableLamp.getBoundingClientRect(),b=scene.getBoundingClientRect();bounds={minX:oldX+b.left-r.left,maxX:oldX+b.right-r.right,minY:oldY+b.top-r.top,maxY:oldY+b.bottom-r.bottom};},
-      move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;if(!moved)return;dx=clamp(oldX+e.clientX-sx,Math.min(oldX,bounds.minX),Math.max(oldX,bounds.maxX));dy=clamp(oldY+e.clientY-sy,Math.min(oldY,bounds.minY),Math.max(oldY,bounds.maxY));apply();},
-      end:()=>{if(!moved)toggle();else{docked=nearTable();if(docked)snap();persist();feedback(docked?"Abajur encaixado na cômoda!":"Abajur movido!");}},
+      move:e=>{if(!decorating)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;if(!moved)return;dx=clamp(oldX+e.clientX-sx,Math.min(oldX,bounds.minX),Math.max(oldX,bounds.maxX));dy=clamp(oldY+e.clientY-sy,Math.min(oldY,bounds.minY),Math.max(oldY,bounds.maxY));apply();},
+      end:()=>{if(!moved){if(!isHouse||!decorating)toggle();}else{docked=nearTable();if(docked)snap();persist();feedback(docked?"Abajur encaixado na cômoda!":"Abajur movido!");}},
       cancel:()=>{dx=oldX;dy=oldY;apply();}
     }));
     tableLamp.addEventListener("click",e=>{if(e.detail===0)toggle();});
@@ -1107,7 +1109,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
       try{object.setPointerCapture(event.pointerId);}catch(_){}
     });
     object.addEventListener("pointermove",event=>{
-      if(pointer!==event.pointerId)return;
+      if(pointer!==event.pointerId||!decorating)return;
       event.preventDefault();
       const dx=event.clientX-startX,dy=event.clientY-startY;
       if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
@@ -1119,14 +1121,14 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     const endDrag=event=>{
       if(pointer!==event.pointerId)return;
       pointer=null;object.classList.remove("room-dragging");object.style.zIndex="";
-      if(event.type==="pointerup"){if(!moved)interact();else {layout[index]=[x/Math.max(1,scene.clientWidth),y/Math.max(1,scene.clientHeight)];saveLayout();$("place-feedback").textContent="✨ Objeto movido e salvo neste aparelho!";}}
+      if(event.type==="pointerup"){if(!moved){if(!isHouse||!decorating)interact();}else {layout[index]=[x/Math.max(1,scene.clientWidth),y/Math.max(1,scene.clientHeight)];saveLayout();$("place-feedback").textContent="✨ Objeto movido e salvo neste aparelho!";}}
       else {x=baseX;y=baseY;render();}
     };
     for(const type of ["pointerup","pointercancel","lostpointercapture"])object.addEventListener(type,endDrag);
     object.addEventListener("click",event=>{if(event.detail===0)interact();});
     object.addEventListener("keydown",event=>{if(event.target!==object)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
   });
-  $("place-feedback").textContent="✨ Arraste o personagem ou os objetos para brincar!";
+  $("place-feedback").textContent=isHouse?"✨ Toque no pincel para mover os móveis!":"✨ Arraste o personagem ou os objetos para brincar!";
   const items=$("place-items");items.innerHTML="";
   data.items.forEach(([emoji,label,feedback])=>{
     const button=document.createElement("button");button.type="button";button.textContent=emoji+" "+label;
