@@ -532,3 +532,15 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .luna-table-lamp .lamp-base{left:8px;bottom:0;width:24px;height:7px;background:linear-gradient(#e7bc98,#b48a75);border:1px solid #ad806a;border-radius:50%}
 .luna-table-lamp.lit .lamp-shade{background:repeating-linear-gradient(90deg,#ffdc9c 0 4px,#ffefc2 4px 8px)}
 .luna-table-lamp.lit{filter:drop-shadow(0 -3px 9px #ffd47a99)}
+
+/* Abajur independente e janelas fixas com folhas articuladas. */
+.place-scene > .luna-table-lamp{transform:none;scale:var(--room-scale,1);transform-origin:bottom center;touch-action:none;z-index:7}
+.place-scene .room-window{cursor:pointer;touch-action:none!important;overflow:visible;perspective:180px}
+.place-scene .room-window:before,.place-scene .room-window:after{pointer-events:none}
+.cw-window-panes{position:absolute;inset:0;display:flex;pointer-events:none;perspective:180px;z-index:3}
+.cw-window-panes>span{width:50%;height:100%;border:2px solid #fff8ef;background:linear-gradient(135deg,#e4f7ff70,#a6d5e54a);box-shadow:inset 0 0 0 1px #c0d9de;transition:transform .35s ease;backface-visibility:visible}
+.cw-window-panes>span:first-child{transform-origin:left center}
+.cw-window-panes>span:last-child{transform-origin:right center}
+.room-window.window-open .cw-window-panes>span:first-child{transform:rotateY(-115deg)}
+.room-window.window-open .cw-window-panes>span:last-child{transform:rotateY(115deg)}
+.place-scene .room-window.window-open:before,.place-scene .room-window.window-open:after{opacity:0}
