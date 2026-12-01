@@ -1,0 +1,1020 @@
+import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
+import {mountModular} from "./assets/modular-renderer-v35.js";
+// O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
+let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
+let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
+let onAuthStateChanged, signOut, getDatabase, ref, get, set;
+
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "celine-world-demo-v1";
+const defaults = { skin:"#f4c49e", hair:"Longo", hairColor:"#76503f", outfit:"Casual", name:"Luna", age:"Criança" };
+const ageProfiles={"Bebê":{key:"baby",height:92},"Criança":{key:"child",height:145},"Adolescente":{key:"teen",height:158},"Adulto":{key:"adult",height:175},"Idoso":{key:"elder",height:166}};
+function ageProfile(character){return ageProfiles[character.age]||ageProfiles["Criança"];}
+const palettes = {
+  skin:["#f4c49e","#e7ad83","#c9825f","#8f563e","#f7d6bd","#6f4438"],
+  hair:["#76503f","#302637","#d99a42","#e6c5a0","#c65c67","#8c78bd"],
+  outfit:{Casual:"#f18ab9",Festa:"#9d8be8",Aventura:"#73b9a5",Verão:"#f3b75e"}
+};
+let characters=[], selected=0, current={...defaults}, creating=false, authMode="login";
+let auth=null, db=null, currentUser=null, firebaseReady=false, demoMode=false;
+
+function message(text){ $("auth-message").textContent=text; }
+function updateAccountButton(){
+  const button=$("account-button");
+  if(currentUser){
+    button.textContent="Minha conta · Sair";
+    button.title="Conta conectada: "+(currentUser.email||"Google")+". Clique para sair.";
+  }else{
+    button.textContent="Entrar / Criar conta";
+    button.title="Entrar ou criar uma conta";
+  }
+}
+function loadDemo(){ try{characters=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{characters=[];} if(!Array.isArray(characters))characters=[]; }
+async function saveCharacters(){
+  if(currentUser && db){
+    await set(ref(db, `users/${currentUser.uid}/characters`), characters);
+    $("save-status").textContent="● Sincronizado na nuvem";
+  }else{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(characters));
+    $("save-status").textContent=demoMode?"● Modo demonstração":"● Salvo neste dispositivo";
+  }
+}
+function normalizeCharacters(value){
+  if(Array.isArray(value)) return value.filter(Boolean);
+  if(value && typeof value==="object") return Object.keys(value).sort((a,b)=>Number(a)-Number(b)).map(k=>value[k]).filter(Boolean);
+  return [];
+}
+async function loadCloudCharacters(user){
+  const snapshot=await get(ref(db,`users/${user.uid}/characters`));
+  characters=normalizeCharacters(snapshot.val());
+  $("save-status").textContent="● Conta conectada";
+  showStudio();
+}
+function showStudio(){
+  $("welcome-screen").classList.add("hidden"); $("studio-screen").classList.remove("hidden");
+  renderSlots();
+  if(!characters.length)newCharacter(); else selectCharacter(0);
+}
+function showWelcome(){ $("studio-screen").classList.add("hidden"); $("welcome-screen").classList.remove("hidden"); }
+function newCharacter(){
+  if(characters.length>=5)return alert("Você já criou os 5 personagens disponíveis!");
+  creating=true; selected=characters.length; current={...defaults,name:"Personagem "+(characters.length+1)};
+  $("editor-heading").textContent="Novo personagem"; fillEditor(); renderSlots();
+}
+function selectCharacter(index){
+  if(!characters[index])return;
+  selected=index; creating=false; current={...characters[index]};
+  $("editor-heading").textContent="Personalizar personagem"; fillEditor(); renderSlots();
+}
+const wardrobePanel=document.createElement("section");
+wardrobePanel.className="custom-group";wardrobePanel.id="modular-wardrobe";wardrobePanel.style.cssText="padding:12px;border:1px solid #efdde9;border-radius:14px;max-height:320px;overflow:auto";
+$("outfit-options").parentElement.after(wardrobePanel);
+function renderWardrobe(){
+ wardrobePanel.replaceChildren();
+ wardrobePanel.hidden=current.model!=="modular-v2";
+ if(wardrobePanel.hidden)return;
+ const heading=document.createElement("strong");heading.textContent="♡ Guarda-roupa modular";wardrobePanel.append(heading);
+ if(!wardrobe.length){const p=document.createElement("p");p.className="tiny-note";p.textContent="As novas peças publicadas aparecerão aqui.";wardrobePanel.append(p);return;}
+ for(const part of [...new Set(wardrobe.map(v=>v.part))]){
+  const options=wardrobe.filter(v=>v.part===part);
+  const label=document.createElement("label");label.className="field-label";label.textContent=options[0].category+" · "+(options[0].geometry.label||part.replaceAll("_"," "));
+  const sel=document.createElement("select");sel.style.cssText="width:100%;padding:8px;border:1px solid #eadde9;border-radius:9px";
+  sel.setAttribute("aria-label",label.textContent);
+  const original=document.createElement("option");original.value="";original.textContent="Original";sel.append(original);
+  options.forEach(v=>{const o=document.createElement("option");o.value=v.id;o.textContent=v.name;sel.append(o)});
+  sel.value=current.wardrobe?.[part]||"";
+  sel.onchange=()=>{current.wardrobe={...current.wardrobe};if(sel.value)current.wardrobe[part]=sel.value;else delete current.wardrobe[part];updatePreview();};
+  label.append(sel);wardrobePanel.append(label);
+ }
+}
+wardrobeReady.then(()=>renderWardrobe());
+function fillEditor(){
+  $("character-name").value=current.name||"";
+  renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
+  renderChoices("age-options",Object.keys(ageProfiles),current.age||"Criança",v=>{current.age=v;updatePreview();});
+  renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
+  renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{current.hairColor=v;updatePreview();});
+  renderChoices("hair-options",["Curto","Longo","Cacheado","Coque"],current.hair,v=>{current.hair=v;updatePreview();});
+  renderChoices("outfit-options",Object.keys(palettes.outfit),current.outfit,v=>{current.outfit=v;updatePreview();});
+  updatePreview();
+}
+function renderSwatches(id,values,active,onPick){
+  const root=$(id);root.innerHTML="";
+  values.forEach(color=>{const b=document.createElement("button");b.className="swatch"+(color===active?" selected":"");b.style.background=color;b.title=color;b.setAttribute("aria-label","Selecionar cor "+color);b.addEventListener("click",()=>{onPick(color);renderSwatches(id,values,color,onPick);});root.append(b);});
+}
+function renderChoices(id,values,active,onPick){
+  const root=$(id);root.innerHTML="";
+  values.forEach(value=>{const b=document.createElement("button");b.className="choice-chip"+(value===active?" selected":"");b.textContent=value;b.addEventListener("click",()=>{onPick(value);renderChoices(id,values,value,onPick);});root.append(b);});
+}
+function updatePreview(){
+  renderWardrobe();
+  const avatar=$("avatar-preview");avatar.dataset.age=ageProfile(current).key;mountModular(avatar,current);avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
+  const hair=avatar.querySelector(".preview-hair");
+  hair.style.borderRadius=current.hair==="Curto"?"75% 75% 45% 25%":current.hair==="Coque"?"70% 70% 25% 25%":current.hair==="Cacheado"?"48% 48% 35% 35%":"75% 75% 25% 25%";
+  hair.style.height=current.hair==="Curto"?"65px":current.hair==="Coque"?"95px":"85px";
+}
+function renderSlots(){
+  const root=$("character-slots");root.innerHTML="";
+  characters.forEach((character,index)=>{
+    const b=document.createElement("button");b.className="character-slot"+(!creating&&selected===index?" active":"");
+    b.innerHTML='<span class="slot-avatar">☺</span><span><span class="slot-name"></span><span class="slot-sub">Personagem '+(index+1)+'</span></span>';
+    b.querySelector(".slot-name").textContent=character.name||"Sem nome";b.querySelector(".slot-sub").textContent=character.age||"Criança";b.addEventListener("click",()=>selectCharacter(index));root.append(b);
+  });
+  if(characters.length<5){const b=document.createElement("button");b.className="character-slot add-slot";b.innerHTML='<span class="slot-avatar">＋</span><span><span class="slot-name">Criar personagem</span><span class="slot-sub">'+characters.length+' de 5 utilizados</span></span>';b.addEventListener("click",newCharacter);root.append(b);}
+}
+function openAuth(){message("");$("auth-dialog").showModal();}
+$("character-name").addEventListener("input",e=>{current.name=e.target.value;});
+$("save-character").addEventListener("click",async()=>{
+  current.name=$("character-name").value.trim()||"Meu personagem";
+  if(!ageProfiles[current.age])current.age="Criança";
+  if(creating){if(characters.length>=5)return alert("Limite de 5 personagens atingido.");characters.push({...current});selected=characters.length-1;creating=false;}
+  else characters[selected]={...current};
+  try{await saveCharacters();$("editor-heading").textContent="Personalizar personagem";renderSlots();alert("Personagem salvo! ♡");}
+  catch(error){console.error(error);alert("Não foi possível salvar na nuvem. Verifique sua conexão e as regras do Firebase.");}
+});
+$("start-button").addEventListener("click",()=>{if(!currentUser){loadDemo();demoMode=true;$("save-status").textContent="● Modo demonstração";}showStudio();});
+$("back-home").addEventListener("click",showWelcome);
+$("account-button").addEventListener("click",async()=>{
+  if(currentUser && auth){
+    if(confirm("Deseja sair da sua conta do CELINE WORLD?")){
+      try{await signOut(auth);}catch(error){message(authError(error));}
+    }
+  }else openAuth();
+});
+$("welcome-login").addEventListener("click",openAuth);
+$("toggle-auth").addEventListener("click",()=>{
+  authMode=authMode==="login"?"signup":"login";
+  $("auth-title").textContent=authMode==="login"?"Sua aventura começa aqui!":"Crie sua conta!";
+  $("auth-description").textContent=authMode==="login"?"Entre para guardar seus personagens na nuvem.":"Cadastre-se para levar seus personagens com você.";
+  $("auth-submit").textContent=authMode==="login"?"Entrar":"Criar minha conta";
+  $("toggle-auth").textContent=authMode==="login"?"Ainda não tenho conta. Criar agora":"Já tenho uma conta. Entrar";
+});
+$("demo-button").addEventListener("click",()=>{$("auth-dialog").close();currentUser=null;demoMode=true;loadDemo();updateAccountButton();$("save-status").textContent="● Modo demonstração";showStudio();});
+$("auth-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!firebaseReady)return message("Falta configurar o arquivo firebase-config.js com os dados do app Web do Firebase.");
+  const email=$("auth-email").value.trim(),password=$("auth-password").value;
+  try{
+    const credential=authMode==="login"?await signInWithEmailAndPassword(auth,email,password):await createUserWithEmailAndPassword(auth,email,password);
+    currentUser=credential.user;updateAccountButton();await loadCloudCharacters(credential.user);$("auth-dialog").close();
+  }catch(error){message(authError(error));}
+});
+$("google-login").addEventListener("click",async()=>{
+  if(!firebaseReady)return message("Falta configurar o arquivo firebase-config.js com os dados do app Web do Firebase.");
+  const provider=new GoogleAuthProvider();
+  try{const result=await signInWithPopup(auth,provider);currentUser=result.user;updateAccountButton();await loadCloudCharacters(result.user);$("auth-dialog").close();}
+  catch(error){
+    if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(error.code)){
+      try{await signInWithRedirect(auth,provider);}catch(redirectError){message(authError(redirectError));}
+    }else message(authError(error));
+  }
+});
+function authError(error){
+  const messages={
+    "auth/invalid-email":"Esse e-mail não parece válido.",
+    "auth/user-not-found":"Não encontramos uma conta com esse e-mail.",
+    "auth/wrong-password":"Senha incorreta.",
+    "auth/invalid-credential":"E-mail ou senha incorretos.",
+    "auth/email-already-in-use":"Esse e-mail já está cadastrado. Tente entrar.",
+    "auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.",
+    "auth/popup-closed-by-user":"A janela de login foi fechada antes de concluir.",
+    "auth/unauthorized-domain":"Adicione o domínio do site em Authentication → Settings → Authorized domains.",
+    "auth/network-request-failed":"Falha de conexão. Verifique sua internet."
+  };
+  return messages[error.code]||("Não foi possível entrar: "+(error.message||error.code));
+}
+async function initializeFirebase(){
+  try{
+    const [appSdk,authSdk,databaseSdk]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
+    ]);
+    ({initializeApp}=appSdk);
+    ({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,
+      signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}=authSdk);
+    ({getDatabase,ref,get,set}=databaseSdk);
+    const {firebaseConfig}=await import("./firebase-config.js");
+    if(!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey==="SUA_API_KEY")throw new Error("Firebase config ainda não preenchida");
+    const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);firebaseReady=true;
+    await getRedirectResult(auth).catch(error=>message(authError(error)));
+    onAuthStateChanged(auth,async user=>{
+      currentUser=user||null;updateAccountButton();
+      if(user){
+        try{await loadCloudCharacters(user);$("auth-dialog").close();}
+        catch(error){console.error(error);message("Login concluído, mas não foi possível carregar os personagens. Confira as regras do Realtime Database.");}
+      }else{
+        $("save-status").textContent=demoMode?"● Modo demonstração":"● Não conectado";
+        if(!demoMode){characters=[];showWelcome();}
+      }
+    });
+  }catch(error){
+    firebaseReady=false;updateAccountButton();
+    $("save-status").textContent="● Modo demonstração";
+    console.info("Firebase ainda não configurado:",error.message);
+  }
+}
+loadDemo();
+updateAccountButton();
+initializeFirebase();
+
+
+// Exploração inicial da cidade lateral
+let worldX=180, worldDirection=1, worldMoveTimer=null;
+function renderWorldCharacter(){
+  const picker=$("world-character");
+  picker.innerHTML="";
+  characters.forEach((character,index)=>{
+    const option=document.createElement("option");
+    option.value=String(index);option.textContent=character.name||("Personagem "+(index+1));picker.append(option);
+  });
+  const character=characters[0]||{...defaults};
+  applyWorldCharacter(character);
+  cityPlayer.dataset.characterIndex="0";updateEmotion(cityPlayer);
+  sky.querySelectorAll(".city-companion").forEach(el=>el.remove());
+  characters.slice(1).forEach((c,i)=>{
+    const el=cityPlayer.cloneNode(true);el.removeAttribute("id");el.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
+    el.classList.add("city-companion");el.dataset.characterIndex=String(i+1);
+    el.style.left=(65+(i%2)*75+Math.floor(i/2)*75)+"px";el.style.bottom=(i<2?15:65)+"px";
+    applyWorldCharacter(c,el);updateEmotion(el);sky.append(el);bindCityCompanion(el,i+1);
+  });
+}
+function applyWorldCharacter(character,player=$("world-player")){
+  player.dataset.age=ageProfile(character).key;mountModular(player,character);
+  player.style.setProperty("--p-skin",character.skin||defaults.skin);
+  player.style.setProperty("--p-hair",character.hairColor||defaults.hairColor);
+  player.style.setProperty("--p-outfit",palettes.outfit[character.outfit]||palettes.outfit.Casual);
+  const name=player.querySelector(".world-player-name");if(name)name.textContent=character.name||"Meu personagem";
+  const hair=player.querySelector(".player-hair");
+  hair.style.height=character.hair==="Curto"?"27px":character.hair==="Coque"?"43px":character.hair==="Cacheado"?"40px":"36px";
+  hair.style.borderRadius=character.hair==="Cacheado"?"48% 48% 35% 35%":"70% 70% 30% 30%";
+}
+function enterWorld(){
+  if(!characters.length){
+    if(currentUser){newCharacter();alert("Crie e salve pelo menos um personagem antes de explorar a cidade.");return;}
+    loadDemo();demoMode=true;
+    if(!characters.length)characters=[{...defaults}];
+  }
+  $("studio-screen").classList.add("hidden");
+  $("welcome-screen").classList.add("hidden");
+  $("world-screen").classList.remove("hidden");
+  worldX=180;
+  $("world-player").style.left=worldX+"px";$("world-player").style.bottom="104px";
+  closeEmotionMenu();emotionStates.clear();resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
+  renderWorldCharacter();restorePortable(sky);
+  requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
+}
+let worldWalkVisual=null;
+function moveWorld(direction, distance=7){
+  const player=$("world-player");player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
+  worldDirection=direction;
+  worldX=Math.max(25,Math.min(1710,worldX+direction*distance));
+  $("world-player").style.left=worldX+"px";
+  const viewport=$("world-viewport");
+  const target=Math.max(0,Math.min(1800-viewport.clientWidth,worldX-viewport.clientWidth*.42));
+  viewport.scrollLeft=target;
+}
+function startWorldMove(direction){
+  stopWorldMove();moveWorld(direction);
+  let last=null;
+  const frame=now=>{if(last!==null)moveWorld(direction,Math.min(32,now-last)*.20);last=now;worldMoveTimer=requestAnimationFrame(frame);};
+  worldMoveTimer=requestAnimationFrame(frame);
+}
+function stopWorldMove(){if(worldMoveTimer){cancelAnimationFrame(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);$("world-player").classList.remove("world-walking");}
+// Entrada no mundo: pointerup responde de forma confiável ao toque em celulares.
+
+const immersiveWorld=$("world-screen");
+const immersiveStyle=document.createElement("style");
+immersiveStyle.textContent=`
+html.cw-playing,body.cw-playing{overflow:hidden!important;overscroll-behavior:none}
+#world-screen:not(.hidden){position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;max-width:none;box-sizing:border-box;padding:0!important;background:#fff4fa;display:flex;flex-direction:column;gap:0;overflow:hidden}
+#world-screen:fullscreen{width:100%;height:100%;background:#fff4fa}
+#world-screen .world-topline{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:space-between;margin:0;padding:6px 12px;gap:8px}
+#world-screen .world-topline h2{font-size:clamp(16px,2.5vw,25px);margin:0}
+#world-screen .world-topline .eyebrow{display:none}
+#world-screen .world-actions{width:auto;display:flex;align-items:center;gap:6px}
+#world-screen .world-actions .button{white-space:nowrap;padding:7px 10px;font-size:12px}
+#world-screen .world-actions select{padding:6px;max-width:120px}
+#world-screen .world-viewport{flex:1 1 0;min-height:0!important;height:auto!important;border:0;border-radius:0;width:100%;box-sizing:border-box}
+#world-screen .world-bottom{flex:0 0 auto;flex-wrap:nowrap;padding:5px 12px;gap:8px}
+#world-screen .world-bottom p{width:auto;text-align:left}
+#world-screen .world-bottom .button{padding:7px 12px}
+#world-screen .place-overlay:not(.hidden){position:absolute;inset:0;display:flex;padding:0;background:#fffafd;overflow:hidden}
+#world-screen .place-panel{display:flex;flex-direction:column;width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;padding:8px 12px;box-sizing:border-box;overflow:auto;gap:4px}
+#world-screen .place-heading{flex-shrink:0}
+#world-screen .place-heading h2{font-size:clamp(16px,2.5vw,24px);margin:0}
+#world-screen .place-description,#world-screen .place-prompt,#world-screen .place-feedback{margin:2px 0;font-size:11px}
+#world-screen .place-scene{flex:1 0 160px;min-height:160px!important;height:auto!important}
+#world-screen .place-items{flex-shrink:0}
+/* A personagem acompanha a altura disponível sem mudar suas proporções. */
+#world-screen .world-viewport,#world-screen .place-scene{container-type:size}
+#world-screen .world-viewport .world-player{scale:clamp(1,calc(100cqh / 340px),1.65);transform-origin:bottom center}
+#world-screen .place-scene .world-player{scale:clamp(1.15,calc(100cqh / 260px),1.9);transform-origin:bottom center}
+@supports not (scale:calc(100px / 100px)){
+ #world-screen .world-viewport .world-player{scale:1.25}
+ #world-screen .place-scene .world-player{scale:1.45}
+ @media(max-height:500px){#world-screen .world-viewport .world-player{scale:1}#world-screen .place-scene .world-player{scale:1.15}}
+}
+
+/* Escala comum para mobília, objetos e personagens dos interiores. */
+#world-screen .place-scene > :is(.room-window,.room-wall-art,.room-shelf,.shop-sign,.shop-shelf,.shop-rack,.room-lamp){scale:var(--room-scale,1);transform-origin:top center}
+#world-screen .place-scene > :is(.room-bed,.room-nightstand,.room-sofa,.room-plant,.shop-counter,.shop-stool,.friend-desk,.toy-box,.garden-table,.garden-chair,.room-cat,.cat-bed,.room-cabinet,.portable-ground){scale:var(--room-scale,1);transform-origin:bottom center}
+#world-screen .place-scene > .world-player{scale:var(--room-actor-scale,1.15);transform-origin:bottom center}
+#world-screen .place-scene > .room-rug{height:calc(35px * var(--room-scale,1))}
+#cw-rotate-notice{display:none;position:absolute;inset:0;z-index:100;background:#fff4fa;color:#59466a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;gap:12px}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#world-screen:not(.hidden) #cw-rotate-notice{display:flex}}
+@media (max-height:500px){#world-screen .world-character-label,#world-screen .world-bottom p,#world-screen .place-heading .eyebrow,#world-screen .place-description,#world-screen .place-prompt{display:none}#world-screen .place-panel{padding:4px 8px}#world-screen .place-heading .button{padding:5px 9px;font-size:11px}}
+`;
+document.head.append(immersiveStyle);
+const scaledRoom=$("place-scene");
+function resizeRoomContents(){
+ const w=scaledRoom.clientWidth,h=scaledRoom.clientHeight;
+ if(!w||!h)return;
+ const scale=Math.max(1,Math.min(2.7,w/540,h/250));
+ scaledRoom.style.setProperty("--room-scale",String(scale));
+ scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22));
+ scaledRoom._syncTableLamp?.();
+}
+if(typeof ResizeObserver==="function")new ResizeObserver(resizeRoomContents).observe(scaledRoom);
+window.addEventListener("resize",resizeRoomContents);
+
+const fullButton=document.createElement("button");fullButton.type="button";fullButton.className="button button-light";fullButton.textContent="⛶ Tela cheia";fullButton.setAttribute("aria-label","Alternar tela cheia");
+$("leave-world").before(fullButton);
+const rotateNotice=document.createElement("div");rotateNotice.id="cw-rotate-notice";
+rotateNotice.innerHTML='<span style="font-size:48px">↻ 📱</span><strong>Vire o celular na horizontal</strong><span>Assim você aproveita todo o mundo!</span><button type="button" class="button button-primary">Tela cheia</button><button type="button" class="button button-light cw-rotate-exit">Voltar</button>';
+immersiveWorld.append(rotateNotice);
+const fullscreenRoot=document.documentElement;
+const currentFullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement;
+async function startImmersive(){
+ if(immersiveWorld.classList.contains("hidden"))return;
+ document.documentElement.classList.add("cw-playing");document.body.classList.add("cw-playing");
+ try{
+  const request=fullscreenRoot.requestFullscreen||fullscreenRoot.webkitRequestFullscreen;
+  if(!currentFullscreen()&&request)await request.call(fullscreenRoot);
+ }catch(error){console.warn("Tela cheia indisponível",error);}
+ if(matchMedia("(pointer:coarse)").matches&&currentFullscreen()){
+  try{await screen.orientation?.lock?.("landscape");}catch(_){}
+ }
+ refreshFullscreen();
+}
+function exitImmersiveFullscreen(){
+ try{screen.orientation?.unlock?.();}catch(_){}
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ if(currentFullscreen()&&exit){try{Promise.resolve(exit.call(document)).catch(()=>{});}catch(_){}}
+}
+function endImmersive(){
+ document.documentElement.classList.remove("cw-playing");document.body.classList.remove("cw-playing");
+ exitImmersiveFullscreen();
+}
+function refreshFullscreen(){fullButton.textContent=currentFullscreen()?"⛶ Sair da tela cheia":"⛶ Tela cheia";}
+fullButton.addEventListener("click",()=>{if(currentFullscreen())exitImmersiveFullscreen();else startImmersive();});
+rotateNotice.querySelector(".button-primary").addEventListener("click",startImmersive);
+rotateNotice.querySelector(".cw-rotate-exit").addEventListener("click",()=>$("leave-world").click());
+document.addEventListener("fullscreenchange",refreshFullscreen);
+document.addEventListener("webkitfullscreenchange",refreshFullscreen);
+$("leave-world").addEventListener("click",endImmersive);
+const enterWorldButton=$("enter-world");
+enterWorldButton.addEventListener("click",()=>{
+ try{enterWorld();startImmersive();}catch(error){console.error("Falha ao entrar no mundo:",error);alert("Não foi possível abrir o mundo. Atualize a página e tente novamente.");}
+});
+$("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
+$("world-character").addEventListener("change",e=>{
+ const el=sky.querySelector('[data-character-index="'+Number(e.target.value)+'"]');if(!el)return;
+ city.scrollLeft=clamp(el.offsetLeft-city.clientWidth/2,0,sky.clientWidth-city.clientWidth);
+ el.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.35)"},{filter:"brightness(1)"}],{duration:500});
+});
+
+function bindHold(button,direction,start,stop,step){
+  let active=null;
+  const release=e=>{if(active===null || (e.pointerId!==undefined && e.pointerId!==active))return;active=null;stop();};
+  button.addEventListener("pointerdown",e=>{
+    if(e.button!==0 || active!==null)return;
+    e.preventDefault();active=e.pointerId;
+    try{button.setPointerCapture(e.pointerId);}catch(_){}
+    start(direction);
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,release);
+  button.addEventListener("click",e=>{if(e.detail===0 && active===null)step(direction);});
+  return release;
+}
+const worldReleases=[];
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const hit=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+function dragPointer(el,{start,move,end,cancel}){
+  let id=null,walkTimer=null,lastX=0,lastY=0,edgeFrame=null,edgeLast=null,edgeEvent=null;
+  const isActor=el.classList.contains("world-player");
+  let tapX=0,tapY=0,tapMoved=false;
+  const stopWalk=()=>{clearTimeout(walkTimer);el.classList.remove("cw-drag-walking");};
+  const animateWalk=()=>{el.classList.add("cw-drag-walking");clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);};
+  const stopEdge=()=>{if(edgeFrame!==null)cancelAnimationFrame(edgeFrame);edgeFrame=null;edgeLast=null;edgeEvent=null;};
+  const edgeTick=now=>{
+    edgeFrame=null;if(id===null||!edgeEvent||!el.isConnected)return;
+    const viewport=el.closest("#world-viewport");
+    if(!viewport||!$("place-overlay").classList.contains("hidden")||$("world-screen").classList.contains("hidden"))return;
+    const r=viewport.getBoundingClientRect(),zone=Math.min(85,r.width*.25),x=edgeEvent.clientX;
+    const strength=x<r.left+zone?-clamp((r.left+zone-x)/zone,0,1):x>r.right-zone?clamp((x-r.right+zone)/zone,0,1):0;
+    const dt=edgeLast===null?16:Math.min(32,now-edgeLast);edgeLast=now;
+    if(strength){
+      const before=viewport.scrollLeft;
+      viewport.scrollLeft=before+Math.sign(strength)*Math.pow(Math.abs(strength),1.5)*.65*dt;
+      if(viewport.scrollLeft!==before){move(edgeEvent);animateWalk();}
+    }
+    edgeFrame=requestAnimationFrame(edgeTick);
+  };
+  el.addEventListener("pointerdown",e=>{
+    if(id!==null||e.button!==0||start(e)===false)return;
+    id=e.pointerId;tapX=e.clientX;tapY=e.clientY;tapMoved=false;if(isActor)closeEmotionMenu();lastX=e.clientX;lastY=e.clientY;stopWalk();stopEdge();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
+  });
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerId!==id)return;
+    e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;if(isActor&&!tapMoved)return;move(e);
+    if(isActor&&el.closest("#world-viewport")){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
+    if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
+      lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
+      clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);
+    }
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{
+    if(e.pointerId!==id)return;id=null;stopWalk();stopEdge();if(type==="pointerup"){if(isActor&&!tapMoved){cancel?.(e);openEmotionMenu(el);}else end?.(e);}else cancel?.(e);
+  });
+  return ()=>{stopWalk();stopEdge();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
+}
+const city=$("world-viewport"),cityPlayer=$("world-player"),sky=city.querySelector(".world-sky");
+let cityGrabX=0,cityGrabY=0,panX=0,panScroll=0,cityMoved=false,cityStartX=0,cityStartY=0;
+function dragActorTo(actor,container,left,top,percent=false){
+ const r=actor.getBoundingClientRect(),b=container.getBoundingClientRect();
+ const dx=left-r.left,dy=top-r.top;
+ const maxX=Math.max(0,b.width-r.width),maxY=Math.max(0,b.height-r.height);
+ const correctedX=clamp(left-b.left,0,maxX)-(r.left-b.left);
+ const correctedY=clamp(top-b.top,0,maxY)-(r.top-b.top);
+ const nextLeft=actor.offsetLeft+correctedX;
+ const nextBottom=container.clientHeight-actor.offsetTop-actor.offsetHeight-correctedY;
+ actor.style.setProperty("left",percent?(nextLeft/Math.max(1,container.clientWidth)*100)+"%":nextLeft+"px",percent?"important":"");
+ actor.style.setProperty("bottom",nextBottom+"px",percent?"important":"");
+ return nextLeft;
+}
+function bindCityCompanion(el,index){
+ let gx=0,gy=0,sx=0,sy=0,moved=false;
+ dragPointer(el,{
+ start:e=>{const r=el.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=false;$("world-character").value=String(index);el.classList.add("cw-grabbed");},
+ move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5||Math.abs(el.offsetLeft-(e.clientX-sky.getBoundingClientRect().left-gx))>2)moved=true;const r=sky.getBoundingClientRect();dragActorTo(el,sky,e.clientX-gx,e.clientY-gy);},
+ end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
+ cancel:()=>el.classList.remove("cw-grabbed")
+ });
+}
+dragPointer(cityPlayer,{
+  start:e=>{stopWorldMove();$("world-character").value="0";const r=cityPlayer.getBoundingClientRect();cityGrabX=e.clientX-r.left;cityGrabY=e.clientY-r.top;cityStartX=e.clientX;cityStartY=e.clientY;cityMoved=false;cityPlayer.classList.add("cw-grabbed");},
+  move:e=>{if(Math.hypot(e.clientX-cityStartX,e.clientY-cityStartY)>5||Math.abs(worldX-(e.clientX-sky.getBoundingClientRect().left-cityGrabX))>2)cityMoved=true;const r=sky.getBoundingClientRect();worldX=dragActorTo(cityPlayer,sky,e.clientX-cityGrabX,e.clientY-cityGrabY);},
+  end:e=>{cityPlayer.classList.remove("cw-grabbed");if(!cityMoved)return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
+  cancel:()=>cityPlayer.classList.remove("cw-grabbed")
+});
+dragPointer(city,{
+  start:e=>{if(e.target.closest("button,.world-player"))return false;panX=e.clientX;panScroll=city.scrollLeft;},
+  move:e=>{city.scrollLeft=panScroll+panX-e.clientX;}
+});
+let cleanupRoom=()=>{};
+window.addEventListener("pointerup",e=>worldReleases.forEach(fn=>fn(e)));
+window.addEventListener("pointercancel",e=>worldReleases.forEach(fn=>fn(e)));
+window.addEventListener("blur",()=>{worldReleases.forEach(fn=>fn({}));stopWorldMove();cleanupRoom();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){worldReleases.forEach(fn=>fn({}));stopWorldMove();cleanupRoom();}});
+window.addEventListener("keydown",e=>{
+  if($("world-screen").classList.contains("hidden") || !$("place-overlay").classList.contains("hidden") || e.target.matches("input,select,textarea"))return;
+  if(["ArrowLeft","a","A"].includes(e.key)){e.preventDefault();moveWorld(-1);}
+  if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();moveWorld(1);}
+});
+// Inventário por personagem, preservado durante a exploração.
+let carriedItems=new Map(), placedItems=new Map(), itemSerial=0;
+function resetPortableItems(){carriedItems=new Map();placedItems=new Map();itemSerial=0;}
+function actorIndex(actor){return Number(actor.dataset.characterIndex)||0;}
+function setPortableLook(node,item){
+  node.className="room-held portable-hand";node.textContent=item?.text||"";
+  if(item?.classes?.length)node.classList.add("cw-prop",...item.classes);
+  node.hidden=!item;
+}
+function renderPortableHand(actor){
+  let node=actor.querySelector(".room-held");
+  if(!node){node=document.createElement("span");actor.append(node);}
+  setPortableLook(node,carriedItems.get(actorIndex(actor)));
+  if(!node._portableBound){node._portableBound=true;bindPortableHand(node,actor);}
+}
+function clothingOutfit(text){return text==="👗"?"Festa":text==="👕"?"Aventura":null;}
+function dressActor(actor,text){
+  const outfit=clothingOutfit(text),idx=actorIndex(actor);
+  if(!outfit||!characters[idx])return false;
+  characters[idx].outfit=outfit;
+  applyWorldCharacter(characters[idx],actor);
+  const cityActor=sky.querySelector('[data-character-index="'+idx+'"]');
+  if(cityActor&&cityActor!==actor)applyWorldCharacter(characters[idx],cityActor);
+  if(!($("place-overlay").classList.contains("hidden"))){
+    const roomActor=$("place-scene").querySelector('[data-character-index="'+idx+'"]');
+    if(roomActor&&roomActor!==actor)applyWorldCharacter(characters[idx],roomActor);
+  }
+  actor.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.35)"},{filter:"brightness(1)"}],{duration:450});
+  portableFeedback("Roupa vestida! ♡");
+  saveCharacters().catch(error=>{console.error(error);portableFeedback("Roupa vestida, mas não foi possível salvar.");});
+  return true;
+}
+function clothingTarget(container,x,y){
+  return [...container.querySelectorAll(".world-player")].reverse().find(a=>{
+    const body=a.querySelector(".player-body");if(!body)return false;
+    const r=body.getBoundingClientRect(),padding=12;
+    return x>=r.left-padding&&x<=r.right+padding&&y>=r.top-padding&&y<=r.bottom+padding;
+  });
+}
+function bindPortableHand(node,actor){
+  let ghost=null,origin=null,sx=0,sy=0;
+  const clear=()=>{ghost?.remove();ghost=null;node.style.opacity="";};
+  dragPointer(node,{
+    start:e=>{origin=carriedItems.get(actorIndex(actor));if(!origin)return false;sx=e.clientX;sy=e.clientY;ghost=node.cloneNode(true);ghost.classList.add("cw-drag-ghost");ghost.hidden=false;document.body.append(ghost);ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";node.style.opacity=".3";},
+    move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
+    end:e=>{clear();if(!origin||carriedItems.get(actorIndex(actor))!==origin||Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;
+      const container=actor.closest(".place-scene")||sky;
+      const wearer=clothingOutfit(origin.text)&&clothingTarget(container,e.clientX,e.clientY);
+      if(wearer&&dressActor(wearer,origin.text)){carriedItems.delete(actorIndex(actor));renderPortableHand(actor);return;}
+      if(hit(e.clientX,e.clientY,actor.getBoundingClientRect()))return;
+      const target=[...container.querySelectorAll(".world-player")].reverse().find(el=>el!==actor&&hit(e.clientX,e.clientY,el.getBoundingClientRect()));
+      if(target){const next=actorIndex(target);if(carriedItems.has(next)){const r=target.getBoundingClientRect();dropPortable(target,container,r.right+12,r.bottom-8);}carriedItems.delete(actorIndex(actor));carriedItems.set(next,origin);renderPortableHand(actor);renderPortableHand(target);portableFeedback("Objeto entregue!");}
+      else if(hit(e.clientX,e.clientY,container.getBoundingClientRect()))dropPortable(actor,container,e.clientX,e.clientY);
+    },cancel:clear
+  });
+}
+function portableFeedback(t){$("place-feedback").textContent=t;$("world-hint").textContent=t;}
+function portableArea(container){return container===sky?"city":container.dataset.place;}
+function dropPortable(actor,container,x,y){
+  const item=carriedItems.get(actorIndex(actor));if(!item)return;
+  const r=container.getBoundingClientRect();carriedItems.delete(actorIndex(actor));
+  item.area=portableArea(container);item.x=clamp((x-r.left)/Math.max(1,r.width),.02,.98);item.y=clamp((y-r.top)/Math.max(1,r.height),.08,.94);placedItems.set(item.id,item);
+  renderPortableHand(actor);renderPlacedItem(container,item);portableFeedback("Objeto colocado no cenário.");
+}
+function renderPlacedItem(container,item){
+  if(container.querySelector('[data-portable-id="'+item.id+'"]'))return;
+  const el=document.createElement("span");el.className="portable-ground";el.dataset.portableId=item.id;el.textContent=item.text;
+  if(item.classes.length)el.classList.add("cw-prop",...item.classes);
+  el.style.left=item.x*100+"%";el.style.top=item.y*100+"%";container.append(el);
+  let ghost=null;
+  const clear=()=>{ghost?.remove();ghost=null;el.style.opacity="";};
+  dragPointer(el,{
+    start:e=>{ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";el.style.opacity=".3";},
+    move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
+    end:e=>{clear();const wearer=clothingOutfit(item.text)&&clothingTarget(container,e.clientX,e.clientY);if(wearer&&dressActor(wearer,item.text)){placedItems.delete(item.id);el.remove();return;}const target=[...container.querySelectorAll(".world-player")].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));
+      if(target){const idx=actorIndex(target);if(carriedItems.has(idx)){const r=target.getBoundingClientRect();dropPortable(target,container,r.right+12,r.bottom-8);}placedItems.delete(item.id);carriedItems.set(idx,item);el.remove();renderPortableHand(target);portableFeedback("Objeto na mão!");}
+      else if(hit(e.clientX,e.clientY,container.getBoundingClientRect())){const r=container.getBoundingClientRect();item.x=clamp((e.clientX-r.left)/r.width,.02,.98);item.y=clamp((e.clientY-r.top)/r.height,.08,.94);el.style.left=item.x*100+"%";el.style.top=item.y*100+"%";}
+    },cancel:clear
+  });
+}
+function restorePortable(container){
+  container.querySelectorAll(".world-player").forEach(renderPortableHand);
+  for(const item of placedItems.values())if(item.area===portableArea(container))renderPlacedItem(container,item);
+}
+function takePortable(el,actor,place){
+  const idx=actorIndex(actor);
+  const id=el.dataset.sourceItem;
+  if([...carriedItems.values(),...placedItems.values()].some(i=>i.id===id))return;
+  if(carriedItems.has(idx)){const r=actor.getBoundingClientRect();dropPortable(actor,actor.closest(".place-scene")||sky,r.right+12,r.bottom-8);}
+  const item={id,text:el.textContent,classes:[...el.classList].filter(c=>c.startsWith("cw-")&&c!=="cw-prop")};
+  carriedItems.set(idx,item);el.hidden=true;renderPortableHand(actor);portableFeedback("Objeto na mão! Arraste-o para entregar ou soltar.");
+}
+const emotions=[["happy","😊","Feliz"],["laugh","😄","Rindo"],["sad","😢","Triste"],["angry","😠","Bravo"],["surprised","😮","Surpreso"],["love","😍","Carinhoso"],["sleepy","😴","Sonolento"],["neutral","🙂","Normal"]];
+const emotionStates=new Map();
+let emotionMenu=null;
+function closeEmotionMenu(){emotionMenu?.remove();emotionMenu=null;}
+function updateEmotion(actor){
+  actor.dataset.emotion=emotionStates.get(actorIndex(actor))||"neutral";
+}
+function openEmotionMenu(actor){
+  closeEmotionMenu();
+  const panel=document.createElement("div");panel.className="emotion-menu";panel.setAttribute("role","group");panel.setAttribute("aria-label","Expressões do personagem");
+  const title=document.createElement("span");title.className="emotion-title";title.textContent="Como estou me sentindo?";
+  const options=document.createElement("div");options.className="emotion-options";
+  emotions.forEach(([key,emoji,label])=>{
+    const b=document.createElement("button");b.type="button";b.textContent=emoji;b.title=label;b.setAttribute("aria-label",label);b.setAttribute("aria-pressed",String((emotionStates.get(actorIndex(actor))||"neutral")===key));
+    const choose=()=>{
+      emotionStates.set(actorIndex(actor),key);
+      actor.dataset.emotion=key;
+      document.querySelectorAll(".world-player").forEach(updateEmotion);
+      portableFeedback((characters[actorIndex(actor)]?.name||"Personagem")+" · "+label);
+      closeEmotionMenu();
+    };b.addEventListener("click",choose);options.append(b);
+  });
+  panel.append(title,options);immersiveWorld.append(panel);panel.style.zIndex="10001";emotionMenu=panel;
+  const r=actor.getBoundingClientRect(),p=panel.getBoundingClientRect();
+  panel.style.left=Math.max(6,Math.min(window.innerWidth-p.width-6,r.left+r.width/2-p.width/2))+"px";
+  panel.style.top=Math.max(6,Math.min(window.innerHeight-p.height-6,r.top-p.height-8))+"px";
+}
+document.addEventListener("pointerdown",e=>{if(emotionMenu&&!e.target.closest(".emotion-menu"))closeEmotionMenu();},true);
+window.addEventListener("orientationchange",closeEmotionMenu);
+const placeData={
+  house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
+  shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
+  house2:{title:"Casa da Amizade",description:"Um cantinho perfeito para receber os amigos.",items:[["🛏️","Descansar","Um soninho gostoso para recuperar as energias. 😴"],["📚","Ler um livro","Era uma vez uma aventura maravilhosa... 📖"],["🎨","Pintar","Uma obra de arte está nascendo! 🎨"]]},
+  house3:{title:"Casinha do Jardim",description:"Uma casa alegre pertinho das árvores.",items:[["🌼","Ver as flores","Que jardim colorido e cheiroso! 🌼"],["🐱","Fazer carinho","Miau! Você ganhou um novo amiguinho. 🐾"],["🍓","Fazer um lanche","Hummm, que delícia! 🍓"]]}
+};
+let roomWardrobeDialog=null;
+function closeRoomWardrobe(){roomWardrobeDialog?.remove();roomWardrobeDialog=null;}
+function openRoomWardrobe(actor,place){
+ closeRoomWardrobe();closeEmotionMenu();
+ const index=actorIndex(actor),character=characters[index];if(!character)return;
+ const dialog=document.createElement("dialog");roomWardrobeDialog=dialog;
+ dialog.style.cssText="width:min(740px,94vw);height:min(560px,94dvh);max-height:94dvh;box-sizing:border-box;border:0;border-radius:20px;padding:16px;background:#fff7fc;color:#594669;box-shadow:0 8px 40px #51334f66;overflow:hidden;display:flex;flex-direction:column;gap:4px";
+ dialog.setAttribute("aria-label","Guarda-roupa");
+ const title=document.createElement("h2");title.style.cssText="font-size:clamp(14px,3vh,18px);margin:0;flex-shrink:0";title.textContent=(place==="shop"?"🛍️ Lojinha de roupas":"👗 Guarda-roupa")+" · "+(character.name||"Personagem");
+ const hint=document.createElement("p");hint.style.cssText="font-size:12px;margin:0;flex-shrink:0";hint.textContent="Experimente as peças e salve quando gostar do visual.";
+ const body=document.createElement("div");body.style.cssText="display:grid;grid-template-columns:minmax(100px,1fr) minmax(150px,2fr);gap:12px;align-items:stretch;flex:1 1 0;min-height:0;overflow:hidden";
+ const preview=document.createElement("div");preview.style.cssText="height:100%;min-height:0;position:relative;overflow:hidden;background:#f2e3f3;border-radius:12px";
+ const model=document.createElement("div");model.className="world-player";model.style.cssText="position:absolute;left:50%;bottom:5px;transform:translateX(-50%);height:90%;width:45%;pointer-events:none";preview.append(model);
+ const choices=document.createElement("div");choices.style.cssText="display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px";
+ const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;flex-shrink:0";
+ const cancel=document.createElement("button");cancel.className="button button-light";cancel.textContent="Cancelar";
+ const save=document.createElement("button");save.className="button button-primary";save.textContent="Vestir e salvar";
+ const message=document.createElement("p");message.style.cssText="font-size:12px;margin:0;flex-shrink:0";message.setAttribute("role","status");
+ const draft={...character,wardrobe:{...character.wardrobe}};
+ function refresh(){mountModular(model,draft);}
+ function render(){
+  choices.replaceChildren();
+  if(character.model!=="modular-v2"){message.textContent="Escolha o modelo Modular no estúdio para usar estas peças.";save.disabled=true;return;}
+  refresh();
+  if(!wardrobe.length){message.textContent="Nenhuma peça nova publicada. O visual original está disponível.";return;}
+  for(const part of [...new Set(wardrobe.map(v=>v.part))]){
+   const variants=wardrobe.filter(v=>v.part===part);
+   const label=document.createElement("label");label.className="field-label";label.textContent=variants[0].geometry.label||part.replaceAll("_"," ");
+   const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;overflow-x:auto;padding:3px;flex-shrink:0";
+   const make=(id,name,image,hue)=>{
+    const b=document.createElement("button");b.type="button";b.style.cssText="flex:0 0 76px;min-height:64px;border:2px solid #eadbe8;border-radius:10px;background:white;color:#594669;font-size:10px;padding:4px;display:grid;place-items:center;gap:3px";
+    b.setAttribute("aria-pressed",String((draft.wardrobe[part]||"")===id));if(b.getAttribute("aria-pressed")==="true")b.style.borderColor="#d86eae";
+    if(image){const im=document.createElement("img");im.src=image;im.alt="";im.style.cssText="width:42px;height:38px;object-fit:contain";if(Number.isFinite(hue))im.style.filter="hue-rotate("+hue+"deg)";b.append(im);}
+    const span=document.createElement("span");span.textContent=name;b.append(span);b.onclick=()=>{if(id)draft.wardrobe[part]=id;else delete draft.wardrobe[part];refresh();for(const item of row.children){item.style.borderColor="#eadbe8";item.setAttribute("aria-pressed","false");}b.style.borderColor="#d86eae";b.setAttribute("aria-pressed","true");};row.append(b);
+   };
+   make("","Original");variants.forEach(v=>make(v.id,v.name,v.image,v.hue));choices.append(label,row);
+  }
+ }
+ cancel.onclick=closeRoomWardrobe;
+ save.onclick=async()=>{save.disabled=true;const previous=characters[index];const next={...previous,wardrobe:{...draft.wardrobe}};characters[index]=next;
+  try{await saveCharacters();document.querySelectorAll(".world-player").forEach(el=>{if(el.hasAttribute("data-character-index")&&actorIndex(el)===index)applyWorldCharacter(next,el);});if(!creating&&selected===index){current={...next};updatePreview();}portableFeedback("Visual salvo! ♡");closeRoomWardrobe();}
+  catch(error){characters[index]=previous;message.textContent="Não foi possível salvar. Tente novamente.";save.disabled=false;}
+ };
+ dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
+ body.append(preview,choices);actions.append(cancel,save);dialog.append(title,hint,body,message,actions);immersiveWorld.append(dialog);dialog.showModal();render();wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog)render();});
+}
+function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
+  const data=placeData[place];if(!data)return;
+  stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
+  document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
+  $("place-title").textContent=data.title;
+  $("place-description").textContent=data.description;
+  const scene=$("place-scene");
+  scene.dataset.place=place;
+  scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
+  const roomScenes={
+    house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div>`,
+    shop:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="shop-sign">♡ LOJINHA DA CELINE ♡</div><div class="shop-shelf"><i>🧸</i><i>🎁</i><i>🪆</i></div><div class="shop-rack"><i>👗</i><i>👕</i><i>🎀</i></div><div class="shop-counter"><span>CAIXA</span><b>🛍️</b></div><div class="shop-stool"></div><div class="room-rug rug-yellow"></div><div class="room-plant">🌿</div>`,
+    house2:`<div class="room-wall wall-blue"></div><div class="room-floor floor-wood"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-rainbow">🌈</div><div class="room-shelf"><i>📚</i><i>📚</i><i>🏆</i></div><div class="friend-desk"><i>🎨</i><b></b></div><div class="room-sofa sofa-blue"><i></i><b></b></div><div class="room-rug rug-blue"></div><div class="toy-box">🧸</div><div class="room-plant">🪴</div>`,
+    house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"><i></i><b></b></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
+  };
+  scene.innerHTML=roomScenes[place]||roomScenes.house1;
+  scene._syncTableLamp=null;
+  const tableLamp=scene.querySelector(".luna-table-lamp");
+  if(tableLamp){
+    const table=tableLamp.parentElement;
+    scene.append(tableLamp);
+    tableLamp.style.left="34%";tableLamp.style.bottom="74px";
+  }
+  scene.querySelectorAll(".room-window").forEach(win=>{
+    win.setAttribute("role","button");win.tabIndex=0;
+    win.setAttribute("aria-label","Abrir ou fechar janela");win.setAttribute("aria-expanded","false");
+    const shutters=document.createElement("span");shutters.className="cw-window-panes";shutters.innerHTML="<span></span><span></span>";win.append(shutters);
+    let start=null;
+    const toggle=()=>{const opened=win.classList.toggle("window-open");win.setAttribute("aria-expanded",String(opened));$("place-feedback").textContent=opened?"Janela aberta! Que brisa gostosa!":"Janela fechada!";};
+    win.addEventListener("pointerdown",e=>{if(e.button!==0)return;start={x:e.clientX,y:e.clientY,id:e.pointerId};e.stopPropagation();e.preventDefault();try{win.setPointerCapture(e.pointerId)}catch(_){}});
+    win.addEventListener("pointerup",e=>{if(start?.id!==e.pointerId)return;const tap=Math.hypot(e.clientX-start.x,e.clientY-start.y)<8;start=null;e.stopPropagation();if(tap)toggle();});
+    win.addEventListener("pointercancel",()=>start=null);
+    win.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)toggle();});
+    win.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
+  });
+  // Detalhes decorativos sem interceptar os controles de toque.
+  const decor=document.createElement("div");decor.className="room-decor";decor.setAttribute("aria-hidden","true");
+  decor.innerHTML='<span class="decor-bunting"></span><span class="decor-baseboard"></span><span class="decor-light"></span>';
+  scene.prepend(decor);
+  const graphicTypes={"🧸":"bear","📚":"books","👗":"dress","👕":"shirt","🎁":"gift","🍓":"berry","🥛":"milk","🎀":"bow","🌼":"flower","🎨":"palette","🛍️":"bag"};
+  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach(el=>{
+    const type=graphicTypes[el.textContent];if(type){el.classList.add("cw-prop","cw-"+type);el.setAttribute("aria-label",el.textContent);}
+  });
+  const initialIndex=Number($("world-character").value)||0;
+  const avatar=$("world-player").cloneNode(true);
+  avatar.removeAttribute("id");
+  avatar.classList.remove("world-walking");
+  avatar.classList.add("room-avatar");
+  avatar.querySelector("#world-player-name")?.removeAttribute("id");
+  avatar.querySelector(".world-player-name")?.remove();
+  avatar.dataset.characterIndex=String(initialIndex);applyWorldCharacter(characters[initialIndex]||defaults,avatar);updateEmotion(avatar);
+  avatar.style.left="52%";
+  avatar.style.bottom="8px";
+  avatar.style.top="auto";
+  scene.append(avatar);
+  // Direcional próprio para caminhar dentro do cômodo.
+  let roomX=52, held=null;
+  const roomActors=new Map([[initialIndex,avatar]]);let activeActor=avatar;
+  avatar.querySelectorAll(".room-held").forEach(n=>n.remove());const hand=document.createElement("span");hand.className="room-held";avatar.append(hand);renderPortableHand(avatar);
+  const feedback=t=>{$("place-feedback").textContent=t;};
+  const stand=()=>{avatar.classList.remove("room-sitting","room-sleeping");avatar.style.removeProperty("bottom");avatar.style.transform="translateX(-50%) scale(.78)";};
+  const pose=(object,sleep,actor=activeActor)=>{
+    stopRoomWalk();
+    actor._sleepEffect?.remove();actor._sleepEffect=null;
+    actor.classList.remove("room-sitting","room-sleeping");
+    const b=scene.getBoundingClientRect(),r=object.getBoundingClientRect();
+    const center=clamp((r.left+r.width/2-b.left)/b.width*100,8,92);
+    actor.style.setProperty("left",center+"%","important");
+    actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.2)+"px","important");
+    actor.classList.add(sleep?"room-sleeping":"room-sitting");
+    actor.style.transform=sleep?"translateX(-50%) scale(.65) rotate(-90deg)":"translateX(-50%) scale(.78)";
+    if(!sleep){
+      // Place the hips on the front edge of the cushion, not at the floor.
+      const cushion=object.matches(".room-sofa")?object.querySelector("i"):null;
+      const seatY=cushion?cushion.getBoundingClientRect().bottom:r.top+r.height*.60;
+      const canvas=actor.querySelector(".cw-modular-canvas");
+      let hipY;
+      if(canvas&&actor.classList.contains("cw-modular")){
+        const q=canvas.getBoundingClientRect();
+        hipY=q.top+q.height*(430+48)/640;
+      }else{
+        const torso=actor.querySelector(".player-body")?.getBoundingClientRect();
+        hipY=torso?torso.bottom:actor.getBoundingClientRect().top+actor.getBoundingClientRect().height*.72;
+      }
+      const bottom=scene.clientHeight-actor.offsetTop-actor.offsetHeight+hipY-seatY;
+      actor.style.setProperty("bottom",bottom+"px","important");
+    }
+    if(sleep){
+      // Align the rendered head with the pillow, including responsive scaling.
+      const pillow=object.querySelector(".bed-pillow")?.getBoundingClientRect();
+      const face=actor.querySelector(".player-face");
+      const canvas=actor.querySelector(".cw-modular-canvas");
+      let hx,hy;
+      if(canvas&&actor.classList.contains("cw-modular")){
+        const q=canvas.getBoundingClientRect();
+        hx=q.left+q.width*177/640;
+        hy=q.top+q.height*.5;
+      }else if(face){const q=face.getBoundingClientRect();hx=q.left+q.width/2;hy=q.top+q.height/2;}
+      else{const q=actor.getBoundingClientRect();hx=q.left+q.width*.25;hy=q.top+q.height/2;}
+      const targetX=pillow?pillow.left+pillow.width/2:r.left+r.width*.2;
+      const targetY=pillow?pillow.top+pillow.height/2:r.top+r.height*.45;
+      const left=actor.offsetLeft+targetX-hx;
+      const bottom=scene.clientHeight-actor.offsetTop-actor.offsetHeight-(targetY-hy);
+      actor.style.setProperty("left",left/Math.max(1,scene.clientWidth)*100+"%","important");
+      actor.style.setProperty("bottom",bottom+"px","important");
+    }
+    if(sleep){
+      const z=document.createElement("span");z.className="cw-sleep-zzz";z.setAttribute("aria-hidden","true");z.innerHTML="<i>Z</i><i>z</i><i>z</i>";scene.append(z);actor._sleepEffect=z;
+      const tick=()=>{
+        if(!z.isConnected||!actor.isConnected||!actor.classList.contains("room-sleeping")){z.remove();return;}
+        const b=scene.getBoundingClientRect(),q=actor.querySelector(".cw-modular-canvas")?.getBoundingClientRect()||actor.getBoundingClientRect();
+        z.style.left=(q.left+q.width*.27-b.left)+"px";z.style.top=Math.max(0,q.top+q.height*.25-b.top-22)+"px";requestAnimationFrame(tick);
+      };tick();
+    }
+    if(actor===avatar)roomX=actor.offsetLeft/Math.max(1,scene.clientWidth)*100;
+  };
+  const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
+  const pick=object=>takePortable(object,activeActor,place);
+  const extraReleases=[];
+  const roomRoster=document.createElement("div");roomRoster.className="room-roster";
+  const addActor=index=>{
+    if(roomActors.has(index)){activeActor=roomActors.get(index);feedback("Personagem selecionado!");return;}
+    const actor=avatar.cloneNode(true);actor.classList.remove("room-sitting","room-sleeping","cw-grabbed","room-walking");actor.querySelector(".room-held")?.remove();
+    actor.dataset.characterIndex=String(index);applyWorldCharacter(characters[index]||defaults,actor);updateEmotion(actor);
+    actor.style.setProperty("left",(15+((roomActors.size-1)*18)%72)+"%","important");actor.style.setProperty("bottom","5px","important");actor.style.transform="translateX(-50%) scale(.78)";
+    const label=document.createElement("span");label.className="room-character-label";label.textContent=characters[index]?.name||"Personagem";actor.append(label);
+    scene.append(actor);roomActors.set(index,actor);activeActor=actor;renderPortableHand(actor);
+    let gx=0,gy=0;
+    extraReleases.push(dragPointer(actor,{
+      start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;actor.classList.add("cw-grabbed");},
+      move:e=>{if(actor.matches(".room-sitting,.room-sleeping")){actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";}dragActorTo(actor,scene,e.clientX-gx,e.clientY-gy,true);},
+      end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target)pose(target,target.matches(".room-bed"),actor);},
+      cancel:()=>actor.classList.remove("cw-grabbed")
+    }));
+    feedback((characters[index]?.name||"Personagem")+" entrou no ambiente!");
+  };
+  characters.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i===initialIndex?"✓ ":"＋ ")+(c.name||"Personagem "+(i+1));b.addEventListener("click",()=>{addActor(i);b.textContent="✓ "+(c.name||"Personagem "+(i+1));});roomRoster.append(b);});
+  const roomControls=document.createElement("div");
+  roomControls.className="room-walk-controls";
+  roomControls.innerHTML='<span>ANDAR</span><button type="button" aria-label="Andar para a esquerda">◀</button><button type="button" aria-label="Andar para a direita">▶</button>';
+  roomControls.innerHTML="";
+  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);const wardrobeButton=document.createElement('button');wardrobeButton.type='button';wardrobeButton.textContent=place==='shop'?'🛍️ Roupas':'👗 Guarda-roupa';wardrobeButton.className='room-drop';wardrobeButton.style.cssText='width:auto;padding:0 10px;white-space:nowrap';wardrobeButton.onclick=()=>openRoomWardrobe(activeActor,place);roomControls.append(dropButton,wardrobeButton,roomRoster);
+  let roomWalkVisual=null;
+  const moveRoom=(direction,distance=2.8)=>{
+    if(avatar.classList.contains("room-sitting")||avatar.classList.contains("room-sleeping"))stand();
+    roomX=Math.max(8,Math.min(92,roomX+direction*distance));
+    avatar.style.setProperty("left",roomX+"%","important");
+    avatar.style.transform="translateX(-50%) scale(.78) scaleX("+ (direction<0?-1:1) +")";
+    avatar.classList.add("room-walking");clearTimeout(roomWalkVisual);roomWalkVisual=setTimeout(()=>avatar.classList.remove("room-walking"),180);
+  };
+  let roomMoveTimer=null;
+  const stopRoomWalk=()=>{
+    if(roomMoveTimer){cancelAnimationFrame(roomMoveTimer);roomMoveTimer=null;}
+    clearTimeout(roomWalkVisual);avatar.classList.remove("room-walking");
+  };
+  const startRoomWalk=direction=>{
+    stopRoomWalk();moveRoom(direction);
+    let last=null;
+    const frame=now=>{if(last!==null)moveRoom(direction,Math.min(32,now-last)*.045);last=now;roomMoveTimer=requestAnimationFrame(frame);};
+    roomMoveTimer=requestAnimationFrame(frame);
+  };
+  let grabX=0,grabY=0;
+  const releaseAvatar=dragPointer(avatar,{
+    start:e=>{activeActor=avatar;stopRoomWalk();const r=avatar.getBoundingClientRect();grabX=e.clientX-r.left;grabY=e.clientY-r.top;avatar.classList.add("cw-grabbed");},
+    move:e=>{if(avatar.matches(".room-sitting,.room-sleeping")){avatar.classList.remove("room-sitting","room-sleeping");avatar.style.transform="translateX(-50%) scale(.78)";}roomX=dragActorTo(avatar,scene,e.clientX-grabX,e.clientY-grabY,true)/Math.max(1,scene.clientWidth)*100;},
+    end:e=>{avatar.classList.remove("cw-grabbed");const b=avatar.getBoundingClientRect();const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>{const r=o.getBoundingClientRect();return hit(b.left+b.width/2,b.bottom-15,r)||hit(e.clientX,e.clientY,r);});if(target)pose(target,target.matches(".room-bed"));},
+    cancel:()=>avatar.classList.remove("cw-grabbed")
+  });
+  const roomReleases=[];
+  const releaseRoom=e=>roomReleases.forEach(fn=>fn(e));
+  const roomKey=event=>{
+    if($("place-overlay").classList.contains("hidden"))return;
+    if(["ArrowLeft","a","A"].includes(event.key)){event.preventDefault();moveRoom(-1);}
+    if(["ArrowRight","d","D"].includes(event.key)){event.preventDefault();moveRoom(1);}
+  };
+  window.addEventListener("pointerup",releaseRoom);
+  window.addEventListener("pointercancel",releaseRoom);
+  window.addEventListener("keydown",roomKey);
+  const disposeRoom=()=>{
+    extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();
+    window.removeEventListener("pointerup",releaseRoom);
+    window.removeEventListener("pointercancel",releaseRoom);
+    window.removeEventListener("keydown",roomKey);
+    roomControls.remove();
+  };
+  cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
+  scene._disposeRoom=disposeRoom;
+  scene.after(roomControls);
+  const objectMessages={
+    ".room-bed":"Você se jogou na cama fofinha. Hora de descansar! 😴",
+    ".room-sofa":"Você sentou no sofá para relaxar. 🥰",
+    ".room-nightstand":"A luminária deixou o quarto aconchegante! 💡",
+    ".room-shelf":"Vamos escolher um livro ou brinquedo na prateleira! 📚",
+    ".room-window":"Que vista linda pela janela! ☀️",
+    ".shop-counter":"Bem-vindo ao caixa da lojinha! 🛍️",
+    ".shop-rack":"Escolha uma roupinha bem bonita! 👗",
+    ".shop-shelf":"Olha quantos brinquedos e presentes! 🎁",
+    ".friend-desk":"Vamos criar uma obra de arte! 🎨",
+    ".toy-box":"Você encontrou brinquedos para brincar! 🧸",
+    ".garden-table":"Que lanchinho gostoso! 🍓",
+    ".garden-chair":"Você sentou para apreciar o jardim. 🌷",
+    ".room-plant":"As plantinhas estão lindas e verdinhas! 🌿",
+    ".room-rug":"Que tapete macio e colorido! 💗",
+    ".room-wall-art":"Que decoração bonita! ✨"
+  };
+  Object.entries(objectMessages).forEach(([selector,message])=>{
+    scene.querySelectorAll(selector).forEach(object=>{
+      object.dataset.message=message;
+      object.classList.add("room-interactive");
+    });
+  });
+  // Itens portáteis têm identidade própria e não duplicam entre ambientes.
+  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b,.room-nightstand i,.room-plant,.room-cat").forEach((el,index)=>{
+    el.classList.add("room-pickable");el.classList.remove("room-interactive");el.setAttribute("role","button");el.tabIndex=0;el.dataset.sourceItem=place+"-"+index;
+    if([...carriedItems.values(),...placedItems.values()].some(i=>i.id===el.dataset.sourceItem))el.hidden=true;
+    const use=(actor,apply=false)=>{
+      if(apply&&clothingOutfit(el.textContent)){
+        dressActor(actor,el.textContent);
+      }else if(apply&&el.matches(".garden-table i,.garden-table b")){
+        el.hidden=true;actor.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.4)"},{filter:"brightness(1)"}],{duration:500});feedback("Que delícia! 😋");setTimeout(()=>{el.hidden=false;},900);
+      }else takePortable(el,actor,place);
+    };
+    let ghost=null,sx=0,sy=0,moved=false,oldX=0,oldY=0;
+    const clear=()=>{ghost?.remove();ghost=null;el.style.opacity="";};
+    extraReleases.push(dragPointer(el,{
+      start:e=>{sx=e.clientX;sy=e.clientY;moved=false;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
+      move:e=>{if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);el.style.opacity=".25";}ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";},
+      end:e=>{clear();if(!moved){use(activeActor);return;}const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target,!clothingOutfit(el.textContent)||clothingTarget(scene,e.clientX,e.clientY)===target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
+      cancel:clear
+    }));
+    el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use(activeActor);});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();use(activeActor);}});
+  });
+  if(place==="house1"||place==="house3"){
+    const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet "+(place==="house3"?"room-fridge":"");
+    cabinet.innerHTML=place==="house3"?"<span>❄️</span>":"<span>♡</span>";
+    cabinet.setAttribute("aria-label",place==="house3"?"Geladeira":"Armário");
+    cabinet.addEventListener("click",()=>{const opened=cabinet.classList.toggle("opened");if(opened&&place==="house1")openRoomWardrobe(activeActor,place);cabinet.innerHTML=opened?(place==="house3"?"<span>🍎 🥛</span>":"<span>👕 🧸</span>"):(place==="house3"?"<span>❄️</span>":"<span>♡</span>");feedback(opened?"Aberto!":"Fechado!");});
+    scene.append(cabinet);
+  }
+  const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+place;
+  let layout={};try{layout=JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
+  const saveLayout=()=>{try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}};
+  $("place-overlay").classList.remove("hidden");
+  resizeRoomContents();
+  if(tableLamp){
+    const table=scene.querySelector(".room-nightstand");
+    const b=scene.getBoundingClientRect(),r=table.getBoundingClientRect();
+    tableLamp.style.left=(r.left+r.width/2-b.left-tableLamp.offsetWidth/2)+"px";
+    tableLamp.style.bottom=(b.bottom-r.top)+"px";
+    let dx=0,dy=0,sx=0,sy=0,moved=false;
+    let docked=layout.tableLampDocked===true||!Array.isArray(layout.tableLamp);
+    const apply=()=>{tableLamp.style.translate=dx+"px "+dy+"px";};
+    if(Array.isArray(layout.tableLamp)){dx=layout.tableLamp[0]*scene.clientWidth;dy=layout.tableLamp[1]*scene.clientHeight;apply();}
+    const snap=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();dx+=(t.left+t.width/2)-(l.left+l.width/2);dy+=t.top-l.bottom+2;apply();};
+    const nearTable=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();const center=l.left+l.width/2,tolerance=Math.max(12,t.height*.42);return center>=t.left-l.width*.25&&center<=t.right+l.width*.25&&l.bottom>=t.top-tolerance&&l.bottom<=t.bottom+tolerance;};
+    const persist=()=>{layout.tableLampDocked=docked;layout.tableLamp=[dx/Math.max(1,scene.clientWidth),dy/Math.max(1,scene.clientHeight)];saveLayout();};
+    scene._syncTableLamp=()=>{if(docked){snap();persist();}};
+    const toggle=()=>{const lit=tableLamp.classList.toggle("lit");tableLamp.setAttribute("aria-pressed",String(lit));feedback(lit?"Abajur aceso!":"Abajur apagado!");};
+    let oldX=0,oldY=0,bounds;
+    extraReleases.push(dragPointer(tableLamp,{
+      start:e=>{sx=e.clientX;sy=e.clientY;oldX=dx;oldY=dy;moved=false;const r=tableLamp.getBoundingClientRect(),b=scene.getBoundingClientRect();bounds={minX:oldX+b.left-r.left,maxX:oldX+b.right-r.right,minY:oldY+b.top-r.top,maxY:oldY+b.bottom-r.bottom};},
+      move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;if(!moved)return;dx=clamp(oldX+e.clientX-sx,Math.min(oldX,bounds.minX),Math.max(oldX,bounds.maxX));dy=clamp(oldY+e.clientY-sy,Math.min(oldY,bounds.minY),Math.max(oldY,bounds.maxY));apply();},
+      end:()=>{if(!moved)toggle();else{docked=nearTable();if(docked)snap();persist();feedback(docked?"Abajur encaixado na cômoda!":"Abajur movido!");}},
+      cancel:()=>{dx=oldX;dy=oldY;apply();}
+    }));
+    tableLamp.addEventListener("click",e=>{if(e.detail===0)toggle();});
+  }
+  scene.querySelectorAll("[data-message]").forEach((object,index)=>{
+    if(object.classList.contains("room-pickable")||object.matches(".room-window"))return;
+    object.setAttribute("role","button");object.setAttribute("tabindex","0");
+    object.style.touchAction="none";
+    let pointer=null,startX=0,startY=0,x=0,y=0,baseX=0,baseY=0,moved=false,bounds=null;
+    const interact=()=>{
+      if(object.matches(".room-bed"))pose(object,true);
+      else if(object.matches(".room-sofa,.garden-chair"))pose(object,false);
+      else if(object.matches(".toy-box")){const idx=actorIndex(activeActor);if(!carriedItems.has(idx)){carriedItems.set(idx,{id:"toy-"+(++itemSerial),text:"🧸",classes:["cw-bear"]});renderPortableHand(activeActor);feedback("Brinquedo na mão!");}return;}
+      if(object.animate)object.animate([{filter:"brightness(1)"},{filter:"brightness(1.35) drop-shadow(0 0 8px white)"},{filter:"brightness(1)"}],{duration:450});
+      $("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;
+    };
+    const render=()=>{object.style.translate=x+"px "+y+"px";if(object.matches(".room-nightstand"))scene._syncTableLamp?.();};
+    if(Array.isArray(layout[index])){x=Number(layout[index][0])*scene.clientWidth||0;y=Number(layout[index][1])*scene.clientHeight||0;render();}
+    object.addEventListener("pointerdown",event=>{
+      if(pointer!==null || event.button!==0)return;
+      event.preventDefault();event.stopPropagation();
+      pointer=event.pointerId;startX=event.clientX;startY=event.clientY;baseX=x;baseY=y;moved=false;
+      const r=object.getBoundingClientRect(),b=scene.getBoundingClientRect();
+      bounds={minX:baseX+b.left-r.left,maxX:baseX+b.right-r.right,minY:baseY+b.top-r.top,maxY:baseY+b.bottom-r.bottom};
+      object.style.zIndex="15";object.classList.add("room-dragging");
+      try{object.setPointerCapture(event.pointerId);}catch(_){}
+    });
+    object.addEventListener("pointermove",event=>{
+      if(pointer!==event.pointerId)return;
+      event.preventDefault();
+      const dx=event.clientX-startX,dy=event.clientY-startY;
+      if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+      if(!moved)return;
+      x=Math.max(Math.min(baseX,bounds.minX),Math.min(Math.max(baseX,bounds.maxX),baseX+dx));
+      y=Math.max(Math.min(baseY,bounds.minY),Math.min(Math.max(baseY,bounds.maxY),baseY+dy));
+      render();
+    });
+    const endDrag=event=>{
+      if(pointer!==event.pointerId)return;
+      pointer=null;object.classList.remove("room-dragging");object.style.zIndex="";
+      if(event.type==="pointerup"){if(!moved)interact();else {layout[index]=[x/Math.max(1,scene.clientWidth),y/Math.max(1,scene.clientHeight)];saveLayout();$("place-feedback").textContent="✨ Objeto movido e salvo neste aparelho!";}}
+      else {x=baseX;y=baseY;render();}
+    };
+    for(const type of ["pointerup","pointercancel","lostpointercapture"])object.addEventListener(type,endDrag);
+    object.addEventListener("click",event=>{if(event.detail===0)interact();});
+    object.addEventListener("keydown",event=>{if(event.target!==object)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
+  });
+  $("place-feedback").textContent="✨ Arraste o personagem ou os objetos para brincar!";
+  const items=$("place-items");items.innerHTML="";
+  data.items.forEach(([emoji,label,feedback])=>{
+    const button=document.createElement("button");button.type="button";button.textContent=emoji+" "+label;
+    button.addEventListener("click",()=>{
+      if(label==="Sentar no sofá"){const o=scene.querySelector(".room-sofa");if(o){pose(o,false);}}
+      if(label==="Descansar"){const o=scene.querySelector(".room-bed,.room-sofa");if(o){pose(o,true);}}
+      $("place-feedback").textContent=feedback;$("world-hint").textContent=feedback;
+    });
+    items.append(button);
+  });
+  $("place-overlay").classList.remove("hidden");
+  // Restaura coordenadas somente após o cenário ficar visível.
+  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&!o.matches(".room-window")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
+  scene._syncTableLamp?.();
+  restorePortable(scene);
+  $("close-place").focus();
+}
+function closePlace(){closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+$("close-place").addEventListener("click",closePlace);
+$("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
+// Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
+const placeShortcuts=document.createElement("div");
+placeShortcuts.className="place-shortcuts";
+placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
+[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"]].forEach(([label,place])=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="place-shortcut";
+  button.textContent=label;
+  button.addEventListener("click",()=>openPlace(place));
+  placeShortcuts.append(button);
+});
+document.querySelector(".world-bottom").prepend(placeShortcuts);
+const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]];
+buildings.forEach(([selector,place])=>{
+  const building=document.querySelector(selector);
+  const enter=document.createElement("button");
+  enter.type="button";enter.className="building-enter";enter.textContent="ENTRAR ↗";
+  enter.setAttribute("aria-label","Entrar em "+placeData[place].title);
+  enter.addEventListener("pointerup",event=>{event.preventDefault();event.stopPropagation();openPlace(place);});
+  enter.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(event.detail===0)openPlace(place);});
+  building.append(enter);
+  building.setAttribute("role","group");
+  building.setAttribute("aria-label",placeData[place].title);
+});
+$("world-action").addEventListener("click",()=>{
+  const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"}];
+  const nearest=spots.reduce((best,item)=>Math.abs(worldX-item.x)<Math.abs(worldX-best.x)?item:best);
+  if(Math.abs(worldX-nearest.x)<150)openPlace(nearest.place);
+  else $("world-hint").textContent="✨ Caminhe até uma casa ou à lojinha e toque no prédio para entrar!";
+});
