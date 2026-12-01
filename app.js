@@ -292,11 +292,27 @@ html.cw-playing,body.cw-playing{overflow:hidden!important;overscroll-behavior:no
  @media(max-height:500px){#world-screen .world-viewport .world-player{scale:1}#world-screen .place-scene .world-player{scale:1.15}}
 }
 
+/* Escala comum para mobília, objetos e personagens dos interiores. */
+#world-screen .place-scene > :is(.room-window,.room-wall-art,.room-shelf,.shop-sign,.shop-shelf,.shop-rack,.room-lamp){scale:var(--room-scale,1);transform-origin:top center}
+#world-screen .place-scene > :is(.room-bed,.room-nightstand,.room-sofa,.room-plant,.shop-counter,.shop-stool,.friend-desk,.toy-box,.garden-table,.garden-chair,.room-cat,.cat-bed,.room-cabinet,.portable-ground){scale:var(--room-scale,1);transform-origin:bottom center}
+#world-screen .place-scene > .world-player{scale:var(--room-actor-scale,1.15);transform-origin:bottom center}
+#world-screen .place-scene > .room-rug{height:calc(35px * var(--room-scale,1))}
 #cw-rotate-notice{display:none;position:absolute;inset:0;z-index:100;background:#fff4fa;color:#59466a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;gap:12px}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#world-screen:not(.hidden) #cw-rotate-notice{display:flex}}
 @media (max-height:500px){#world-screen .world-character-label,#world-screen .world-bottom p,#world-screen .place-heading .eyebrow,#world-screen .place-description,#world-screen .place-prompt{display:none}#world-screen .place-panel{padding:4px 8px}#world-screen .place-heading .button{padding:5px 9px;font-size:11px}}
 `;
 document.head.append(immersiveStyle);
+const scaledRoom=$("place-scene");
+function resizeRoomContents(){
+ const w=scaledRoom.clientWidth,h=scaledRoom.clientHeight;
+ if(!w||!h)return;
+ const scale=Math.max(1,Math.min(2.7,w/540,h/250));
+ scaledRoom.style.setProperty("--room-scale",String(scale));
+ scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22));
+}
+if(typeof ResizeObserver==="function")new ResizeObserver(resizeRoomContents).observe(scaledRoom);
+window.addEventListener("resize",resizeRoomContents);
+
 const fullButton=document.createElement("button");fullButton.type="button";fullButton.className="button button-light";fullButton.textContent="⛶ Tela cheia";fullButton.setAttribute("aria-label","Alternar tela cheia");
 $("leave-world").before(fullButton);
 const rotateNotice=document.createElement("div");rotateNotice.id="cw-rotate-notice";
@@ -730,6 +746,7 @@ function openPlace(place){closeEmotionMenu();
   let layout={};try{layout=JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
   const saveLayout=()=>{try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}};
   $("place-overlay").classList.remove("hidden");
+  resizeRoomContents();
   scene.querySelectorAll("[data-message]").forEach((object,index)=>{
     if(object.classList.contains("room-pickable"))return;
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
