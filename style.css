@@ -397,3 +397,24 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .room-plant.room-pickable,.room-cat.room-pickable{position:absolute;animation:none!important}
 .room-pickable.cw-drag-ghost{position:fixed!important;right:auto!important;bottom:auto!important;animation:none!important;pointer-events:none!important}
 .room-shelf:before,.room-shelf:after,.shop-rack:before,.garden-table:after{pointer-events:none}
+
+/* Expressões faciais independentes e menu compacto por toque. */
+.emotion-menu{position:fixed;z-index:10000;width:min(280px,calc(100vw - 12px));padding:10px;background:#fff7fc;border:2px solid #fff;border-radius:18px;box-shadow:0 5px 22px #5c345b45;color:#78536d}
+.emotion-title{display:block;text-align:center;font-size:12px;font-weight:800;margin-bottom:6px}
+.emotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.emotion-options button{font-size:26px;border:1px solid #ead1e4;background:#fff;border-radius:12px;min-height:43px;cursor:pointer;touch-action:manipulation}
+.emotion-options button[aria-pressed="true"]{background:#f3d0e8;border:2px solid #bb7ba5}
+[data-emotion="happy"] .player-mouth{width:13px;left:22px;height:8px}
+[data-emotion="laugh"] .player-mouth{width:15px;left:21px;height:10px;background:#7b3e54;border-radius:3px 3px 9px 9px}
+[data-emotion="laugh"] .player-eye,[data-emotion="sleepy"] .player-eye{height:5px;background:transparent;border-top:2px solid #49374a}
+[data-emotion="sad"] .player-mouth{border-bottom:0;border-top:2px solid #a75e69;width:12px;left:23px}
+[data-emotion="sad"] .player-eye:after{content:"";position:absolute;top:12px;left:3px;width:5px;height:8px;background:#8bcceb;border-radius:50%}
+[data-emotion="angry"] .eye-a{transform:rotate(15deg)}
+[data-emotion="angry"] .eye-b{transform:rotate(-15deg)}
+[data-emotion="angry"] .player-mouth{border-top:2px solid #a75e69;border-bottom:0}
+[data-emotion="surprised"] .player-mouth,[data-emotion="sleepy"] .player-mouth{width:9px;height:10px;background:#854557;border:0;border-radius:50%;left:24px}
+[data-emotion="love"] .player-eye{background:none}
+[data-emotion="love"] .player-eye:before{content:"♥";font-size:14px;color:#df547f;background:none;width:auto;height:auto;top:-4px;left:-3px}
+[data-emotion="love"] .player-mouth{width:13px;left:22px;height:8px}
+.room-sleeping .player-eye{transform:none!important;background:transparent!important;border-top:2px solid #49374a}
+.room-sleeping .player-eye:before,.room-sleeping .player-eye:after{display:none!important}
