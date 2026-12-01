@@ -554,3 +554,20 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 [data-emotion="sleepy"] .player-mouth{width:5px;height:5px;border-radius:50%;left:26px}
 .room-sleeping:not(.cw-modular) .player-eye{height:3px!important;transform:none!important;background:transparent!important;border:0!important;border-bottom:2px solid #49374a!important;border-radius:0 0 50% 50%}
 .room-sleeping:not(.cw-modular) .player-mouth{border:0!important;left:26px!important}
+
+/* Lojinha da Celine — boutique pastel, com objetos independentes */
+.place-scene[data-place="shop"] .room-wall{background:repeating-linear-gradient(90deg,#eaf8f5 0 42px,#d9f0ed 42px 84px)}
+.place-scene[data-place="shop"] .room-wall:after{height:12px;background:linear-gradient(#fff 0 24%,#b5d9d2 25% 40%,#e6f5ef 41% 80%,#97c5bd 81%)}
+.place-scene[data-place="shop"] .room-floor{background:repeating-conic-gradient(#f2dfca 0 25%,#e8c9b4 0 50%) 0 0/64px 64px}
+.place-scene[data-place="shop"] .room-floor:before{background:linear-gradient(#ab857622,transparent)}
+.place-scene[data-place="shop"] .shop-sign{left:36%;right:8%;top:5%;background:linear-gradient(#ecabc9,#cd7ca9);border:3px solid #fff5ef;border-radius:14px;box-shadow:0 4px #ac7198;scale:1!important;animation:none}
+.place-scene[data-place="shop"] .shop-counter{left:7%;width:144px;height:62px;border:2px solid #b98b9e;border-top:9px solid #fff5e6;border-radius:12px 12px 7px 7px;background:repeating-linear-gradient(90deg,#e4aec7 0 13px,#d39bb6 14px 16px);box-shadow:0 6px #a97a96,0 10px 8px #71506126;overflow:visible}
+.place-scene[data-place="shop"] .shop-counter span{padding:5px 9px;background:#fff6e4;border-radius:6px;color:#9c617f;border:1px solid #c99ab0}
+.place-scene[data-place="shop"] .shop-counter b{position:absolute;top:-27px;right:12px}
+.place-scene[data-place="shop"] .shop-rack{left:39%;top:35%;width:135px;height:76px;border:5px solid #c2997f;border-bottom-width:7px;background:linear-gradient(#fff8ee,#f6e8da);border-radius:9px;box-shadow:0 4px #b38b75;align-items:center}
+.place-scene[data-place="shop"] .shop-rack:before{top:7px;left:6px;right:6px;height:3px;border:0;background:#be9b85;border-radius:5px}
+.place-scene[data-place="shop"] .shop-rack i{animation:none!important;z-index:1}
+.place-scene[data-place="shop"] .shop-shelf{right:6%;top:36%;width:110px;height:75px;background:linear-gradient(#fff9eb,#f3e1cb);border:6px solid #cda88b;border-radius:9px;box-shadow:0 4px #ad8c77;align-items:flex-end;padding-bottom:6px}
+.place-scene[data-place="shop"] .shop-shelf:before{content:"";position:absolute;left:0;right:0;top:44%;height:4px;background:#cda88b;pointer-events:none}
+.place-scene[data-place="shop"] .shop-stool{left:28%;bottom:19px;width:34px;height:28px;background:linear-gradient(#c9b8e8 0 40%,#9d83bd 41%);border:2px solid #a78fc3;border-radius:50% 50% 7px 7px;box-shadow:0 5px #9277aa}
+.place-scene[data-place="shop"] .room-rug{left:34%;width:38%;background:repeating-radial-gradient(ellipse,#f9ead0 0 7px,#e5c68f 8px 11px,#f9ead0 12px 17px);border-color:#fff7ec}
