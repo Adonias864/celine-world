@@ -1,5 +1,5 @@
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular} from "./assets/modular-renderer-v35.js";
+import {mountModular} from "./assets/modular-renderer-v35.js?v=36";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
