@@ -544,7 +544,7 @@ function consumeFood(actor,text,id){
  const drink=edibleItems.get(text)==="drink",cls=drink?"cw-drinking":"cw-eating";
  actor.classList.add(cls);
  const p=mouthPoint(actor),effect=document.createElement("span");
- effect.className="cw-food-effect";effect.textContent=text;effect.setAttribute("aria-hidden","true");
+ effect.className="cw-food-effect";effect.textContent=text;if(!drink)effect.classList.add("cw-berry-effect");effect.setAttribute("aria-hidden","true");
  immersiveWorld.append(effect);
  if(p){effect.style.left=p.x+"px";effect.style.top=p.y+"px";}
  if(drink){
@@ -943,9 +943,9 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   });
   if(place==="house1"||place==="house3"){
     const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet "+(place==="house3"?"room-fridge":"");
-    cabinet.innerHTML=place==="house3"?"<span>❄️</span>":"<span>♡</span>";
+    cabinet.innerHTML=place==="house3"?'<span class="cw-fridge-badge" aria-hidden="true">✳</span>':"<span>♡</span>";
     cabinet.setAttribute("aria-label",place==="house3"?"Geladeira":"Armário");
-    cabinet.addEventListener("click",()=>{const opened=cabinet.classList.toggle("opened");if(opened&&place==="house1")openRoomWardrobe(activeActor,place);cabinet.innerHTML=opened?(place==="house3"?"<span>🍎 🥛</span>":"<span>👕 🧸</span>"):(place==="house3"?"<span>❄️</span>":"<span>♡</span>");feedback(opened?"Aberto!":"Fechado!");});
+    cabinet.addEventListener("click",()=>{const opened=cabinet.classList.toggle("opened");if(opened&&place==="house1")openRoomWardrobe(activeActor,place);cabinet.innerHTML=opened?(place==="house3"?'<span class="cw-fridge-stock" aria-label="Alimentos na geladeira"><i class="cw-fridge-apple"></i><i class="cw-fridge-bottle"></i><i class="cw-fridge-cheese"></i><i class="cw-fridge-jar"></i></span>':"<span>👕 🧸</span>"):(place==="house3"?"<span>❄️</span>":"<span>♡</span>");feedback(opened?"Aberto!":"Fechado!");});
     scene.append(cabinet);
   }
   const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+place;
