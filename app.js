@@ -225,7 +225,9 @@ function enterWorld(){
   renderWorldCharacter();
   requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
+let worldWalkVisual=null;
 function moveWorld(direction){
+  const player=$("world-player");player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
   worldDirection=direction;
   worldX=Math.max(25,Math.min(1710,worldX+direction*7));
   $("world-player").style.left=worldX+"px";
@@ -237,7 +239,7 @@ function startWorldMove(direction){
   stopWorldMove();moveWorld(direction);
   worldMoveTimer=setInterval(()=>moveWorld(direction),35);
 }
-function stopWorldMove(){if(worldMoveTimer){clearInterval(worldMoveTimer);worldMoveTimer=null;}}
+function stopWorldMove(){if(worldMoveTimer){clearInterval(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);$("world-player").classList.remove("world-walking");}
 // Entrada no mundo: pointerup responde de forma confiável ao toque em celulares.
 const enterWorldButton=$("enter-world");
 enterWorldButton.addEventListener("pointerup",event=>{
@@ -300,8 +302,17 @@ function openPlace(place){
     house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"><i></i><b></b></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[place]||roomScenes.house1;
+  // Detalhes decorativos sem interceptar os controles de toque.
+  const decor=document.createElement("div");decor.className="room-decor";decor.setAttribute("aria-hidden","true");
+  decor.innerHTML='<span class="decor-bunting"></span><span class="decor-baseboard"></span><span class="decor-light"></span>';
+  scene.prepend(decor);
+  const graphicTypes={"🧸":"bear","📚":"books","👗":"dress","👕":"shirt","🎁":"gift","🍓":"berry","🥛":"milk","🎀":"bow","🌼":"flower","🎨":"palette","🛍️":"bag"};
+  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach(el=>{
+    const type=graphicTypes[el.textContent];if(type){el.classList.add("cw-prop","cw-"+type);el.setAttribute("aria-label",el.textContent);}
+  });
   const avatar=$("world-player").cloneNode(true);
   avatar.removeAttribute("id");
+  avatar.classList.remove("world-walking");
   avatar.classList.add("room-avatar");
   avatar.querySelector("#world-player-name")?.removeAttribute("id");
   avatar.querySelector(".world-player-name")?.remove();
@@ -323,10 +334,10 @@ function openPlace(place){
     avatar.classList.add(sleep?"room-sleeping":"room-sitting");
     avatar.style.transform=sleep?"translateX(-50%) scale(.65) rotate(90deg)":"translateX(-50%) scale(.78)";
   };
-  const drop=()=>{if(held)held.hidden=false;held=null;hand.textContent="";feedback("Mãos livres!");};
+  const drop=()=>{if(held)held.hidden=false;held=null;hand.textContent="";hand.className="room-held";feedback("Mãos livres!");};
   const pick=object=>{
     if(held===object){drop();return;}
-    drop();held=object;hand.textContent=object.textContent;object.hidden=true;feedback("Objeto na mão! Use SOLTAR para devolver.");
+    drop();held=object;hand.textContent=object.textContent;hand.className="room-held";if(object.classList.contains("cw-prop")){hand.classList.add("cw-prop",...[...object.classList].filter(c=>c.startsWith("cw-")&&c!=="cw-prop"));}object.hidden=true;feedback("Objeto na mão! Use SOLTAR para devolver.");
   };
   const roomControls=document.createElement("div");
   roomControls.className="room-walk-controls";
@@ -334,17 +345,18 @@ function openPlace(place){
   const roomLeft=roomControls.querySelectorAll("button")[0];
   const roomRight=roomControls.querySelectorAll("button")[1];
   const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);roomControls.append(dropButton);
+  let roomWalkVisual=null;
   const moveRoom=direction=>{
     stand();
     roomX=Math.max(8,Math.min(92,roomX+direction*2.8));
     avatar.style.setProperty("left",roomX+"%","important");
     avatar.style.transform="translateX(-50%) scale(.78) scaleX("+ (direction<0?-1:1) +")";
-    avatar.classList.add("room-walking");
+    avatar.classList.add("room-walking");clearTimeout(roomWalkVisual);roomWalkVisual=setTimeout(()=>avatar.classList.remove("room-walking"),180);
   };
   let roomMoveTimer=null;
   const stopRoomWalk=()=>{
     if(roomMoveTimer){clearInterval(roomMoveTimer);roomMoveTimer=null;}
-    avatar.classList.remove("room-walking");
+    clearTimeout(roomWalkVisual);avatar.classList.remove("room-walking");
   };
   const startRoomWalk=direction=>{
     stopRoomWalk();moveRoom(direction);
