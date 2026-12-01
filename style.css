@@ -775,3 +775,6 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 
 /* v53: separate benches from buildings and align seat depth */
 #cw-bench-1{left:480px;bottom:-12px;width:112px}#cw-bench-2{left:1320px;bottom:-12px;width:108px}.cw-city-bench:after{box-shadow:84px 0 #92735c}.world-town .house-three{left:1540px}
+
+/* v54: two separate seats, consistent actor scale */
+#cw-bench-1,#cw-bench-2{width:164px}#cw-bench-1{left:465px}#cw-bench-2{left:1310px}.cw-city-bench:after{box-shadow:140px 0 #92735c}#world-screen .world-viewport .world-player[data-city-bench]{scale:.95;transform-origin:bottom center}
