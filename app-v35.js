@@ -1213,3 +1213,28 @@ function travelDistrict(key){
 for(const [key,d] of Object.entries(districts)){const b=document.createElement("button");b.type="button";b.className="cw-map-tile map-"+key;b.innerHTML='<div class="cw-map-art"><i></i><i></i><i></i></div><strong>'+d.name+'</strong>';b.onclick=()=>travelDistrict(key);mapDialog.querySelector(".cw-map-grid").append(b);}
 mapButton.onclick=()=>{mapDialog.querySelectorAll(".cw-map-tile").forEach(b=>b.classList.toggle("current",b.classList.contains("map-"+district)));mapDialog.showModal();};
 sky.dataset.district="home";sky.style.width="1800px";districtLabel.textContent=districts.home.name;buildings.forEach(([sel,place])=>{document.querySelector(sel).style.display=districts.home.places.includes(place)?"":"none";});placeShortcuts.querySelectorAll("button").forEach(b=>b.hidden=!districts.home.places.includes(b.dataset.destination));
+
+/* Rotating miniature world */
+const planetGrid=mapDialog.querySelector(".cw-map-grid");
+planetGrid.classList.add("cw-planet");
+const planetTiles=[...planetGrid.querySelectorAll(".cw-map-tile")];
+const globe=document.createElement("div");globe.className="cw-planet-globe";globe.innerHTML='<i></i><i></i><i></i><b></b><b></b>';planetGrid.prepend(globe);
+let planetAngle=0,planetDrag=null,planetMoved=false;
+function drawPlanet(){
+ planetTiles.forEach((tile,i)=>{
+ const t=planetAngle+i*Math.PI/2,depth=Math.cos(t),x=Math.sin(t);
+ tile.style.left=(50+x*34)+"%";tile.style.top=(49+depth*24)+"%";
+ tile.style.transform="translate(-50%,-50%) scale("+(0.73+(depth+1)*.19)+")";
+ tile.style.zIndex=String(Math.round(10+depth*5));tile.style.opacity=String(.78+(depth+1)*.11);
+ });
+ globe.style.setProperty("--spin",planetAngle*180/Math.PI+"deg");
+}
+planetGrid.addEventListener("pointerdown",e=>{if(e.button!==0)return;planetDrag={x:e.clientX,angle:planetAngle,id:e.pointerId};planetMoved=false;});
+planetGrid.addEventListener("pointermove",e=>{if(!planetDrag||e.pointerId!==planetDrag.id)return;const dx=e.clientX-planetDrag.x;if(Math.abs(dx)>5){planetMoved=true;planetGrid.setPointerCapture(e.pointerId);}if(planetMoved){planetAngle=planetDrag.angle+dx*.012;drawPlanet();}});
+function finishPlanet(e){if(!planetDrag)return;planetDrag=null;if(planetGrid.hasPointerCapture(e.pointerId))planetGrid.releasePointerCapture(e.pointerId);}
+planetGrid.addEventListener("pointerup",finishPlanet);planetGrid.addEventListener("pointercancel",finishPlanet);
+planetGrid.addEventListener("click",e=>{if(planetMoved){e.preventDefault();e.stopImmediatePropagation();planetMoved=false;}},true);
+const planetControls=document.createElement("div");planetControls.className="cw-planet-controls";planetControls.innerHTML='<button type="button" aria-label="Girar para esquerda">‹</button><span>Arraste para girar · toque para visitar</span><button type="button" aria-label="Girar para direita">›</button>';mapDialog.append(planetControls);
+planetControls.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{planetAngle+=(i?1:-1)*Math.PI/2;drawPlanet();});
+mapButton.addEventListener("click",()=>{planetGrid.classList.toggle("planet-night",sky.classList.contains("cw-night"));planetMoved=false;drawPlanet();});
+drawPlanet();
