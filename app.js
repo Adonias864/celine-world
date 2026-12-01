@@ -1,5 +1,5 @@
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular} from "./assets/modular-renderer.js?v=28";
+import {mountModular} from "./assets/modular-renderer.js?v=29";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -705,6 +705,22 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.2)+"px","important");
     actor.classList.add(sleep?"room-sleeping":"room-sitting");
     actor.style.transform=sleep?"translateX(-50%) scale(.65) rotate(-90deg)":"translateX(-50%) scale(.78)";
+    if(!sleep){
+      // Place the hips on the front edge of the cushion, not at the floor.
+      const cushion=object.matches(".room-sofa")?object.querySelector("i"):null;
+      const seatY=cushion?cushion.getBoundingClientRect().bottom:r.top+r.height*.60;
+      const canvas=actor.querySelector(".cw-modular-canvas");
+      let hipY;
+      if(canvas&&actor.classList.contains("cw-modular")){
+        const q=canvas.getBoundingClientRect();
+        hipY=q.top+q.height*(430+48)/640;
+      }else{
+        const torso=actor.querySelector(".player-body")?.getBoundingClientRect();
+        hipY=torso?torso.bottom:actor.getBoundingClientRect().top+actor.getBoundingClientRect().height*.72;
+      }
+      const bottom=scene.clientHeight-actor.offsetTop-actor.offsetHeight+hipY-seatY;
+      actor.style.setProperty("bottom",bottom+"px","important");
+    }
     if(sleep){
       // Align the rendered head with the pillow, including responsive scaling.
       const pillow=object.querySelector(".bed-pillow")?.getBoundingClientRect();
