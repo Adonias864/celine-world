@@ -380,3 +380,7 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 @keyframes cw-drag-step{from{transform:rotate(-23deg)}to{transform:rotate(23deg)}}
 @keyframes cw-drag-arm{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @media(prefers-reduced-motion:reduce){.cw-drag-walking .player-leg,.cw-drag-walking .player-arm{animation:none!important}}
+
+/* A câmera é controlada por gestos, sem barra visível. */
+#world-viewport{scrollbar-width:none!important;-ms-overflow-style:none;overscroll-behavior-x:contain}
+#world-viewport::-webkit-scrollbar{display:none!important;width:0;height:0}
