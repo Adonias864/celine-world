@@ -477,14 +477,14 @@ function bindCityCompanion(el,index){
  dragPointer(el,{
  start:e=>{standCityActor(el);const r=el.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=false;$("world-character").value=String(index);el.classList.add("cw-grabbed");},
  move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5||Math.abs(el.offsetLeft-(e.clientX-sky.getBoundingClientRect().left-gx))>2)moved=true;const r=sky.getBoundingClientRect();dragActorTo(el,sky,e.clientX-gx,e.clientY-gy);},
- end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;if(dropCityBench(el,e))return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
+ end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;if(dropCityBench(el,e))return;const door=buildings.filter(([sel])=>document.querySelector(sel).getClientRects().length).find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
  cancel:()=>el.classList.remove("cw-grabbed")
  });
 }
 dragPointer(cityPlayer,{
   start:e=>{standCityActor(cityPlayer);stopWorldMove();$("world-character").value="0";const r=cityPlayer.getBoundingClientRect();cityGrabX=e.clientX-r.left;cityGrabY=e.clientY-r.top;cityStartX=e.clientX;cityStartY=e.clientY;cityMoved=false;cityPlayer.classList.add("cw-grabbed");},
   move:e=>{if(Math.hypot(e.clientX-cityStartX,e.clientY-cityStartY)>5||Math.abs(worldX-(e.clientX-sky.getBoundingClientRect().left-cityGrabX))>2)cityMoved=true;const r=sky.getBoundingClientRect();worldX=dragActorTo(cityPlayer,sky,e.clientX-cityGrabX,e.clientY-cityGrabY);},
-  end:e=>{cityPlayer.classList.remove("cw-grabbed");if(!cityMoved)return;if(dropCityBench(cityPlayer,e))return;const door=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"]].find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
+  end:e=>{cityPlayer.classList.remove("cw-grabbed");if(!cityMoved)return;if(dropCityBench(cityPlayer,e))return;const door=buildings.filter(([sel])=>document.querySelector(sel).getClientRects().length).find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
   cancel:()=>cityPlayer.classList.remove("cw-grabbed")
 });
 dragPointer(city,{
@@ -1142,7 +1142,7 @@ placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
 [["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"],["🎠 Parque","park"],["🛒 Mercado","market"],["✂️ Salão","salon"],["🐾 Pet shop","pets"]].forEach(([label,place])=>{
   const button=document.createElement("button");
   button.type="button";
-  button.className="place-shortcut";
+  button.className="place-shortcut";button.dataset.destination=place;
   button.textContent=label;
   button.addEventListener("click",()=>openPlace(place));
   placeShortcuts.append(button);
@@ -1191,3 +1191,25 @@ function syncCityPets(){
  for(const [idx,pet] of cityPets)if(!active.has(idx)){pet.remove();cityPets.delete(idx);}
 }
 setInterval(syncCityPets,90);
+
+const districts={
+ home:{name:"Bairro residencial",places:["house1","house2","house3"],width:1800},
+ commerce:{name:"Centro comercial",places:["shop","market"],width:1000},
+ leisure:{name:"Parque e lazer",places:["park"],width:900},
+ services:{name:"Bairro de serviços",places:["salon","pets"],width:1000}
+};
+let district="home";
+const mapDialog=document.createElement("dialog");mapDialog.className="cw-district-map";mapDialog.innerHTML='<header><strong>Mapa da cidade</strong><button type="button" aria-label="Fechar mapa">×</button></header><div class="cw-map-grid"></div>';
+document.body.append(mapDialog);mapDialog.querySelector("header button").onclick=()=>mapDialog.close();
+const mapButton=document.createElement("button");mapButton.type="button";mapButton.className="button button-light";mapButton.textContent="🗺️ Mapa";(document.querySelector(".world-actions")||document.querySelector(".world-bottom")).append(mapButton);
+const districtLabel=document.createElement("span");districtLabel.className="cw-district-label";document.querySelector(".world-bottom").prepend(districtLabel);
+function travelDistrict(key){
+ district=key;const d=districts[key];sky.dataset.district=key;sky.style.width=d.width+"px";districtLabel.textContent=d.name;
+ buildings.forEach(([sel,place])=>{document.querySelector(sel).style.display=d.places.includes(place)?"":"none";});
+ placeShortcuts.querySelectorAll("button").forEach(b=>b.hidden=!d.places.includes(b.dataset.destination));
+ sky.querySelectorAll(".world-player[data-character-index]").forEach((actor,i)=>{standCityActor(actor);actor.style.left=(100+i*85)+"px";actor.style.bottom="104px";});
+ worldX=100; $("world-viewport").scrollLeft=0;mapDialog.close();$("world-viewport").focus();
+}
+for(const [key,d] of Object.entries(districts)){const b=document.createElement("button");b.type="button";b.className="cw-map-tile map-"+key;b.innerHTML='<div class="cw-map-art"><i></i><i></i><i></i></div><strong>'+d.name+'</strong>';b.onclick=()=>travelDistrict(key);mapDialog.querySelector(".cw-map-grid").append(b);}
+mapButton.onclick=()=>{mapDialog.querySelectorAll(".cw-map-tile").forEach(b=>b.classList.toggle("current",b.classList.contains("map-"+district)));mapDialog.showModal();};
+sky.dataset.district="home";sky.style.width="1800px";districtLabel.textContent=districts.home.name;buildings.forEach(([sel,place])=>{document.querySelector(sel).style.display=districts.home.places.includes(place)?"":"none";});placeShortcuts.querySelectorAll("button").forEach(b=>b.hidden=!districts.home.places.includes(b.dataset.destination));
