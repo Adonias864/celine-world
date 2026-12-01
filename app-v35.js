@@ -221,6 +221,7 @@ initializeFirebase();
 
 // Exploração inicial da cidade lateral
 let worldX=180, worldDirection=1, worldMoveTimer=null;
+function refreshStreetActors(){sky.querySelectorAll(".world-player[data-character-index]").forEach(a=>{a.style.display=characters[Number(a.dataset.characterIndex)]?.location?.place?"none":"";});}
 function renderWorldCharacter(){
   const picker=$("world-character");
   picker.innerHTML="";
@@ -237,7 +238,7 @@ function renderWorldCharacter(){
     el.classList.add("city-companion");el.dataset.characterIndex=String(i+1);
     el.style.left=(65+(i%2)*75+Math.floor(i/2)*75)+"px";el.style.bottom=(i<2?15:65)+"px";
     applyWorldCharacter(c,el);updateEmotion(el);sky.append(el);bindCityCompanion(el,i+1);
-  });
+  });refreshStreetActors();
 }
 function applyWorldCharacter(character,player=$("world-player")){
   player.dataset.age=ageProfile(character).key;mountModular(player,character);
@@ -266,7 +267,7 @@ function enterWorld(){
 }
 let worldWalkVisual=null;
 function moveWorld(direction, distance=7){
-  const player=$("world-player");standCityActor(player);player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
+  const player=$("world-player");if(characters[0]?.location?.place)return;standCityActor(player);player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
   worldDirection=direction;
   worldX=Math.max(25,Math.min(sky.clientWidth-90,worldX+direction*distance));
   $("world-player").style.left=worldX+"px";
@@ -477,7 +478,7 @@ function bindCityCompanion(el,index){
  dragPointer(el,{
  start:e=>{standCityActor(el);const r=el.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=false;$("world-character").value=String(index);el.classList.add("cw-grabbed");},
  move:e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>5||Math.abs(el.offsetLeft-(e.clientX-sky.getBoundingClientRect().left-gx))>2)moved=true;const r=sky.getBoundingClientRect();dragActorTo(el,sky,e.clientX-gx,e.clientY-gy);},
- end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;if(dropCityBench(el,e))return;const door=buildings.filter(([sel])=>document.querySelector(sel).getClientRects().length).find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1]);},
+ end:e=>{el.classList.remove("cw-grabbed");if(!moved)return;if(dropCityBench(el,e))return;const door=buildings.filter(([sel])=>document.querySelector(sel).getClientRects().length).find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1],index);},
  cancel:()=>el.classList.remove("cw-grabbed")
  });
 }
@@ -731,7 +732,7 @@ function openRoomWardrobe(actor,place){
  dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
  body.append(preview,choices);actions.append(cancel,save);dialog.append(title,hint,body,message,actions);immersiveWorld.append(dialog);dialog.showModal();render();wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog)render();});
 }
-function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
+function openPlace(place,enterIndex=null){closeRoomWardrobe();closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
   document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
@@ -780,7 +781,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach(el=>{
     const type=graphicTypes[el.textContent];if(type){el.classList.add("cw-prop","cw-"+type);el.setAttribute("aria-label",el.textContent);}
   });
-  const initialIndex=Number($("world-character").value)||0;
+  const residents=characters.map((c,i)=>c.location?.place===place?i:-1).filter(i=>i>=0);if(enterIndex!==null&&characters[enterIndex]&&!residents.includes(enterIndex)){characters[enterIndex].location={place,district};residents.push(enterIndex);saveCharacters().catch(console.error);}const initialIndex=residents[0]??-1;
   const avatar=$("world-player").cloneNode(true);
   avatar.removeAttribute("id");
   avatar.classList.remove("world-walking","room-sitting");delete avatar.dataset.cityBench;delete avatar.dataset.benchSlot;
@@ -791,12 +792,14 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   avatar.style.left="52%";
   avatar.style.bottom="8px";
   avatar.style.top="auto";
-  scene.append(avatar);
+  scene.append(avatar);if(initialIndex<0)avatar.style.display="none";
   // Direcional próprio para caminhar dentro do cômodo.
   let roomX=52, held=null;
-  const roomActors=new Map([[initialIndex,avatar]]);let activeActor=avatar;
+  const roomActors=new Map(initialIndex<0?[]:[[initialIndex,avatar]]);let activeActor=avatar;
   avatar.querySelectorAll(".room-held").forEach(n=>n.remove());const hand=document.createElement("span");hand.className="room-held";avatar.append(hand);renderPortableHand(avatar);
   const feedback=t=>{$("place-feedback").textContent=t;};
+  const exitDoor=document.createElement("div");exitDoor.className="cw-street-door";exitDoor.innerHTML="<i></i><span>RUA</span>";scene.append(exitDoor);
+  const exitActor=(actor,e)=>{if(!hit(e.clientX,e.clientY,exitDoor.getBoundingClientRect()))return false;const idx=Number(actor.dataset.characterIndex);if(!characters[idx])return false;delete characters[idx].location;roomActors.delete(idx);actor.style.display="none";if(actor!==avatar)actor.remove();activeActor=roomActors.values().next().value||avatar;saveCharacters().catch(console.error);refreshStreetActors();feedback("Personagem saiu para a rua!");return true;};
   const stand=()=>{avatar.classList.remove("room-sitting","room-sleeping");avatar.style.removeProperty("bottom");avatar.style.transform="translateX(-50%) scale(.78)";};
   const pose=(object,sleep,actor=activeActor)=>{
     stopRoomWalk();
@@ -875,8 +878,9 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const extraReleases=[];
   const roomRoster=document.createElement("div");roomRoster.className="room-roster";
   const addActor=index=>{
+    if(characters[index]?.location?.place&&characters[index].location.place!==place){feedback("Este personagem está em outro local.");return;}
     if(roomActors.has(index)){activeActor=roomActors.get(index);feedback("Personagem selecionado!");return;}
-    const actor=avatar.cloneNode(true);actor.classList.remove("room-sitting","room-sleeping","cw-grabbed","room-walking");actor.querySelector(".room-held")?.remove();
+    characters[index].location={place,district};saveCharacters().catch(console.error);const actor=avatar.cloneNode(true);actor.style.display="";actor.classList.remove("room-sitting","room-sleeping","cw-grabbed","room-walking");actor.querySelector(".room-held")?.remove();
     actor.dataset.characterIndex=String(index);applyWorldCharacter(characters[index]||defaults,actor);updateEmotion(actor);
     actor.style.setProperty("left",(15+((roomActors.size-1)*18)%72)+"%","important");actor.style.setProperty("bottom","5px","important");actor.style.transform="translateX(-50%) scale(.78)";
     const label=document.createElement("span");label.className="room-character-label";label.textContent=characters[index]?.name||"Personagem";actor.append(label);
@@ -885,12 +889,12 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
     extraReleases.push(dragPointer(actor,{
       start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;actor.classList.add("cw-grabbed");},
       move:e=>{if(actor.matches(".room-sitting,.room-sleeping")){actor.classList.remove("room-sitting","room-sleeping");delete actor.dataset.seesaw;actor.style.transform="translateX(-50%) scale(.78)";}dragActorTo(actor,scene,e.clientX-gx,e.clientY-gy,true);},
-      end:e=>{actor.classList.remove("cw-grabbed");const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target)pose(target,target.matches(".room-bed"),actor);},
+      end:e=>{actor.classList.remove("cw-grabbed");if(exitActor(actor,e))return;const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>hit(e.clientX,e.clientY,o.getBoundingClientRect()));if(target)pose(target,target.matches(".room-bed"),actor);},
       cancel:()=>actor.classList.remove("cw-grabbed")
     }));
     feedback((characters[index]?.name||"Personagem")+" entrou no ambiente!");
   };
-  characters.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i===initialIndex?"✓ ":"＋ ")+(c.name||"Personagem "+(i+1));b.addEventListener("click",()=>{addActor(i);b.textContent="✓ "+(c.name||"Personagem "+(i+1));});roomRoster.append(b);});
+  characters.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(residents.includes(i)?"✓ ":"＋ ")+(c.name||"Personagem "+(i+1));b.addEventListener("click",()=>{addActor(i);if(roomActors.has(i))b.textContent="✓ "+(c.name||"Personagem "+(i+1));});roomRoster.append(b);});
   const roomControls=document.createElement("div");
   roomControls.className="room-walk-controls";
   roomControls.innerHTML='<span>ANDAR</span><button type="button" aria-label="Andar para a esquerda">◀</button><button type="button" aria-label="Andar para a direita">▶</button>';
@@ -919,7 +923,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   const releaseAvatar=dragPointer(avatar,{
     start:e=>{activeActor=avatar;stopRoomWalk();const r=avatar.getBoundingClientRect();grabX=e.clientX-r.left;grabY=e.clientY-r.top;avatar.classList.add("cw-grabbed");},
     move:e=>{if(avatar.matches(".room-sitting,.room-sleeping")){avatar.classList.remove("room-sitting","room-sleeping");delete avatar.dataset.seesaw;avatar.style.transform="translateX(-50%) scale(.78)";}roomX=dragActorTo(avatar,scene,e.clientX-grabX,e.clientY-grabY,true)/Math.max(1,scene.clientWidth)*100;},
-    end:e=>{avatar.classList.remove("cw-grabbed");const b=avatar.getBoundingClientRect();const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>{const r=o.getBoundingClientRect();return hit(b.left+b.width/2,b.bottom-15,r)||hit(e.clientX,e.clientY,r);});if(target)pose(target,target.matches(".room-bed"));},
+    end:e=>{avatar.classList.remove("cw-grabbed");if(exitActor(avatar,e))return;const b=avatar.getBoundingClientRect();const target=[...scene.querySelectorAll(".room-bed,.room-sofa,.garden-chair")].find(o=>{const r=o.getBoundingClientRect();return hit(b.left+b.width/2,b.bottom-15,r)||hit(e.clientX,e.clientY,r);});if(target)pose(target,target.matches(".room-bed"));},
     cancel:()=>avatar.classList.remove("cw-grabbed")
   });
   const roomReleases=[];
@@ -942,6 +946,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=disposeRoom;
   scene.after(roomControls);
+  residents.slice(1).forEach(addActor);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
@@ -1150,7 +1155,7 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   restorePortable(scene);
   $("close-place").focus();
 }
-function closePlace(){closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+function closePlace(){closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();$("place-scene")._saveResidents?.();$("place-scene")._saveResidents=null;refreshStreetActors();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
 // Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
@@ -1207,7 +1212,7 @@ function ownedPets(ch,idx){
 function syncCityPets(){
  if($("world-screen").classList.contains("hidden"))return;
  const inside=!$("place-overlay").classList.contains("hidden"),container=inside?$("place-scene"):sky,place=inside?container.dataset.place:"street";
- const active=new Set(),actors=[...container.querySelectorAll(".world-player[data-character-index]")];
+ const active=new Set(),actors=[...container.querySelectorAll(".world-player[data-character-index]")].filter(a=>a.getClientRects().length);
  characters.forEach((ch,idx)=>ownedPets(ch,idx).forEach((record,slot)=>{
  const key=idx+":"+record.id,parked=record.stay,actor=actors.find(a=>actorIndex(a)===idx);
  if(parked?(parked.district!==district||(parked.place||"street")!==place):!actor)return;
