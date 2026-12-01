@@ -43,8 +43,15 @@ function draw(ctx,k,state,t,grouped=false){
 function leg(ctx,side,state,t){
  const k='calca_perna_'+side,p=geometry(k,state),suffix=side==='esquerda'?'esquerdo':'direito';
  const x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
- ctx.save();ctx.translate(x,y);ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);ctx.scale(1,1-.40*state.sit);ctx.translate(-x,-y);
- draw(ctx,'perna_'+side,state,t,true);draw(ctx,k,state,t,true);draw(ctx,'sapato_'+suffix,state,t,true);ctx.restore();
+ const sit=state.sit,sign=side==='esquerda'?-1:1;
+ // Front-facing seated pose: thighs foreshortened, shins upright, shoes intact.
+ ctx.save();ctx.translate(x+sign*9*sit,y);
+ ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);
+ ctx.scale(1,1-.52*sit);ctx.translate(-x,-y);
+ draw(ctx,'perna_'+side,state,t,true);draw(ctx,k,state,t,true);ctx.restore();
+ const shoe=geometry('sapato_'+suffix,state);
+ const shoeX=sign*9*sit,shoeY=-((shoe.y+shoe.h*.3-y)*.52)*sit;
+ ctx.save();ctx.translate(x+shoeX,y);ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);ctx.translate(-x,-y);ctx.translate(0,shoeY);draw(ctx,'sapato_'+suffix,state,t,true);ctx.restore();
 }
 function frame(t){
  for(const [host,record] of sprites){
@@ -59,7 +66,7 @@ function frame(t){
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
   const state={character,hair:character.hair,sleep,emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
-  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+56*record.sit);
+  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor'])draw(ctx,k,state,t);
   ctx.restore();
