@@ -504,3 +504,10 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="house1"] .room-shelf:before{background:#e9c49d;box-shadow:0 22px #e9c49d}
 .place-scene[data-place="house1"] .room-cabinet{left:36%;top:17%;width:58px;height:83px;background:linear-gradient(90deg,#e5bddc 0 48%,#bd91b6 49% 51%,#e5bddc 52%);border:3px solid #fff5ed;box-shadow:3px 5px #a77d9d;transform-origin:top center}
 .place-scene[data-place="house1"] .room-cabinet.opened{background:#fff3d9}
+
+.cw-sleep-zzz{position:absolute;z-index:40;width:64px;height:42px;pointer-events:none;overflow:visible;color:#7656b0;font-weight:900;text-shadow:1px 1px 0 white,-1px -1px 0 white}
+.cw-sleep-zzz i{position:absolute;left:0;bottom:0;font-style:normal;font-size:18px;opacity:0;animation:cw-sleep-float 2.4s linear infinite}
+.cw-sleep-zzz i:nth-child(2){animation-delay:.8s;font-size:15px}.cw-sleep-zzz i:nth-child(3){animation-delay:1.6s;font-size:12px}
+@keyframes cw-sleep-float{0%{opacity:0;transform:translate(0,0) scale(.7)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(35px,-36px) scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.cw-sleep-zzz i{animation:none;opacity:1}.cw-sleep-zzz i:nth-child(2){left:15px;bottom:12px}.cw-sleep-zzz i:nth-child(3){left:28px;bottom:23px}}
+.room-sleeping:not(.cw-modular) .player-mouth{border-radius:50%!important;width:6px!important;height:5px!important;background:#8c534f!important}
