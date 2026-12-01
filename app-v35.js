@@ -458,7 +458,7 @@ function sitCityBench(actor,bench){
  if(occupied.length>=2){portableFeedback("Este banco está ocupado!");return false;}
  const r=bench.getBoundingClientRect(),b=sky.getBoundingClientRect();
  const x=r.left-b.left+r.width*(occupied.length?.73:.30)-actor.offsetWidth/2;
- actor.style.left=x+"px";actor.style.bottom=(b.bottom-r.bottom+12)+"px";
+ actor.style.left=x+"px";actor.style.bottom=(b.bottom-r.bottom-24)+"px";
  actor.classList.add("room-sitting");actor.dataset.cityBench=bench.id;
  if(actor===cityPlayer)worldX=x;
  portableFeedback("Que gostoso descansar na praça!");return true;
