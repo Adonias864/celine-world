@@ -575,7 +575,7 @@ function openPlace(place){
   });
   // Itens portáteis têm identidade própria e não duplicam entre ambientes.
   scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b,.room-nightstand i,.room-plant,.room-cat").forEach((el,index)=>{
-    el.classList.add("room-pickable");el.classList.remove("room-interactive");delete el.dataset.message;el.setAttribute("role","button");el.tabIndex=0;el.dataset.sourceItem=place+"-"+index;
+    el.classList.add("room-pickable");el.classList.remove("room-interactive");el.setAttribute("role","button");el.tabIndex=0;el.dataset.sourceItem=place+"-"+index;
     if([...carriedItems.values(),...placedItems.values()].some(i=>i.id===el.dataset.sourceItem))el.hidden=true;
     const use=(actor,apply=false)=>{
       if(apply&&el.matches(".shop-rack i")&&["👗","👕"].includes(el.textContent)){
@@ -609,6 +609,7 @@ function openPlace(place){
   const saveLayout=()=>{try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}};
   $("place-overlay").classList.remove("hidden");
   scene.querySelectorAll("[data-message]").forEach((object,index)=>{
+    if(object.classList.contains("room-pickable"))return;
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
     object.style.touchAction="none";
     let pointer=null,startX=0,startY=0,x=0,y=0,baseX=0,baseY=0,moved=false,bounds=null;
@@ -663,7 +664,7 @@ function openPlace(place){
   });
   $("place-overlay").classList.remove("hidden");
   // Restaura coordenadas somente após o cenário ficar visível.
-  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
+  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
   restorePortable(scene);
   $("close-place").focus();
 }
