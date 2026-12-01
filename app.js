@@ -613,18 +613,18 @@ function openRoomWardrobe(actor,place){
  closeRoomWardrobe();closeEmotionMenu();
  const index=actorIndex(actor),character=characters[index];if(!character)return;
  const dialog=document.createElement("dialog");roomWardrobeDialog=dialog;
- dialog.style.cssText="width:min(740px,94vw);max-height:90dvh;border:0;border-radius:20px;padding:16px;background:#fff7fc;color:#594669;box-shadow:0 8px 40px #51334f66;overflow:auto";
+ dialog.style.cssText="width:min(740px,94vw);height:min(560px,94dvh);max-height:94dvh;box-sizing:border-box;border:0;border-radius:20px;padding:16px;background:#fff7fc;color:#594669;box-shadow:0 8px 40px #51334f66;overflow:hidden;display:flex;flex-direction:column;gap:4px";
  dialog.setAttribute("aria-label","Guarda-roupa");
- const title=document.createElement("h2");title.style.cssText="font-size:18px;margin:0 0 8px";title.textContent=(place==="shop"?"🛍️ Lojinha de roupas":"👗 Guarda-roupa")+" · "+(character.name||"Personagem");
- const hint=document.createElement("p");hint.style.cssText="font-size:12px;margin:0 0 10px";hint.textContent="Experimente as peças e salve quando gostar do visual.";
- const body=document.createElement("div");body.style.cssText="display:grid;grid-template-columns:minmax(100px,1fr) minmax(150px,2fr);gap:12px;align-items:start";
- const preview=document.createElement("div");preview.style.cssText="height:clamp(125px,48dvh,260px);position:relative;overflow:hidden;background:#f2e3f3;border-radius:12px";
+ const title=document.createElement("h2");title.style.cssText="font-size:clamp(14px,3vh,18px);margin:0;flex-shrink:0";title.textContent=(place==="shop"?"🛍️ Lojinha de roupas":"👗 Guarda-roupa")+" · "+(character.name||"Personagem");
+ const hint=document.createElement("p");hint.style.cssText="font-size:12px;margin:0;flex-shrink:0";hint.textContent="Experimente as peças e salve quando gostar do visual.";
+ const body=document.createElement("div");body.style.cssText="display:grid;grid-template-columns:minmax(100px,1fr) minmax(150px,2fr);gap:12px;align-items:stretch;flex:1 1 0;min-height:0;overflow:hidden";
+ const preview=document.createElement("div");preview.style.cssText="height:100%;min-height:0;position:relative;overflow:hidden;background:#f2e3f3;border-radius:12px";
  const model=document.createElement("div");model.className="world-player";model.style.cssText="position:absolute;left:50%;bottom:5px;transform:translateX(-50%);height:90%;width:45%;pointer-events:none";preview.append(model);
- const choices=document.createElement("div");choices.style.cssText="display:grid;gap:8px";
- const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap";
+ const choices=document.createElement("div");choices.style.cssText="display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px";
+ const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;flex-shrink:0";
  const cancel=document.createElement("button");cancel.className="button button-light";cancel.textContent="Cancelar";
  const save=document.createElement("button");save.className="button button-primary";save.textContent="Vestir e salvar";
- const message=document.createElement("p");message.style.cssText="font-size:12px;margin:6px 0";message.setAttribute("role","status");
+ const message=document.createElement("p");message.style.cssText="font-size:12px;margin:0;flex-shrink:0";message.setAttribute("role","status");
  const draft={...character,wardrobe:{...character.wardrobe}};
  function refresh(){mountModular(model,draft);}
  function render(){
@@ -635,7 +635,7 @@ function openRoomWardrobe(actor,place){
   for(const part of [...new Set(wardrobe.map(v=>v.part))]){
    const variants=wardrobe.filter(v=>v.part===part);
    const label=document.createElement("label");label.className="field-label";label.textContent=variants[0].geometry.label||part.replaceAll("_"," ");
-   const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;overflow-x:auto;padding:3px";
+   const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;overflow-x:auto;padding:3px;flex-shrink:0";
    const make=(id,name,image,hue)=>{
     const b=document.createElement("button");b.type="button";b.style.cssText="flex:0 0 76px;min-height:64px;border:2px solid #eadbe8;border-radius:10px;background:white;color:#594669;font-size:10px;padding:4px;display:grid;place-items:center;gap:3px";
     b.setAttribute("aria-pressed",String((draft.wardrobe[part]||"")===id));if(b.getAttribute("aria-pressed")==="true")b.style.borderColor="#d86eae";
