@@ -287,16 +287,25 @@ const worldReleases=[];
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const hit=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
 function dragPointer(el,{start,move,end,cancel}){
-  let id=null;
+  let id=null,walkTimer=null,lastX=0,lastY=0;
+  const isActor=el.classList.contains("world-player");
+  const stopWalk=()=>{clearTimeout(walkTimer);el.classList.remove("cw-drag-walking");};
   el.addEventListener("pointerdown",e=>{
     if(id!==null||e.button!==0||start(e)===false)return;
-    id=e.pointerId;e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
+    id=e.pointerId;lastX=e.clientX;lastY=e.clientY;stopWalk();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
   });
-  el.addEventListener("pointermove",e=>{if(e.pointerId===id){e.preventDefault();move(e);}});
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerId!==id)return;
+    e.preventDefault();move(e);
+    if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
+      lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
+      clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);
+    }
+  });
   for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{
-    if(e.pointerId!==id)return;id=null;if(type==="pointerup")end?.(e);else cancel?.(e);
+    if(e.pointerId!==id)return;id=null;stopWalk();if(type==="pointerup")end?.(e);else cancel?.(e);
   });
-  return ()=>{if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
+  return ()=>{stopWalk();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
 }
 const city=$("world-viewport"),cityPlayer=$("world-player"),sky=city.querySelector(".world-sky");
 let cityGrabX=0,cityGrabY=0,panX=0,panScroll=0,cityMoved=false,cityStartX=0,cityStartY=0;
