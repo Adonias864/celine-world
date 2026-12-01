@@ -663,12 +663,18 @@ function openPlace(place){closeRoomWardrobe();closeEmotionMenu();
   scene.dataset.place=place;
   scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
   const roomScenes={
-    house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><i>💡</i></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div><div class="room-lamp"></div>`,
+    house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div>`,
     shop:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="shop-sign">♡ LOJINHA DA CELINE ♡</div><div class="shop-shelf"><i>🧸</i><i>🎁</i><i>🪆</i></div><div class="shop-rack"><i>👗</i><i>👕</i><i>🎀</i></div><div class="shop-counter"><span>CAIXA</span><b>🛍️</b></div><div class="shop-stool"></div><div class="room-rug rug-yellow"></div><div class="room-plant">🌿</div>`,
     house2:`<div class="room-wall wall-blue"></div><div class="room-floor floor-wood"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-rainbow">🌈</div><div class="room-shelf"><i>📚</i><i>📚</i><i>🏆</i></div><div class="friend-desk"><i>🎨</i><b></b></div><div class="room-sofa sofa-blue"><i></i><b></b></div><div class="room-rug rug-blue"></div><div class="toy-box">🧸</div><div class="room-plant">🪴</div>`,
     house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"><i></i><b></b></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[place]||roomScenes.house1;
+  const tableLamp=scene.querySelector(".luna-table-lamp");
+  if(tableLamp){
+    tableLamp.addEventListener("pointerdown",e=>e.stopPropagation());
+    tableLamp.addEventListener("click",e=>{e.stopPropagation();const lit=tableLamp.classList.toggle("lit");tableLamp.setAttribute("aria-pressed",String(lit));$("place-feedback").textContent=lit?"Abajur aceso!":"Abajur apagado!";});
+  }
+
   // Detalhes decorativos sem interceptar os controles de toque.
   const decor=document.createElement("div");decor.className="room-decor";decor.setAttribute("aria-hidden","true");
   decor.innerHTML='<span class="decor-bunting"></span><span class="decor-baseboard"></span><span class="decor-light"></span>';
