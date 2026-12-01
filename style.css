@@ -612,3 +612,37 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="house3"] .room-fridge.opened{background:repeating-linear-gradient(#fff8dc 0 26px,#c7d0b1 27px 29px);border-left:9px solid #93b6a3}
 .place-scene[data-place="house3"] .cat-bed{left:10%;bottom:19px;width:83px;height:31px;border:4px solid #bf8ea4;border-radius:50%;background:radial-gradient(ellipse,#fbe7c9 0 44%,#e1a8c0 45% 68%,#bf8ea4 69%);box-shadow:0 5px #a87891;color:#c18aa3;line-height:20px}
 .place-scene[data-place="house3"] .room-rug{left:32%;width:36%;background:repeating-radial-gradient(ellipse,#eff5cb 0 7px,#b8d496 8px 12px,#eff5cb 13px 18px);border-color:#fffbe4}
+
+/* Cidade Celine — fachadas individuais, jardim e passeio */
+.world-sky{background:linear-gradient(#91d1f0 0%,#d7f5fa 63%,#b5dca7 64%)}
+.world-sun{background:#ffedb1;box-shadow:0 0 0 12px #fff3ca60,0 0 45px 12px #fff4be80}
+.world-cloud{background:#fffdfb;box-shadow:0 5px 0 #b7e1ef55}
+.hill-back{background:linear-gradient(#b7dfb0,#9dce9d)}
+.hill-front{background:linear-gradient(#a5d59c,#87be88)}
+.world-town .town-house{--facade:#f8d2c7;--roof:#d68eac;--door:#bf819b;--trim:#fff5e9;--shadow:#c49e9b}
+.world-town .house-two{--facade:#cce6f1;--roof:#80adcb;--door:#7096b7;--trim:#fffaed;--shadow:#95b4c5}
+.world-town .house-three{--facade:#e4efb8;--roof:#8cb28b;--door:#7c9f77;--trim:#fff8df;--shadow:#9dab87}
+.world-town .house-body{background:repeating-linear-gradient(0deg,transparent 0 24px,#ffffff55 25px 27px),var(--facade);border:4px solid var(--trim);border-radius:12px 12px 4px 4px;box-shadow:0 6px 0 var(--shadow)}
+.world-town .house-roof{background:repeating-linear-gradient(0deg,transparent 0 12px,#ffffff30 13px 15px),var(--roof);clip-path:polygon(50% 0,100% 92%,98% 100%,2% 100%,0 92%);filter:drop-shadow(0 4px 0 var(--shadow))}
+.world-town .house-window,.world-town .shop-window{background:linear-gradient(135deg,#ffffffb0 0 16%,transparent 17% 35%,#ffffff70 36% 44%,transparent 45%),linear-gradient(#b9e7f2,#86bfd8);border:4px solid #fff9ee;border-radius:10px;box-shadow:0 4px 0 #8faaa466;overflow:visible}
+.world-town .house-window:before,.world-town .shop-window:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 46%,#fff9ee 47% 53%,transparent 54%),linear-gradient(0deg,transparent 46%,#fff9ee 47% 53%,transparent 54%);pointer-events:none}
+.world-town .house-window:after{content:"";position:absolute;left:-5px;right:-5px;bottom:-8px;height:12px;background:radial-gradient(circle at 18% 5%,#f3a4bb 0 4px,transparent 5px),radial-gradient(circle at 55% 5%,#ffe59c 0 4px,transparent 5px),radial-gradient(circle at 85% 5%,#e6a7db 0 4px,transparent 5px),linear-gradient(#81b58a 0 50%,#ba9475 51%);border-radius:4px;pointer-events:none}
+.world-town .house-door{background:linear-gradient(90deg,#ffffff30,transparent),var(--door);border-color:var(--trim);border-radius:18px 18px 2px 2px}
+.world-town .house-door:after,.world-town .shop-door:after{content:"";position:absolute;right:5px;top:55%;width:6px;height:6px;border-radius:50%;background:#ffe8a8;box-shadow:0 1px #aa885f}
+.world-town .shop-body{background:linear-gradient(#f8e8d1,#efd4b9);border-color:#fff8e9;box-shadow:0 6px #c5a58b;border-radius:10px 10px 4px 4px}
+.world-town .shop-awning{background:repeating-linear-gradient(90deg,#df91b6 0 22px,#f8dce8 22px 44px);color:#80516d;text-shadow:0 1px #fff;border:4px solid #fff8f4;border-radius:12px 12px 18px 18px;box-shadow:0 4px #bc8aa0}
+.world-town .shop-door{background:linear-gradient(#b9dfe0 0 60%,#9bc5c4 61%);border-color:#fff8e9}
+.world-town .town-tree:before{background:linear-gradient(90deg,#b88d6c,#977354);width:20px;box-shadow:3px 0 #8f6c5240}
+.world-town .town-tree i{background:radial-gradient(circle at 35% 25%,#b0dea1,#75b987 65%);box-shadow:inset -7px -9px #6ba678}
+.world-town .town-tree b{background:radial-gradient(circle at 35% 25%,#bbdfa5,#8ac88d 65%);box-shadow:inset -4px -5px #73b580}
+.world-town .town-tree:after{content:"";position:absolute;left:12px;top:36px;width:10px;height:10px;border-radius:50%;background:#f4d48f;box-shadow:48px 16px #f4b5bc,29px 43px #f5d890;pointer-events:none}
+.world-ground{background:#a3d69a}
+.sidewalk{background:repeating-linear-gradient(90deg,#f1e2d2 0 47px,#d9c5b3 48px 50px);border-top-color:#fff7e5;border-bottom-color:#c9b7a9}
+.road{background:linear-gradient(#9c9faf,#b0b2bf);border-top:3px solid #8f94a4}
+.road-mark{height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff3d8 0 40px,transparent 40px 85px)}
+.world-sign{background:#fff5dd;border-color:#fffdf5;color:#8c6b61;box-shadow:0 5px #c1a78c}
+.cw-city-garden{position:absolute;bottom:0;height:26px;width:120px;pointer-events:none;z-index:2;border-radius:50%;background:radial-gradient(ellipse at 50% 90%,#77b67d 0 60%,transparent 62%),radial-gradient(circle at 15% 40%,#a4d39a 0 12px,transparent 13px),radial-gradient(circle at 45% 30%,#a4d39a 0 16px,transparent 17px),radial-gradient(circle at 82% 40%,#a4d39a 0 12px,transparent 13px)}
+.cw-city-garden:after{content:"";position:absolute;left:20px;top:7px;width:8px;height:8px;border-radius:50%;background:#f5bbd1;box-shadow:26px 4px #ffe7a6,54px -2px #e8bcf0,72px 4px #fff0b7}
+.cw-city-garden.g1{left:305px}.cw-city-garden.g2{left:505px}.cw-city-garden.g3{left:1250px}.cw-city-garden.g4{left:1660px}
+.cw-city-bench{position:absolute;left:505px;bottom:10px;width:76px;height:32px;border:3px solid #b89477;border-radius:7px;background:repeating-linear-gradient(#e0bd96 0 8px,#b99677 9px 10px);box-shadow:0 6px #9c846c;pointer-events:none;z-index:3}
+.cw-city-bench:after{content:"";position:absolute;bottom:-12px;left:8px;width:6px;height:10px;background:#94785f;box-shadow:48px 0 #94785f}
