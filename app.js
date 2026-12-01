@@ -229,7 +229,8 @@ function enterWorld(){
   $("world-screen").classList.remove("hidden");
   worldX=180;
   $("world-player").style.left=worldX+"px";$("world-player").style.bottom="104px";
-  renderWorldCharacter();
+  resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
+  renderWorldCharacter();restorePortable(sky);
   requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
 let worldWalkVisual=null;
@@ -355,6 +356,70 @@ window.addEventListener("keydown",e=>{
   if(["ArrowLeft","a","A"].includes(e.key)){e.preventDefault();moveWorld(-1);}
   if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();moveWorld(1);}
 });
+// Inventário por personagem, preservado durante a exploração.
+let carriedItems=new Map(), placedItems=new Map(), itemSerial=0;
+function resetPortableItems(){carriedItems=new Map();placedItems=new Map();itemSerial=0;}
+function actorIndex(actor){return Number(actor.dataset.characterIndex)||0;}
+function setPortableLook(node,item){
+  node.className="room-held portable-hand";node.textContent=item?.text||"";
+  if(item?.classes?.length)node.classList.add("cw-prop",...item.classes);
+  node.hidden=!item;
+}
+function renderPortableHand(actor){
+  let node=actor.querySelector(".room-held");
+  if(!node){node=document.createElement("span");actor.append(node);}
+  setPortableLook(node,carriedItems.get(actorIndex(actor)));
+  if(!node._portableBound){node._portableBound=true;bindPortableHand(node,actor);}
+}
+function bindPortableHand(node,actor){
+  let ghost=null,origin=null;
+  const clear=()=>{ghost?.remove();ghost=null;node.style.opacity="";};
+  dragPointer(node,{
+    start:e=>{origin=carriedItems.get(actorIndex(actor));if(!origin)return false;ghost=node.cloneNode(true);ghost.classList.add("cw-drag-ghost");ghost.hidden=false;document.body.append(ghost);ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";node.style.opacity=".3";},
+    move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
+    end:e=>{clear();if(!origin||carriedItems.get(actorIndex(actor))!==origin)return;
+      const container=actor.closest(".place-scene")||sky;
+      const target=[...container.querySelectorAll(".world-player")].reverse().find(el=>el!==actor&&hit(e.clientX,e.clientY,el.getBoundingClientRect()));
+      if(target){const next=actorIndex(target);if(carriedItems.has(next)){portableFeedback("O outro personagem já está com um objeto.");return;}carriedItems.delete(actorIndex(actor));carriedItems.set(next,origin);renderPortableHand(actor);renderPortableHand(target);portableFeedback("Objeto entregue!");}
+      else if(hit(e.clientX,e.clientY,container.getBoundingClientRect()))dropPortable(actor,container,e.clientX,e.clientY);
+    },cancel:clear
+  });
+}
+function portableFeedback(t){$("place-feedback").textContent=t;$("world-hint").textContent=t;}
+function portableArea(container){return container===sky?"city":container.dataset.place;}
+function dropPortable(actor,container,x,y){
+  const item=carriedItems.get(actorIndex(actor));if(!item)return;
+  const r=container.getBoundingClientRect();carriedItems.delete(actorIndex(actor));
+  item.area=portableArea(container);item.x=clamp((x-r.left)/Math.max(1,r.width),.02,.98);item.y=clamp((y-r.top)/Math.max(1,r.height),.08,.94);placedItems.set(item.id,item);
+  renderPortableHand(actor);renderPlacedItem(container,item);portableFeedback("Objeto colocado no cenário.");
+}
+function renderPlacedItem(container,item){
+  if(container.querySelector('[data-portable-id="'+item.id+'"]'))return;
+  const el=document.createElement("span");el.className="portable-ground";el.dataset.portableId=item.id;el.textContent=item.text;
+  if(item.classes.length)el.classList.add("cw-prop",...item.classes);
+  el.style.left=item.x*100+"%";el.style.top=item.y*100+"%";container.append(el);
+  let ghost=null;
+  const clear=()=>{ghost?.remove();ghost=null;el.style.opacity="";};
+  dragPointer(el,{
+    start:e=>{ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";el.style.opacity=".3";},
+    move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
+    end:e=>{clear();const target=[...container.querySelectorAll(".world-player")].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));
+      if(target){const idx=actorIndex(target);if(carriedItems.has(idx)){portableFeedback("Mãos ocupadas!");return;}placedItems.delete(item.id);carriedItems.set(idx,item);el.remove();renderPortableHand(target);portableFeedback("Objeto na mão!");}
+      else if(hit(e.clientX,e.clientY,container.getBoundingClientRect())){const r=container.getBoundingClientRect();item.x=clamp((e.clientX-r.left)/r.width,.02,.98);item.y=clamp((e.clientY-r.top)/r.height,.08,.94);el.style.left=item.x*100+"%";el.style.top=item.y*100+"%";}
+    },cancel:clear
+  });
+}
+function restorePortable(container){
+  container.querySelectorAll(".world-player").forEach(renderPortableHand);
+  for(const item of placedItems.values())if(item.area===portableArea(container))renderPlacedItem(container,item);
+}
+function takePortable(el,actor,place){
+  const idx=actorIndex(actor);if(carriedItems.has(idx)){portableFeedback("Solte o objeto que está na mão primeiro.");return;}
+  const id=el.dataset.sourceItem;
+  if([...carriedItems.values(),...placedItems.values()].some(i=>i.id===id))return;
+  const item={id,text:el.textContent,classes:[...el.classList].filter(c=>c.startsWith("cw-")&&c!=="cw-prop")};
+  carriedItems.set(idx,item);el.hidden=true;renderPortableHand(actor);portableFeedback("Objeto na mão! Arraste-o para entregar ou soltar.");
+}
 const placeData={
   house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
   shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
@@ -368,6 +433,7 @@ function openPlace(place){
   $("place-title").textContent=data.title;
   $("place-description").textContent=data.description;
   const scene=$("place-scene");
+  scene.dataset.place=place;
   scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");
   const roomScenes={
     house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"><i></i><b></b></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><i>💡</i></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div><div class="room-lamp"></div>`,
@@ -399,7 +465,7 @@ function openPlace(place){
   // Direcional próprio para caminhar dentro do cômodo.
   let roomX=52, held=null;
   const roomActors=new Map([[initialIndex,avatar]]);let activeActor=avatar;
-  const hand=document.createElement("span");hand.className="room-held";avatar.append(hand);
+  avatar.querySelectorAll(".room-held").forEach(n=>n.remove());const hand=document.createElement("span");hand.className="room-held";avatar.append(hand);renderPortableHand(avatar);
   const feedback=t=>{$("place-feedback").textContent=t;};
   const stand=()=>{avatar.classList.remove("room-sitting","room-sleeping");avatar.style.removeProperty("bottom");avatar.style.transform="translateX(-50%) scale(.78)";};
   const pose=(object,sleep)=>{
@@ -411,11 +477,8 @@ function openPlace(place){
     avatar.classList.add(sleep?"room-sleeping":"room-sitting");
     avatar.style.transform=sleep?"translateX(-50%) scale(.65) rotate(90deg)":"translateX(-50%) scale(.78)";
   };
-  const drop=()=>{if(held)held.hidden=false;held=null;hand.textContent="";hand.className="room-held";feedback("Mãos livres!");};
-  const pick=object=>{
-    if(held===object){drop();return;}
-    drop();held=object;hand.textContent=object.textContent;hand.className="room-held";if(object.classList.contains("cw-prop")){hand.classList.add("cw-prop",...[...object.classList].filter(c=>c.startsWith("cw-")&&c!=="cw-prop"));}object.hidden=true;feedback("Objeto na mão! Use SOLTAR para devolver.");
-  };
+  const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
+  const pick=object=>takePortable(object,activeActor,place);
   const extraReleases=[];
   const roomRoster=document.createElement("div");roomRoster.className="room-roster";
   const addActor=index=>{
@@ -424,7 +487,7 @@ function openPlace(place){
     actor.dataset.characterIndex=String(index);applyWorldCharacter(characters[index]||defaults,actor);
     actor.style.setProperty("left",(15+((roomActors.size-1)*18)%72)+"%","important");actor.style.setProperty("bottom","5px","important");actor.style.transform="translateX(-50%) scale(.78)";
     const label=document.createElement("span");label.className="room-character-label";label.textContent=characters[index]?.name||"Personagem";actor.append(label);
-    scene.append(actor);roomActors.set(index,actor);activeActor=actor;
+    scene.append(actor);roomActors.set(index,actor);activeActor=actor;renderPortableHand(actor);
     let gx=0,gy=0;
     extraReleases.push(dragPointer(actor,{
       start:e=>{activeActor=actor;const r=actor.getBoundingClientRect();gx=e.clientX-r.left-r.width/2;gy=e.clientY-r.bottom;actor.classList.remove("room-sitting","room-sleeping");actor.style.transform="translateX(-50%) scale(.78)";actor.classList.add("cw-grabbed");},
@@ -439,7 +502,7 @@ function openPlace(place){
   roomControls.className="room-walk-controls";
   roomControls.innerHTML='<span>ANDAR</span><button type="button" aria-label="Andar para a esquerda">◀</button><button type="button" aria-label="Andar para a direita">▶</button>';
   roomControls.innerHTML="";
-  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",()=>{if(activeActor===avatar)drop();else {activeActor.querySelector(".room-held")?.remove();feedback("Mãos livres!");}});roomControls.append(dropButton,roomRoster);
+  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);roomControls.append(dropButton,roomRoster);
   let roomWalkVisual=null;
   const moveRoom=(direction,distance=2.8)=>{
     if(avatar.classList.contains("room-sitting")||avatar.classList.contains("room-sleeping"))stand();
@@ -509,26 +572,29 @@ function openPlace(place){
       object.classList.add("room-interactive");
     });
   });
-  // Itens pequenos são independentes dos móveis.
-  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach(el=>{
-    el.classList.add("room-pickable");el.setAttribute("role","button");el.tabIndex=0;
-    const use=()=>{if(el.matches(".garden-table i,.garden-table b")){
-      hand.textContent=el.textContent;el.hidden=true;feedback("Que delícia! 😋");
-      setTimeout(()=>{el.hidden=false;hand.textContent=held?held.textContent:"";},900);
-    }else pick(el);};
-    let ghost=null,sx=0,sy=0,ox=0,oy=0,moved=false,oldX=0,oldY=0;
+  // Itens portáteis têm identidade própria e não duplicam entre ambientes.
+  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach((el,index)=>{
+    el.classList.add("room-pickable");el.setAttribute("role","button");el.tabIndex=0;el.dataset.sourceItem=place+"-"+index;
+    if([...carriedItems.values(),...placedItems.values()].some(i=>i.id===el.dataset.sourceItem))el.hidden=true;
+    const use=actor=>{
+      if(el.matches(".shop-rack i")&&["👗","👕"].includes(el.textContent)){
+        const outfit=el.textContent==="👗"?"Festa":"Aventura",idx=actorIndex(actor);
+        if(characters[idx]){characters[idx].outfit=outfit;applyWorldCharacter(characters[idx],actor);const cityActor=sky.querySelector('[data-character-index="'+idx+'"]');if(cityActor)applyWorldCharacter(characters[idx],cityActor);saveCharacters().catch(console.error);}
+        feedback("Roupa trocada!");
+      }else if(el.matches(".garden-table i,.garden-table b")){
+        el.hidden=true;actor.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.4)"},{filter:"brightness(1)"}],{duration:500});feedback("Que delícia! 😋");setTimeout(()=>{el.hidden=false;},900);
+      }else takePortable(el,actor,place);
+    };
+    let ghost=null,sx=0,sy=0,moved=false,oldX=0,oldY=0;
     const clear=()=>{ghost?.remove();ghost=null;el.style.opacity="";};
-    dragPointer(el,{
-      start:e=>{sx=e.clientX;sy=e.clientY;moved=false;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
-      move:e=>{if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);el.style.opacity=".25";}ghost.style.left=e.clientX-ox+"px";ghost.style.top=e.clientY-oy+"px";},
-      end:e=>{clear();if(!moved){use();return;}const targetActor=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(targetActor){activeActor=targetActor;if(targetActor!==avatar){if(el.matches(".shop-rack i")&&["👗","👕"].includes(el.textContent)){const outfit=el.textContent==="👗"?"Festa":"Aventura";const idx=Number(targetActor.dataset.characterIndex);characters[idx].outfit=outfit;applyWorldCharacter(characters[idx],targetActor);const cityActor=sky.querySelector('[data-character-index="'+idx+'"]');if(cityActor)applyWorldCharacter(characters[idx],cityActor);saveCharacters().catch(console.error);feedback("Roupa trocada!");}else if(el.matches(".garden-table i,.garden-table b")){feedback("Que delícia! 😋");targetActor.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.4)"},{filter:"brightness(1)"}],{duration:500});}else{let h=targetActor.querySelector(".room-held");if(!h){h=document.createElement("span");targetActor.append(h);}h.className="room-held";h.textContent=el.textContent;if(el.classList.contains("cw-prop"))h.classList.add("cw-prop",...[...el.classList].filter(c=>c.startsWith("cw-")&&c!=="cw-prop"));feedback("Objeto na mão!");}return;}
-        if(el.matches(".shop-rack i")&&["👗","👕"].includes(el.textContent)){const outfit=el.textContent==="👗"?"Festa":"Aventura";avatar.style.setProperty("--p-outfit",palettes.outfit[outfit]);const cityActor=sky.querySelector('[data-character-index="'+initialIndex+'"]');if(cityActor)cityActor.style.setProperty("--p-outfit",palettes.outfit[outfit]);const idx=initialIndex;if(characters[idx]){characters[idx].outfit=outfit;saveCharacters().catch(console.error);}feedback("Roupa trocada!");}
-        else use();
-      }else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";feedback("Objeto movido!");}},
+    extraReleases.push(dragPointer(el,{
+      start:e=>{sx=e.clientX;sy=e.clientY;moved=false;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
+      move:e=>{if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);el.style.opacity=".25";}ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";},
+      end:e=>{clear();if(!moved){use(activeActor);return;}const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
       cancel:clear
-    });
-    el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use();});
-    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();use();}});
+    }));
+    el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use(activeActor);});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();use(activeActor);}});
   });
   if(place==="house1"||place==="house3"){
     const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet "+(place==="house3"?"room-fridge":"");
@@ -548,7 +614,7 @@ function openPlace(place){
     const interact=()=>{
       if(object.matches(".room-bed"))pose(object,true);
       else if(object.matches(".room-sofa,.garden-chair"))pose(object,false);
-      else if(object.matches(".toy-box")){const toy=document.createElement("span");toy.textContent="🧸";drop();hand.textContent=toy.textContent;feedback("Brinquedo na mão!");return;}
+      else if(object.matches(".toy-box")){const idx=actorIndex(activeActor);if(!carriedItems.has(idx)){carriedItems.set(idx,{id:"toy-"+(++itemSerial),text:"🧸",classes:["cw-bear"]});renderPortableHand(activeActor);feedback("Brinquedo na mão!");}return;}
       if(object.animate)object.animate([{filter:"brightness(1)"},{filter:"brightness(1.35) drop-shadow(0 0 8px white)"},{filter:"brightness(1)"}],{duration:450});
       $("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;
     };
@@ -597,9 +663,10 @@ function openPlace(place){
   $("place-overlay").classList.remove("hidden");
   // Restaura coordenadas somente após o cenário ficar visível.
   scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
+  restorePortable(scene);
   $("close-place").focus();
 }
-function closePlace(){$("place-scene")._disposeRoom?.();$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+function closePlace(){$("place-scene")._disposeRoom?.();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
 // Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
