@@ -571,3 +571,22 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="shop"] .shop-shelf:before{content:"";position:absolute;left:0;right:0;top:44%;height:4px;background:#cda88b;pointer-events:none}
 .place-scene[data-place="shop"] .shop-stool{left:28%;bottom:19px;width:34px;height:28px;background:linear-gradient(#c9b8e8 0 40%,#9d83bd 41%);border:2px solid #a78fc3;border-radius:50% 50% 7px 7px;box-shadow:0 5px #9277aa}
 .place-scene[data-place="shop"] .room-rug{left:34%;width:38%;background:repeating-radial-gradient(ellipse,#f9ead0 0 7px,#e5c68f 8px 11px,#f9ead0 12px 17px);border-color:#fff7ec}
+
+/* Casa da Amizade — leitura, arte e brincadeiras */
+.place-scene[data-place="house2"] .room-wall{background:radial-gradient(circle at 12px 12px,#fff9 0 2px,transparent 3px) 0 0/25px 25px,linear-gradient(#eaf6ff,#c8e0f1)}
+.place-scene[data-place="house2"] .room-wall:after{height:11px;background:linear-gradient(#fff 0 25%,#9cbfd4 26% 40%,#e4f2f9 41% 80%,#92b5cc 81%)}
+.place-scene[data-place="house2"] .room-floor{background:repeating-linear-gradient(90deg,#d7b28e 0 46px,#b99072 47px 49px,#e5c4a4 50px 96px,#b99072 97px 99px)}
+.place-scene[data-place="house2"] .room-sofa{left:8%;bottom:31px;width:150px;height:65px;border:2px solid #699aba;border-radius:22px 22px 9px 9px;background:linear-gradient(#a3d2e8,#72a9ce);box-shadow:0 6px #5e8fac,0 10px 8px #45678130}
+.place-scene[data-place="house2"] .room-sofa:before{left:1px;right:1px;top:auto;bottom:5px;height:18px;background:#a9d4e9;border:1px solid #699aba;border-radius:9px}
+.place-scene[data-place="house2"] .room-sofa i,.place-scene[data-place="house2"] .room-sofa b{align-self:flex-start;margin-top:7px;width:37%;height:30px;background:linear-gradient(#f4e4ae,#e2c887);border:1px solid #c9ac6f;border-radius:9px}
+.place-scene[data-place="house2"] .friend-desk{right:10%;bottom:44px;width:116px;height:49px;border:2px solid #bc977f;border-top:9px solid #f7e1c5;border-radius:8px;background:linear-gradient(#e6ba96,#d1a17e);box-shadow:0 5px #a87960;overflow:visible}
+.place-scene[data-place="house2"] .friend-desk:after{bottom:-20px;height:20px;background:#b6886a;box-shadow:77px 0 #b6886a}
+.place-scene[data-place="house2"] .friend-desk i{position:absolute;top:-26px;left:10px;z-index:2}
+.place-scene[data-place="house2"] .friend-desk b{position:absolute;right:8px;top:-17px;width:35px;height:15px;background:repeating-linear-gradient(#fff9eb 0 4px,#c2d7e4 5px 6px);border:1px solid #9fb7cb;border-radius:3px;transform:rotate(-8deg);pointer-events:none}
+.place-scene[data-place="house2"] .toy-box{left:40%;bottom:26px;width:58px;height:43px;border:2px solid #c69b65;border-top:8px solid #ffe7a4;background:linear-gradient(#f6d493,#e9bc76);border-radius:8px;box-shadow:0 5px #b98b59}
+.place-scene[data-place="house2"] .room-rug{left:29%;width:40%;background:repeating-radial-gradient(ellipse,#e3f2fb 0 7px,#9bc9e2 8px 12px,#e3f2fb 13px 18px);border-color:#f5fbff}
+.place-scene[data-place="house2"] .room-shelf{right:9%;top:25%;background:#d3a985;border-color:#d3a985;box-shadow:0 4px #a98569}
+.place-scene[data-place="house2"] .room-shelf:before{background:#e9c9aa;box-shadow:0 22px #e9c9aa}
+.place-scene[data-place="house2"] .room-wall-art{left:43%;top:10%;background:#fff5d8;border:5px solid #d9b489;border-radius:9px;box-shadow:0 4px #b59178}
+.place-scene[data-place="house2"] .room-window{left:9%;top:12%;background:linear-gradient(#a8d9ee 0 65%,#b3d9b1 66%);border-color:#fffaf2;border-radius:15px;box-shadow:0 4px #a9c5d7}
+#world-screen .place-scene[data-place="house2"] > .toy-box{scale:var(--room-scale,1);transform-origin:bottom center}
