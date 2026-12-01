@@ -1,0 +1,119 @@
+import {chosenVariant} from './wardrobe.js';
+import {assets,parts as baseParts} from './modular-v2.js';
+// Coordenadas exportadas pelo editor celine-montagem-v2.json.
+const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
+const parts=Object.fromEntries(Object.entries(baseParts).map(([k,p])=>[k,{...p,...editorOverrides[k]}]));
+const imgs=Object.fromEntries(Object.entries(assets).map(([k,v])=>{const i=new Image();i.src=v;return [k,i]}));
+const ready=Promise.all(Object.values(imgs).map(i=>i.decode())).then(()=>true).catch(()=>false);
+const sprites=new Map();
+const variantImages=new Map();
+function variantImage(v){if(!variantImages.has(v.image)){const i=new Image();i.src=v.image;variantImages.set(v.image,i);}return variantImages.get(v.image);}
+function geometry(k,state){return chosenVariant(state.character,k)?.geometry||parts[k];}
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const approach=(a,b,dt)=>a+(b-a)*(1-Math.exp(-dt/85));
+// Each expression has independent eyes, eyebrows and mouth.
+function expression(ctx,k,state,t,p){
+ const e=state.sleep?'sleepy':state.emotion||'neutral';
+ if(e==='neutral'&&!state.blink)return false;
+ const w=p.w,h=p.h;ctx.save();ctx.translate(-w*p.px/100,-h*p.py/100);
+ ctx.strokeStyle='#62413b';ctx.fillStyle='#62413b';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3.6;
+ const stroke=(x,y,cx,cy,x2,y2)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(cx,cy,x2,y2);ctx.stroke();};
+ const ellipse=(x,y,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
+ if(k==='sobrancelhas'&&e!=='neutral'){
+  for(const sign of [-1,1]){
+   const x=w/2+sign*w*.27;
+   if(e==='angry')stroke(x-14,sign<0?1:12,x,7,x+14,sign<0?12:1);
+   else if(e==='sad')stroke(x-14,sign<0?12:1,x,5,x+14,sign<0?1:12);
+   else if(e==='surprised')stroke(x-14,0,x,-12,x+14,0);
+   else if(e==='sleepy')stroke(x-13,8,x,3,x+13,8);
+   else stroke(x-14,8,x,-1,x+14,8);
+  }
+  ctx.restore();return true;
+ }
+ if(k==='olhos'&&(e!=='neutral'||state.blink)){
+  for(const sign of [-1,1]){
+   const x=w/2+sign*w*.27,y=h*.48;
+   if(e==='sleepy'||(state.blink&&e==='neutral')){stroke(x-15,y-3,x,y+11,x+15,y-3);continue;}
+   if(e==='laugh'){stroke(x-15,y+5,x,y-19,x+15,y+5);continue;}
+   if(e==='love'){
+    ctx.fillStyle='#dc527e';ctx.beginPath();ctx.moveTo(x,y+12);ctx.bezierCurveTo(x-31,y-6,x-11,y-25,x,y-9);ctx.bezierCurveTo(x+11,y-25,x+31,y-6,x,y+12);ctx.fill();continue;
+   }
+   if(e==='happy'){ellipse(x,y,10,13,'#493337');ellipse(x-3,y-5,3,3,'#fff');continue;}
+   if(e==='surprised'){ellipse(x,y,15,17,'#fff8ee');ellipse(x,y,9,13,'#493337');ellipse(x-3,y-5,3,4,'#fff');continue;}
+   if(e==='sad'){ellipse(x,y+1,11,13,'#493337');ellipse(x-3,y-4,4,4,'#fff');ctx.fillStyle='#82c9ed';ctx.beginPath();ctx.moveTo(x+sign*10,y+10);ctx.quadraticCurveTo(x+sign*19,y+24,x+sign*10,y+25);ctx.quadraticCurveTo(x+sign*2,y+24,x+sign*10,y+10);ctx.fill();continue;}
+   if(e==='angry'){ellipse(x,y+2,10,10,'#493337');stroke(x-14,y+(sign<0?-10:0),x,y-4,x+14,y+(sign<0?0:-10));continue;}
+  }
+  ctx.restore();return true;
+ }
+ if(k==='boca'&&e!=='neutral'){
+  const x=w/2,y=h*.48;
+  ctx.strokeStyle='#934f4c';ctx.lineWidth=3.6;
+  if(e==='sleepy')ellipse(x,y,5.5,4+(reducedMotion.matches?0:Math.sin(t/850)*1.2),'#8c534f');
+  else if(e==='surprised'){ellipse(x,y,10,12,'#743e41');ellipse(x,y+5,5,3,'#e89394');}
+  else if(e==='sad')stroke(x-15,y+7,x,y-14,x+15,y+7);
+  else if(e==='angry')stroke(x-13,y+2,x,y-2,x+13,y+2);
+  else if(e==='love'){stroke(x-11,y-2,x-5,y+11,x,y+2);stroke(x,y+2,x+5,y+11,x+11,y-2);}
+  else if(e==='happy'){stroke(x-16,y-5,x,y+18,x+16,y-5);}
+  else if(e==='laugh'){
+   ctx.fillStyle='#743b45';ctx.beginPath();ctx.moveTo(x-19,y-8);ctx.quadraticCurveTo(x,y-2,x+19,y-8);ctx.quadraticCurveTo(x+15,y+21,x,y+19);ctx.quadraticCurveTo(x-15,y+21,x-19,y-8);ctx.fill();
+   ctx.fillStyle='#fff4ed';ctx.beginPath();ctx.moveTo(x-16,y-6);ctx.quadraticCurveTo(x,y-1,x+16,y-6);ctx.lineTo(x+13,y+1);ctx.quadraticCurveTo(x,y+4,x-13,y+1);ctx.closePath();ctx.fill();ellipse(x,y+12,8,4,'#e38e94');
+  }
+  ctx.restore();return true;
+ }
+ ctx.restore();return false;
+}
+function draw(ctx,k,state,t,grouped=false){
+ const v=chosenVariant(state.character,k),p=geometry(k,state);
+ if(!p||v&&p.visible===false)return;
+ if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;
+ const x=p.w*p.px/100,y=p.h*p.py/100;
+ ctx.save();ctx.translate(p.x+x,p.y+y);
+ if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
+ if(expression(ctx,k,state,t,p)){ctx.restore();return;}
+ const candidate=v&&variantImage(v);const i=candidate?.naturalWidth?candidate:imgs[k];
+ if(i?.naturalWidth){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
+ ctx.restore();
+}
+function leg(ctx,side,state,t){
+ const k='calca_perna_'+side,p=geometry(k,state),suffix=side==='esquerda'?'esquerdo':'direito';
+ const x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
+ const sit=state.sit,sign=side==='esquerda'?-1:1;
+ // Front-facing seated pose: thighs foreshortened, shins upright, shoes intact.
+ ctx.save();ctx.translate(x+sign*9*sit,y);
+ ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);
+ ctx.scale(1,1-.52*sit);ctx.translate(-x,-y);
+ draw(ctx,'perna_'+side,state,t,true);draw(ctx,k,state,t,true);ctx.restore();
+ const shoe=geometry('sapato_'+suffix,state);
+ const shoeX=sign*9*sit,shoeY=-((shoe.y+shoe.h*.3-y)*.52)*sit;
+ ctx.save();ctx.translate(x+shoeX,y);ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);ctx.translate(-x,-y);ctx.translate(0,shoeY);draw(ctx,'sapato_'+suffix,state,t,true);ctx.restore();
+}
+function frame(t){
+ for(const [host,record] of sprites){
+  if(!host.isConnected){sprites.delete(host);continue;}
+  if(!host.getClientRects().length)continue;
+  const {canvas,character}=record,ctx=canvas.getContext('2d');
+  const sleep=host.classList.contains('room-sleeping'),sitting=host.classList.contains('room-sitting');
+  const walk=!sleep&&!sitting&&!reducedMotion.matches&&host.matches('.cw-drag-walking,.room-walking,.world-walking');
+  const dt=Math.min(50,Math.max(0,t-(record.last??t)));record.last=t;
+  record.walk=approach(record.walk??0,walk?1:0,dt);
+  record.sit=approach(record.sit??0,sitting?1:0,dt);
+  record.phase=(record.phase??0)+dt/145;
+  const blinkTime=(t+(record.offset??0))%4300;
+  const state={character,hair:character.hair,sleep,emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
+  draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
+  for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','cabelo_frente','flor','sobrancelhas','olhos','boca'])draw(ctx,k,state,t);
+  ctx.restore();
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+export function mountModular(host,character){
+ host.dataset.faceRenderer='35';
+ const enabled=character.model==='modular-v2';
+ if(!enabled){sprites.delete(host);host.querySelector('.cw-modular-canvas')?.remove();host.classList.remove('cw-modular');return;}
+ let canvas=host.querySelector('.cw-modular-canvas');
+ if(!canvas){canvas=document.createElement('canvas');canvas.className='cw-modular-canvas';canvas.width=520;canvas.height=640;canvas.setAttribute('aria-hidden','true');host.prepend(canvas);}
+ const record={canvas,character,offset:Math.random()*4300};sprites.set(host,record);
+ ready.then(ok=>{if(ok&&sprites.get(host)===record)host.classList.add('cw-modular');});
+}
