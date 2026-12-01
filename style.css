@@ -384,3 +384,10 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 /* A câmera é controlada por gestos, sem barra visível. */
 #world-viewport{scrollbar-width:none!important;-ms-overflow-style:none;overscroll-behavior-x:contain}
 #world-viewport::-webkit-scrollbar{display:none!important;width:0;height:0}
+
+/* Objetos transportáveis entre ambientes */
+.portable-hand{pointer-events:auto!important;touch-action:none!important;cursor:grab;user-select:none;-webkit-user-select:none;min-width:24px;min-height:24px}
+.portable-hand[hidden]{display:none!important}
+.portable-ground{position:absolute!important;z-index:17;transform:translate(-50%,-50%);cursor:grab;touch-action:none!important;font-size:26px;user-select:none;-webkit-user-select:none;min-width:25px;min-height:25px}
+.portable-ground.cw-prop{font-size:0!important}
+.portable-ground.cw-drag-ghost,.portable-hand.cw-drag-ghost{position:fixed!important;z-index:9999!important;transform:none!important;pointer-events:none!important}
