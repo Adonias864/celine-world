@@ -657,3 +657,23 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 
 .cw-food-effect.cw-drink-glass{width:20px;height:27px;border:2px solid #a2c4d3;border-top:2px solid #d9edf5;border-radius:3px 3px 6px 6px;background:#dbeef44d;box-sizing:border-box;overflow:hidden;transform-origin:50% 25%;box-shadow:inset 3px 0 #ffffff66}
 .cw-drink-liquid{position:absolute;bottom:0;left:1px;right:1px;height:82%;background:#fff9e8;border-radius:0 0 3px 3px}
+
+/* Ilustrações originais de alimentos: mesmas formas na mesa, mão e consumo. */
+.cw-berry,.cw-food-effect.cw-berry-effect{width:26px;height:30px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-size:0!important;color:transparent}
+.cw-berry:before,.cw-berry-effect:before{content:"";position:absolute;display:block;left:2px;top:6px;width:22px;height:23px;background:radial-gradient(ellipse at 25% 25%,#ffe4a7 0 1px,transparent 1.5px),radial-gradient(ellipse at 70% 28%,#ffe4a7 0 1px,transparent 1.5px),radial-gradient(ellipse at 45% 49%,#ffe4a7 0 1px,transparent 1.5px),radial-gradient(ellipse at 25% 60%,#ffe4a7 0 1px,transparent 1.5px),radial-gradient(ellipse at 68% 68%,#ffe4a7 0 1px,transparent 1.5px),radial-gradient(ellipse at 45% 84%,#ffe4a7 0 1px,transparent 1.5px),radial-gradient(ellipse at 30% 22%,#ff8995,#e65c70 65%,#c5425c);border:1px solid #bb4960;border-radius:48% 48% 57% 57% / 32% 32% 75% 75%;box-sizing:border-box}
+.cw-berry:after,.cw-berry-effect:after{content:"";position:absolute;display:block;left:3px;top:1px;width:20px;height:11px;background:linear-gradient(#a3ce85,#5b9f70);clip-path:polygon(43% 0,59% 0,60% 28%,100% 20%,76% 58%,87% 93%,53% 71%,26% 100%,30% 59%,0 25%,43% 32%)}
+.cw-milk,.cw-food-effect.cw-drink-glass{width:22px;height:29px;background:linear-gradient(90deg,#e5f7fc90,#fff4 35%,#c4e2ee66);border:1.5px solid #93b8ca;border-top:2px solid #d9edf5;border-radius:4px 4px 7px 7px;box-sizing:border-box;box-shadow:inset 2px 0 #fff9;overflow:hidden}
+.cw-milk:before{inset:5px 1px 1px;background:linear-gradient(90deg,#fffdf3,#f4ebd8);border-radius:1px 1px 5px 5px}
+.cw-milk:after{left:3px;top:4px;width:3px;height:17px;border-radius:3px;background:#fff9}
+.cw-drink-liquid{background:linear-gradient(90deg,#fffdf3,#f4ebd8)}
+.place-scene[data-place="house3"] .room-fridge{background:linear-gradient(100deg,#fffef3,#d9ebdc 68%,#b9d4c2);border:2px solid #88ab9b;border-radius:12px 12px 8px 8px;box-shadow:3px 5px #87a997,0 6px 8px #657b6530;color:#85aa9c;overflow:hidden}
+.place-scene[data-place="house3"] .room-fridge:not(.opened):after{right:6px;width:5px;height:13px;background:linear-gradient(90deg,#9bbcb1,#e2f0e7);box-shadow:0 32px #9bbcb1;border:1px solid #91ada2}
+.cw-fridge-badge{position:absolute;top:9px;left:8px;font-size:13px;line-height:1;color:#85aa9c}
+.place-scene[data-place="house3"] .room-fridge.opened{background:linear-gradient(#eaf5ef,#fffdf1);border:5px solid #a6c4b3;border-left:9px solid #7eaa97;box-shadow:4px 5px #87a997}
+.cw-fridge-stock{position:absolute;inset:4px;display:block;background:linear-gradient(transparent 43%,#9ebfae 44% 47%,transparent 48% 82%,#9ebfae 83% 87%,transparent 88%)}
+.cw-fridge-stock i{position:absolute;display:block}
+.cw-fridge-apple{left:2px;top:17px;width:13px;height:12px;background:radial-gradient(circle at 30% 25%,#ff9d99,#db6271);border-radius:42% 42% 49% 49%}
+.cw-fridge-apple:after{content:"";position:absolute;top:-3px;left:6px;width:6px;height:4px;background:#6da66b;border-radius:0 6px;transform:rotate(-20deg)}
+.cw-fridge-bottle{right:2px;top:8px;width:10px;height:21px;background:linear-gradient(#a5c7e3 0 17%,#fffbee 18% 78%,#b3d3e9 79%);border:1px solid #9dbbc4;border-radius:3px}
+.cw-fridge-cheese{left:2px;top:45px;width:16px;height:12px;background:radial-gradient(circle at 60% 65%,#d6a653 0 1.5px,transparent 2px),#f9d88c;clip-path:polygon(0 45%,100% 0,100% 100%,0 100%)}
+.cw-fridge-jar{right:2px;top:39px;width:12px;height:18px;border-radius:3px;background:linear-gradient(#e2c5a3 0 20%,#d88e9c 21% 40%,#fff3d8 41% 70%,#d88e9c 71%);border:1px solid #bb9291}
