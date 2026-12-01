@@ -262,7 +262,7 @@ function enterWorld(){
   worldX=180;standCityActor(cityPlayer);
   $("world-player").style.left=worldX+"px";$("world-player").style.bottom="104px";
   closeEmotionMenu();emotionStates.clear();resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
-  renderWorldCharacter();restorePortable(sky);
+  const recoveryKey="cw-location-recovery-v83-"+(currentUser?.uid||"demo");if(!localStorage.getItem(recoveryKey)){characters.forEach(c=>{delete c.location;});localStorage.setItem(recoveryKey,"1");saveCharacters().catch(console.error);}renderWorldCharacter();restorePortable(sky);
   requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
 let worldWalkVisual=null;
@@ -380,7 +380,7 @@ enterWorldButton.addEventListener("click",()=>{
 });
 $("leave-world").addEventListener("click",()=>{stopWorldMove();$("world-screen").classList.add("hidden");$("studio-screen").classList.remove("hidden");});
 $("world-character").addEventListener("change",e=>{
- const el=sky.querySelector('[data-character-index="'+Number(e.target.value)+'"]');if(!el)return;
+ const idx=Number(e.target.value),loc=characters[idx]?.location;if(loc?.place&&placeData[loc.place]){if(loc.district&&districts[loc.district]&&district!==loc.district)travelDistrict(loc.district);openPlace(loc.place);return;}const el=sky.querySelector('[data-character-index="'+idx+'"]');if(!el)return;
  city.scrollLeft=clamp(el.offsetLeft-city.clientWidth/2,0,sky.clientWidth-city.clientWidth);
  el.animate?.([{filter:"brightness(1)"},{filter:"brightness(1.35)"},{filter:"brightness(1)"}],{duration:500});
 });
@@ -783,7 +783,7 @@ function openPlace(place,enterIndex=null){closeRoomWardrobe();closeEmotionMenu()
   });
   const residents=characters.map((c,i)=>c.location?.place===place?i:-1).filter(i=>i>=0);if(enterIndex!==null&&characters[enterIndex]&&!residents.includes(enterIndex)){characters[enterIndex].location={place,district};residents.push(enterIndex);saveCharacters().catch(console.error);}const initialIndex=residents[0]??-1;
   const avatar=$("world-player").cloneNode(true);
-  avatar.style.display="";avatar.style.removeProperty("visibility");
+  avatar.style.removeProperty("display");avatar.style.removeProperty("visibility");
   avatar.removeAttribute("id");
   avatar.classList.remove("world-walking","room-sitting");delete avatar.dataset.cityBench;delete avatar.dataset.benchSlot;
   avatar.classList.add("room-avatar");
@@ -947,7 +947,7 @@ function openPlace(place,enterIndex=null){closeRoomWardrobe();closeEmotionMenu()
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=disposeRoom;
   scene.after(roomControls);
-  residents.slice(1).forEach(addActor);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.style.display="";actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();entering.style.setProperty("left",clamp((r.left+r.width/2-b.left)/Math.max(1,b.width)*100,8,92)+"%","important");entering.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom-8)+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");}scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
+  residents.slice(1).forEach(addActor);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();entering.style.setProperty("left",clamp((r.left+r.width/2-b.left)/Math.max(1,b.width)*100,8,92)+"%","important");entering.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom-8)+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");}scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
