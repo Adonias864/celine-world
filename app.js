@@ -570,13 +570,13 @@ function openEmotionMenu(actor){
       closeEmotionMenu();
     });options.append(b);
   });
-  panel.append(title,options);document.body.append(panel);emotionMenu=panel;
+  panel.append(title,options);immersiveWorld.append(panel);panel.style.zIndex="10001";emotionMenu=panel;
   const r=actor.getBoundingClientRect(),p=panel.getBoundingClientRect();
   panel.style.left=Math.max(6,Math.min(window.innerWidth-p.width-6,r.left+r.width/2-p.width/2))+"px";
   panel.style.top=Math.max(6,Math.min(window.innerHeight-p.height-6,r.top-p.height-8))+"px";
 }
 document.addEventListener("pointerdown",e=>{if(emotionMenu&&!e.target.closest(".emotion-menu"))closeEmotionMenu();},true);
-window.addEventListener("resize",closeEmotionMenu);
+window.addEventListener("orientationchange",closeEmotionMenu);
 const placeData={
   house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
   shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
