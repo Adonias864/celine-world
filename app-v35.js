@@ -353,6 +353,18 @@ immersiveStyle.textContent += `
  #world-screen .place-feedback{font-size:10px;margin:0}
 }
 `;
+immersiveStyle.textContent += `
+#world-screen .world-bottom,#world-screen .place-description,#world-screen .place-prompt,#world-screen .place-feedback,#world-screen .place-items,#world-screen .room-walk-controls,#world-screen .place-heading .eyebrow{display:none!important}
+#world-screen .place-panel{padding:0!important;gap:0!important;position:relative}
+#world-screen .place-heading{position:absolute;top:0;left:0;right:0;z-index:20;pointer-events:none;padding:6px 10px;box-sizing:border-box}
+#world-screen .place-heading>div{display:none}
+#world-screen .place-heading #close-place{pointer-events:auto;margin-left:auto}
+#world-screen .place-scene{flex:1 0 0!important;min-height:0!important;border:0!important;border-radius:0!important;margin:0!important;width:100%}
+#world-screen .place-scene[data-place="park"]{width:135%!important;min-width:720px;max-width:none!important}
+#world-screen .world-topline{position:absolute;top:0;left:0;right:0;z-index:20;background:transparent;pointer-events:none}
+#world-screen .world-topline .world-actions,#world-screen .world-topline button,#world-screen .world-topline select{pointer-events:auto}
+#world-screen .world-viewport{flex:1 1 100%;height:100%!important}
+`;
 document.head.append(immersiveStyle);
 const scaledRoom=$("place-scene");
 function resizeRoomContents(){
@@ -973,7 +985,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   roomControls.className="room-walk-controls";
   roomControls.innerHTML='<span>ANDAR</span><button type="button" aria-label="Andar para a esquerda">◀</button><button type="button" aria-label="Andar para a direita">▶</button>';
   roomControls.innerHTML="";
-  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);const wardrobeButton=document.createElement('button');wardrobeButton.type='button';wardrobeButton.textContent=place==='shop'?'🛍️ Roupas':'👗 Guarda-roupa';wardrobeButton.className='room-drop';wardrobeButton.style.cssText='width:auto;padding:0 10px;white-space:nowrap';wardrobeButton.onclick=()=>openRoomWardrobe(activeActor,place);roomControls.append(dropButton,wardrobeButton,roomRoster);
+  const dropButton=document.createElement("button");dropButton.type="button";dropButton.className="room-drop";dropButton.textContent="SOLTAR";dropButton.addEventListener("click",drop);const wardrobeButton=document.createElement('button');wardrobeButton.type='button';wardrobeButton.textContent=place==='shop'?'🛍️ Roupas':'👗 Guarda-roupa';wardrobeButton.className='room-drop';wardrobeButton.style.cssText='width:auto;padding:0 10px;white-space:nowrap';wardrobeButton.onclick=()=>openRoomWardrobe(activeActor,place);roomControls.append(dropButton,wardrobeButton,roomRoster);dropButton.hidden=true;wardrobeButton.hidden=true;
   let roomWalkVisual=null;
   const moveRoom=(direction,distance=2.8)=>{
     if(avatar.classList.contains("room-sitting")||avatar.classList.contains("room-sleeping"))stand();
