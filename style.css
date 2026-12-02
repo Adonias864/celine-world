@@ -1180,3 +1180,9 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 /* v131 remote positions must never interpolate from stale scene coordinates */
 .world-sky .cw-online-actor,.place-scene .cw-online-actor,.cw-online-pet{transition:none!important}
+
+/* v132 common ground contact and stable online neighborhood width */
+.world-sky:has(.cw-residential-plots:not([hidden])){width:2900px!important;min-width:2900px!important}
+.cw-residential-lot .cw-vacant-art,.cw-residential-lot .cw-lot-illustration{bottom:0;display:block;object-position:center bottom}
+.cw-residential-lot{bottom:120px!important}
+.cw-residential-lot:has(.cw-owner-tag){background:linear-gradient(transparent 88%,#b5dca7 88%)!important}
