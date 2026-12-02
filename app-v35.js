@@ -1058,7 +1058,17 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;if(bathKey)window.removeEventListener("keydown",bathKey);bathKey=null;
       stopHygiene();
       if(bathActor&&previous){bathActor.style.cssText=previous.style;bathActor.className=previous.className;bathActor.dataset.emotion=previous.emotion;scene.append(bathActor);}
-      bath?.remove();scene.closest(".place-panel").scrollLeft=0;bath=null;bathActor=null;previous=null;
+      const returning=bathActor;const wasOpen=!!bath;bath?.remove();bath=null;bathActor=null;previous=null;
+      if(wasOpen&&returning&&scene.contains(returning)){
+        const b=scene.getBoundingClientRect(),d=bathEntry.getBoundingClientRect();
+        returning.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
+        returning.style.setProperty("left",clamp((d.left+d.width/2-b.left)/Math.max(1,b.width)*100,5,95)+"%","important");
+        returning.style.setProperty("bottom","8px","important");
+        returning.style.setProperty("transform","translateX(-50%) scale(.78)","important");
+        returning.style.removeProperty("display");returning.style.removeProperty("visibility");
+        activeActor=returning;
+        requestAnimationFrame(()=>{if(!returning.isConnected||bath||$("place-overlay").classList.contains("hidden"))return;const panel=scene.closest(".place-panel");const p=panel.getBoundingClientRect(),r=returning.getBoundingClientRect();panel.scrollLeft+=r.left+r.width/2-p.left-p.width/2;});
+      }
     };
     const oldDispose=scene._disposeRoom;scene._disposeRoom=()=>{closeBath();oldDispose?.();};
     bathEntry.addEventListener("click",()=>{
