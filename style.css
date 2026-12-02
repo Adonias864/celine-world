@@ -984,3 +984,22 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 /* v101: align pet shop door threshold with wall-floor seam */
 .place-scene[data-place="pets"] .cw-street-door{bottom:31%;right:2%;height:46%}
 .place-scene[data-place="pets"] .cw-street-door:after{bottom:-3px;height:5px}
+
+.cw-pet-art[data-breed="husky"] .pet-head:before,.cw-pet-art[data-breed="husky"] .pet-head:after,.cw-pet-art[data-breed^="cat-"] .pet-head:before,.cw-pet-art[data-breed^="cat-"] .pet-head:after{top:-8px;height:13px;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.cw-pet-art[data-breed^="cat-"] .pet-head{width:26px;height:24px;top:2px;border-radius:48% 48% 45% 45%;background:linear-gradient(135deg,#eee2f5,#b6a1ca)}
+.cw-pet-art[data-breed^="cat-"] .pet-head:before,.cw-pet-art[data-breed^="cat-"] .pet-head:after{width:12px;height:15px;top:-9px;background:linear-gradient(90deg,#9784ad 20%,#e8b9c9 21% 75%,#9784ad 76%);rotate:0deg}
+.cw-pet-art[data-breed^="cat-"] .pet-head:before{left:0}
+.cw-pet-art[data-breed^="cat-"] .pet-head:after{right:0}
+.cw-pet-art[data-breed^="cat-"] .pet-head b{background:#638b69;width:6px;height:7px;box-shadow:inset 2px 0 #273b35}
+.cw-pet-art[data-breed^="cat-"] .pet-head em{left:9px;top:15px;width:8px;height:5px;background:#d18e9d;clip-path:polygon(0 0,100% 0,50% 100%)}
+.cw-pet-art[data-breed^="cat-"] .pet-head{background-image:linear-gradient(15deg,transparent 26%,#79678a 27% 29%,transparent 30% 34%,#79678a 35% 37%,transparent 38%),linear-gradient(165deg,transparent 63%,#79678a 64% 66%,transparent 67% 71%,#79678a 72% 74%,transparent 75%),linear-gradient(135deg,#eee2f5,#b6a1ca)}
+.cw-pet-art[data-breed^="cat-"] .pet-tail{width:14px;height:25px;bottom:13px;left:0;border:5px solid var(--ear);border-right:0;border-bottom:0;background:none;border-radius:13px 0 0 0;rotate:-15deg}
+.cw-pet-art[data-breed^="cat-"] .pet-body{height:17px;width:29px}
+.place-scene[data-place="pets"] .cw-exp-petpens{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));top:24%;height:62%}
+.place-scene[data-place="pets"] .petshop-nook .cw-pet-preview{scale:.8;transform-origin:bottom center}
+.cw-pet-art[data-breed^="cat"] .pet-head{background:linear-gradient(135deg,var(--fur),var(--ear))}
+.cw-pet-art[data-breed^="cat"] .pet-head:before,.cw-pet-art[data-breed^="cat"] .pet-head:after{background:linear-gradient(90deg,var(--ear) 20%,#e8b9c9 21% 75%,var(--ear) 76%)}
+.cw-pet-art[data-breed^="cat"] .pet-tail{left:-2px;bottom:12px;width:14px;height:24px;border:0;border-left:5px solid var(--ear);border-top:5px solid var(--ear);border-radius:14px 8px 0 0;background:none;rotate:0deg;transform-origin:3px calc(100% - 2px);transform:rotate(18deg)}
+.pet-moving .cw-pet-art[data-breed^="cat"] .pet-tail{animation:cw-cat-tail-fixed .45s ease-in-out infinite alternate}
+@keyframes cw-cat-tail-fixed{from{transform:rotate(12deg)}to{transform:rotate(30deg)}}
+.cw-pet-art[data-breed^="cat"] .pet-tail{left:5px;bottom:10px}
