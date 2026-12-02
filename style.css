@@ -1254,3 +1254,7 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 .cw-toileting .world-player.room-sitting{z-index:5!important;transform-origin:bottom center}
 .cw-toileting .world-player.room-sitting .player-leg{animation:none!important}
+
+#world-screen .cw-wide-house .cw-hygiene-entry{z-index:3!important}
+#world-screen .cw-wide-house>.world-player{z-index:19!important}
+#world-screen .cw-wide-house>.world-player.cw-grabbed{z-index:25!important}
