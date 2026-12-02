@@ -76,7 +76,7 @@ function draw(ctx,k,state,t,grouped=false){
  ctx.save();ctx.translate(p.x+x,p.y+y);
  if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
  if(expression(ctx,k,state,t,p)){ctx.restore();return;}
- const candidate=v&&variantImage(v);let i=candidate?.naturalWidth?candidate:imgs[k];if(state.character.customV1&&i?.naturalWidth&&!v){const color=/^(cabeca|tronco|braco_|perna_)/.test(k)?state.character.skin:k.startsWith('cabelo')?state.character.hairColor:null;if(/^#[0-9a-f]{6}$/i.test(color||''))i=tintPart(i,k,color);}
+ const candidate=v&&variantImage(v);let i=candidate?.naturalWidth?candidate:imgs[k];if(state.character.customV1&&i?.naturalWidth&&(!v||v.tint==='hair')){const color=/^(cabeca|tronco|braco_|perna_)/.test(k)?state.character.skin:k.startsWith('cabelo')?state.character.hairColor:null;if(/^#[0-9a-f]{6}$/i.test(color||''))i=tintPart(i,candidate?.naturalWidth?v.id:k,color);}
  if(i&&(i.naturalWidth||i.width)){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
  ctx.restore();
 }
@@ -129,4 +129,30 @@ export function mountModular(host,character){
  if(!canvas){canvas=document.createElement('canvas');canvas.className='cw-modular-canvas';canvas.width=520;canvas.height=640;canvas.setAttribute('aria-hidden','true');host.prepend(canvas);}
  const record={canvas,character,offset:Math.random()*4300};sprites.set(host,record);
  ready.then(ok=>{if(ok&&sprites.get(host)===record)host.classList.add('cw-modular');});
+}
+
+const thumbnails={
+ eyes:{box:[172,155,176,96],parts:['cabeca','sobrancelhas','olhos']},
+ hair:{box:[80,0,360,365],parts:['cabelo_tras','cabeca','sobrancelhas','olhos','boca','cabelo_frente']},
+ shirts:{box:[157,265,206,156],parts:['camisa']},
+ pants:{box:[180,375,160,152],parts:['calca_perna_esquerda','calca_perna_direita','calca_cintura']},
+ shoes:{box:[177,515,181,89],parts:['sapato_esquerdo','sapato_direito']},
+ accessories:{box:[308,64,87,75],parts:['flor']},
+};
+const thumbJobs=new WeakMap();
+export async function paintAtelierThumbnail(canvas,kind,character){
+ const job={};thumbJobs.set(canvas,job);
+ const shot=thumbnails[kind],ctx=canvas.getContext('2d');
+ if(!shot||!ctx)return;
+ const pending=shot.parts.map(key=>chosenVariant(character,key)).filter(Boolean).map(v=>variantImage(v).decode().catch(()=>{}));
+ await Promise.all([ready,...pending]);
+ if(thumbJobs.get(canvas)!==job)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ const [x,y,w,h]=shot.box,scale=Math.min((canvas.width-12)/w,(canvas.height-12)/h);
+ ctx.save();
+ ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-x-w/2,-y-h/2);
+ const state={character,hair:character.hair,emotion:'neutral',stride:0,sit:0,blink:false};
+ for(const key of shot.parts)draw(ctx,key,state,0,true);
+ ctx.restore();
+ canvas.dataset.painted='true';
 }

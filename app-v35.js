@@ -1,5 +1,5 @@
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular} from "./assets/modular-renderer-v35.js?v=179";
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=184";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -74,16 +74,73 @@ function cwGroupOptions(keys){return [...new Set(wardrobe.filter(v=>v.part===key
 function cwGroupPick(c,keys,name){c.wardrobe={...c.wardrobe};for(const k of keys){const v=wardrobe.find(v=>v.part===k&&v.name===name);if(v)c.wardrobe[k]=v.id;else delete c.wardrobe[k];}}
 function cwGroupValue(c,keys){return cwGroupOptions(keys).find(name=>keys.every(k=>wardrobe.some(v=>v.part===k&&v.name===name&&v.id===c.wardrobe?.[k])))||"";}
 function cwGroupControls(root,c,refresh){for(const [title,keys] of cwClothingGroups){const label=document.createElement("label");label.className="field-label";label.textContent=title;const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;border:1px solid #eadde9;border-radius:12px;background:#fff";for(const name of ["",...cwGroupOptions(keys)]){const o=document.createElement("option");o.value=name;o.textContent=name||"Original";sel.append(o);}sel.value=cwGroupValue(c,keys);sel.onchange=()=>{cwGroupPick(c,keys,sel.value);refresh();};label.append(sel);root.append(label);}}
-function renderWardrobe(){wardrobePanel.replaceChildren();wardrobePanel.hidden=current.model!=="modular-v2";if(wardrobePanel.hidden)return;const heading=document.createElement("strong");heading.textContent="♡ Roupas e acessórios";wardrobePanel.append(heading);cwGroupControls(wardrobePanel,current,updatePreview);}
-wardrobeReady.then(()=>renderWardrobe());
+const cwEyeStyles=["Original","Redondos","Ovais","Pequenos"];
+const cwHairKeys=cwClothingGroups[3][1];
+const cwOutfitKinds={Camisas:"shirts",Calças:"pants",Sapatos:"shoes",Acessórios:"accessories"};
+const visualPickers=new WeakMap();
+function cwVisualPicker(root,kind,options,active,variant,onPick){
+  const signature=JSON.stringify([kind,options]);
+  let picker=visualPickers.get(root);
+  if(picker?.signature!==signature){
+    const cards=options.map(([value,label])=>{
+      const b=document.createElement("button");b.type="button";b.className="cw-piece-card";b.title=label;b.setAttribute("aria-label",label);
+      const image=document.createElement("canvas");image.width=144;image.height=112;image.setAttribute("aria-hidden","true");b.append(image);
+      b.addEventListener("click",()=>visualPickers.get(root)?.onPick(value));
+      return {value,b,image};
+    });
+    root.classList.add("cw-piece-grid");root.replaceChildren(...cards.map(({b})=>b));
+    picker={signature,cards};visualPickers.set(root,picker);
+  }
+  picker.onPick=onPick;
+  for(const card of picker.cards){
+    card.b.setAttribute("aria-pressed",String(card.value===active));
+    const look=variant(card.value),key=JSON.stringify([look.model,look.hair,look.hairColor,look.skin,look.sex,look.eyeStyle,look.customV1,look.wardrobe]);
+    if(card.key!==key){card.key=key;paintAtelierThumbnail(card.image,kind,look);}
+  }
+}
+function cwSetHairLook(c,value){
+  if(value.startsWith("style:")){
+    c.hair="Longo";cwGroupPick(c,cwHairKeys,value.slice(6));
+  }else{
+    c.hair=value;cwGroupPick(c,cwHairKeys,"");
+  }
+}
+function cwRenderAtelier(){
+  const modular=current.model==="modular-v2";
+  wardrobePanel.hidden=!modular;$("outfit-options").parentElement.hidden=modular;
+  const eyes=$("eye-options"),hair=$("hair-options");
+  if(!modular){
+    for(const root of [eyes,hair]){visualPickers.delete(root);root.classList.remove("cw-piece-grid");}
+    renderChoices("eye-options",cwEyeStyles,current.eyeStyle||"Original",v=>{current.eyeStyle=v;current.customV1=true;updatePreview();});
+    renderChoices("hair-options",["Curto","Longo","Cacheado","Coque"],current.hair,v=>{current.hair=v;updatePreview();});
+    return;
+  }
+  cwVisualPicker(eyes,"eyes",cwEyeStyles.map(v=>[v,"Olhos: "+v]),current.eyeStyle||"Original",v=>({...current,eyeStyle:v}),v=>{current.eyeStyle=v;current.customV1=true;updatePreview();});
+  const pickedHair=cwGroupValue(current,cwHairKeys);
+  const basicHair=[["Longo","Cabelo longo"],["Curto","Cabelo curto"],["Sem cabelo","Sem cabelo"]];
+  const hairOptions=[...basicHair,...cwGroupOptions(cwHairKeys).map(v=>["style:"+v,v])];
+  const activeHair=current.hair==="Sem cabelo"?"Sem cabelo":pickedHair?"style:"+pickedHair:current.hair==="Curto"?"Curto":"Longo";
+  cwVisualPicker(hair,"hair",hairOptions,activeHair,v=>{const draft={...current};cwSetHairLook(draft,v);return draft;},v=>{cwSetHairLook(current,v);updatePreview();});
+  for(const [title,parts] of cwClothingGroups){
+    const kind=cwOutfitKinds[title];if(!kind)continue;
+    let group=wardrobePanel.querySelector('[data-piece-group="'+kind+'"]');
+    if(!group){
+      group=document.createElement("div");group.dataset.pieceGroup=kind;
+      group.className="custom-group";group.innerHTML='<span class="field-label"></span><div role="group"></div>';
+      group.firstElementChild.textContent=title;group.lastElementChild.setAttribute("aria-label",title);wardrobePanel.append(group);
+    }
+    const options=[["","Original"],...cwGroupOptions(parts).map(v=>[v,v])];
+    cwVisualPicker(group.lastElementChild,kind,options,cwGroupValue(current,parts),v=>{const draft={...current};cwGroupPick(draft,parts,v);return draft;},v=>{cwGroupPick(current,parts,v);updatePreview();});
+  }
+}
+wardrobeReady.then(()=>cwRenderAtelier());
 function fillEditor(){
   $("character-name").value=current.name||"";
-  $("sex-options").parentElement.hidden=false;renderChoices("sex-options",["M","F"],current.sex||"F",v=>{current.sex=v;current.customV1=true;current.hair=v==="M"?"Curto":"Longo";fillEditor();});renderChoices("eye-options",["Original","Redondos","Ovais","Pequenos"],current.eyeStyle||"Original",v=>{current.eyeStyle=v;current.customV1=true;updatePreview();});
+  $("sex-options").parentElement.hidden=false;renderChoices("sex-options",["M","F"],current.sex||"F",v=>{current.sex=v;current.customV1=true;if(!cwGroupValue(current,cwHairKeys))current.hair=v==="M"?"Curto":"Longo";fillEditor();});
   renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
   $("model-options").parentElement.hidden=!!current.customV1;$("outfit-options").parentElement.hidden=current.model==="modular-v2";
   renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
   renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{current.hairColor=v;updatePreview();});
-  renderChoices("hair-options",["Curto","Longo","Cacheado","Coque"],current.hair,v=>{current.hair=v;updatePreview();});
   renderChoices("outfit-options",Object.keys(palettes.outfit),current.outfit,v=>{current.outfit=v;updatePreview();});
   updatePreview();
 }
@@ -96,7 +153,7 @@ function renderChoices(id,values,active,onPick){
   values.forEach(value=>{const b=document.createElement("button");b.className="choice-chip"+(value===active?" selected":"");b.textContent=value;b.addEventListener("click",()=>{onPick(value);renderChoices(id,values,value,onPick);});root.append(b);});
 }
 function updatePreview(){
-  renderWardrobe();
+  cwRenderAtelier();
   const avatar=$("avatar-preview");avatar.dataset.age=ageProfile(current).key;mountModular(avatar,current);avatar.style.setProperty("--skin",current.skin);avatar.style.setProperty("--hair",current.hairColor);avatar.style.setProperty("--outfit",palettes.outfit[current.outfit]||palettes.outfit.Casual);
   const hair=avatar.querySelector(".preview-hair");
   hair.style.borderRadius=current.hair==="Curto"?"75% 75% 45% 25%":current.hair==="Coque"?"70% 70% 25% 25%":current.hair==="Cacheado"?"48% 48% 35% 35%":"75% 75% 25% 25%";
