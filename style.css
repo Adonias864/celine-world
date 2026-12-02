@@ -1251,3 +1251,6 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 #world-screen .place-scene.cw-wide-house:not(:has(.cw-bathroom)){width:145%!important}
 #world-screen .place-scene.cw-wide-house .cw-street-door{left:auto!important;right:calc(4% + clamp(54px,9%,98px) + 24px)!important;bottom:31%!important;width:clamp(54px,9%,98px)!important;height:clamp(88px,51%,190px)!important}
 #world-screen .place-scene.cw-wide-house .cw-hygiene-entry{left:auto!important;right:3%!important;bottom:31%!important;width:clamp(54px,9%,98px)!important;height:clamp(88px,51%,190px)!important;box-sizing:border-box}
+
+.cw-toileting .world-player.room-sitting{z-index:5!important;transform-origin:bottom center}
+.cw-toileting .world-player.room-sitting .player-leg{animation:none!important}
