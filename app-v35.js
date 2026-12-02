@@ -374,7 +374,18 @@ immersiveStyle.textContent += `
 #world-screen .cw-locate-self svg{width:16px;height:16px;flex:none}
 #world-screen .place-heading .cw-locate-self{margin-right:auto}
 `;
+immersiveStyle.textContent += `
+#world-screen #world-viewport{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow-y:hidden!important}
+#world-screen #world-viewport .world-sky{height:100%!important;min-height:0!important}
+#world-screen #world-viewport .world-player{scale:var(--cw-street-scale,1.12)!important;transform-origin:bottom center}
+#world-screen #world-viewport .cw-follow-pet{scale:var(--cw-street-scale,1.12);transform-origin:bottom center}
+`;
 document.head.append(immersiveStyle);
+const cwStreetViewport=$("world-viewport");
+function cwFitStreet(){const h=cwStreetViewport.clientHeight;if(!h)return;cwStreetViewport.style.setProperty("--cw-street-scale",String(Math.max(.48,Math.min(1.12,h/340))));}
+if(typeof ResizeObserver==="function")new ResizeObserver(cwFitStreet).observe(cwStreetViewport);
+window.addEventListener("resize",cwFitStreet);cwFitStreet();
+
 function cwLocateButton(){const b=document.createElement("button");b.type="button";b.className="cw-locate-self";b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Onde estou?';b.onclick=()=>{const picker=$("world-character");const idx=picker.value===""?0:Number(picker.value);locateCharacter(idx);};return b;}
 document.querySelector(".world-topline").prepend(cwLocateButton());document.querySelector(".place-heading").prepend(cwLocateButton());
 const scaledRoom=$("place-scene");
