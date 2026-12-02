@@ -1066,11 +1066,11 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       stopRoomWalk();closeEmotionMenu();bathActor=activeActor;
       previous={style:bathActor.style.cssText,className:bathActor.className,emotion:bathActor.dataset.emotion||"neutral"};
       bath=document.createElement("div");bath.className="cw-bathroom";
-      bath.innerHTML='<div class="cw-bath-wall"></div><div class="cw-bath-floor"></div><button type="button" class="cw-bath-toilet" aria-label="Usar privada"><span class="cw-toilet-tank"><em></em></span><b></b><i></i></button><div class="cw-bath-mirror"></div><button type="button" class="cw-bath-sink" aria-label="Escovar os dentes"><i></i><b></b></button><button type="button" class="cw-bath-shower" aria-label="Tomar banho"><i></i><b></b></button><div class="cw-bath-towel"></div><div class="cw-bath-fx" aria-hidden="true"></div><div class="cw-bath-actions"><button type="button" data-hygiene="toilet">Usar privada</button><button type="button" data-hygiene="brush">Escovar dentes</button><button type="button" data-hygiene="shower">Tomar banho</button><button type="button" data-hygiene="comb">Pentear cabelo</button><button type="button" data-hygiene="back">Voltar</button></div>';
+      bath.innerHTML='<div class="cw-bath-wall"></div><div class="cw-bath-floor"></div><button type="button" class="cw-bath-toilet" aria-label="Usar privada"><span class="cw-toilet-tank"><em></em></span><b></b><i></i></button><div class="cw-bath-mirror"></div><button type="button" class="cw-bath-sink" aria-label="Escovar os dentes"><i></i><b></b></button><button type="button" class="cw-bath-shower" aria-label="Tomar banho"><i></i><b></b></button><div class="cw-bath-towel"></div><button type="button" class="cw-bath-exit" aria-label="Voltar para casa"><span>CASA</span><i></i></button><div class="cw-bath-fx" aria-hidden="true"></div><div class="cw-bath-actions"><button type="button" data-hygiene="toilet">Usar privada</button><button type="button" data-hygiene="brush">Escovar dentes</button><button type="button" data-hygiene="shower">Tomar banho</button><button type="button" data-hygiene="comb">Pentear cabelo</button><button type="button" data-hygiene="back">Voltar</button></div>';
       scene.append(bath);bath.append(bathActor);const bathViewport=scene.closest(".place-panel");requestAnimationFrame(()=>{bathViewport.scrollLeft=bathViewport.scrollWidth-bathViewport.clientWidth;});
       bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
       bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
-      const moveActor=x=>bathActor.style.setProperty("left",Math.max(9,Math.min(91,x))+"%","important");
+      const moveActor=x=>bathActor.style.setProperty("left",Math.max(5,Math.min(96,x))+"%","important");
       let bathDrag=null,bathPan=null;
       bath.addEventListener("pointerdown",e=>{
         if(bathDrag||e.target.closest(".cw-bath-actions"))return;
@@ -1084,18 +1084,18 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       },true);
       bath.addEventListener("pointermove",e=>{
         if(bathPan?.id===e.pointerId){bathViewport.scrollLeft=bathPan.scroll+bathPan.x-e.clientX;e.preventDefault();return;}if(bathDrag?.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
-        const r=bath.getBoundingClientRect();moveActor((e.clientX-r.left)/r.width*100);
+        const r=bath.getBoundingClientRect();moveActor((e.clientX-r.left)/r.width*100);const edge=bathViewport.getBoundingClientRect();if(e.clientX>edge.right-45)bathViewport.scrollLeft+=18;else if(e.clientX<edge.left+45)bathViewport.scrollLeft-=18;
       });
-      const finishBathDrag=e=>{if(bathPan?.id===e.pointerId)bathPan=null;if(bathDrag?.id!==e.pointerId)return;bathDrag=null;bathActor?.classList.remove("room-walking");};
+      const finishBathDrag=e=>{if(bathPan?.id===e.pointerId)bathPan=null;if(bathDrag?.id!==e.pointerId)return;bathDrag=null;bathActor?.classList.remove("room-walking");if(e.type==="pointerup"){const door=bath.querySelector(".cw-bath-exit").getBoundingClientRect(),actor=bathActor.getBoundingClientRect();if(hit(e.clientX,e.clientY,door)||(actor.left+actor.width/2>=door.left&&actor.left+actor.width/2<=door.right)){closeBath();}}};
       bath.addEventListener("pointerup",finishBathDrag);bath.addEventListener("pointercancel",finishBathDrag);bath.addEventListener("lostpointercapture",finishBathDrag);
       const action=type=>{
         if(type==="back"){closeBath();return;}
         cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;bathActor.classList.remove("room-walking");stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
         if(type==="toilet"){bath.classList.add("cw-toileting");bathActor.classList.remove("cw-drag-walking","world-walking","room-walking");bathActor.classList.add("room-sitting");bathActor.dataset.facing="right";const alignSeat=()=>{if(!bath?.classList.contains("cw-toileting")||!bathActor)return;const seat=bath.querySelector(".cw-bath-toilet i").getBoundingClientRect();const body=bathActor.querySelector(".cw-modular-canvas")?.getBoundingClientRect()||bathActor.getBoundingClientRect();const bounds=bath.getBoundingClientRect();const sx=bounds.width/Math.max(1,bath.clientWidth),sy=bounds.height/Math.max(1,bath.clientHeight);const left=bathActor.offsetLeft+(seat.left+seat.width/2-body.left-body.width/2)/sx;const bottom=(parseFloat(getComputedStyle(bathActor).bottom)||0)+(body.top+body.height*478/640-seat.top-seat.height*.53)/sy;bathActor.style.setProperty("left",left+"px","important");bathActor.style.setProperty("bottom",bottom+"px","important");};alignSeat();bathFrame=requestAnimationFrame(()=>{alignSeat();bathFrame=requestAnimationFrame(alignSeat);});bathTimer=setTimeout(stopHygiene,6000);return;}
         const cls=type==="shower"?"cw-bathing":type==="brush"?"cw-brushing":"cw-combing";
-        bath.classList.add(cls);moveActor(type==="shower"?81:49);
+        bath.classList.add(cls);moveActor(type==="shower"?64:38);
         if(type==="shower"){
-          for(let n=0;n<18;n++){const d=document.createElement("i");d.className="cw-water-drop";d.style.left=(66+(n%6)*4)+"%";d.style.animationDelay=-(n*.13)+"s";fx.append(d);}
+          for(let n=0;n<18;n++){const d=document.createElement("i");d.className="cw-water-drop";d.style.left=(57+(n%6)*2.5)+"%";d.style.animationDelay=-(n*.13)+"s";fx.append(d);}
           feedback("Banho refrescante!");
         }else{
           const tool=document.createElement("i");tool.className=type==="brush"?"cw-brush-tool":"cw-comb-tool";fx.append(tool);
@@ -1109,7 +1109,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
         }
         bathTimer=setTimeout(()=>{stopHygiene();feedback(type==="shower"?"Banho terminado!":type==="brush"?"Dentinhos limpos!":"Cabelo arrumadinho!");},type==="shower"?4500:3000);
       };
-      bath.querySelector(".cw-bath-toilet").onclick=()=>action("toilet");
+      bath.querySelector(".cw-bath-exit").onclick=closeBath;bath.querySelector(".cw-bath-toilet").onclick=()=>action("toilet");
       bath.querySelector(".cw-bath-sink").onclick=()=>action("brush");
       bath.querySelector(".cw-bath-shower").onclick=()=>action("shower");
       bath.querySelectorAll("[data-hygiene]").forEach(b=>b.onclick=()=>action(b.dataset.hygiene));
