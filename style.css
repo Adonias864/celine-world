@@ -1177,3 +1177,6 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 .cw-residential-lot:has(.cw-vacant-art) strong{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap}
 .cw-residential-lot .cw-owner-tag{bottom:157px}
 .cw-residential-lot::after,.cw-residential-lot:first-child::before{bottom:0}
+
+/* v131 remote positions must never interpolate from stale scene coordinates */
+.world-sky .cw-online-actor,.place-scene .cw-online-actor,.cw-online-pet{transition:none!important}
