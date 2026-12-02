@@ -1058,7 +1058,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;if(bathKey)window.removeEventListener("keydown",bathKey);bathKey=null;
       stopHygiene();
       if(bathActor&&previous){bathActor.style.cssText=previous.style;bathActor.className=previous.className;bathActor.dataset.emotion=previous.emotion;scene.append(bathActor);}
-      bath?.remove();bath=null;bathActor=null;previous=null;
+      bath?.remove();scene.closest(".place-panel").scrollLeft=0;bath=null;bathActor=null;previous=null;
     };
     const oldDispose=scene._disposeRoom;scene._disposeRoom=()=>{closeBath();oldDispose?.();};
     bathEntry.addEventListener("click",()=>{
@@ -1067,26 +1067,26 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       previous={style:bathActor.style.cssText,className:bathActor.className,emotion:bathActor.dataset.emotion||"neutral"};
       bath=document.createElement("div");bath.className="cw-bathroom";
       bath.innerHTML='<div class="cw-bath-wall"></div><div class="cw-bath-floor"></div><button type="button" class="cw-bath-toilet" aria-label="Usar privada"><i></i><b></b></button><div class="cw-bath-mirror"></div><button type="button" class="cw-bath-sink" aria-label="Escovar os dentes"><i></i><b></b></button><button type="button" class="cw-bath-shower" aria-label="Tomar banho"><i></i><b></b></button><div class="cw-bath-towel"></div><div class="cw-bath-fx" aria-hidden="true"></div><div class="cw-bath-actions"><button type="button" data-hygiene="toilet">Usar privada</button><button type="button" data-hygiene="brush">Escovar dentes</button><button type="button" data-hygiene="shower">Tomar banho</button><button type="button" data-hygiene="comb">Pentear cabelo</button><button type="button" data-hygiene="back">Voltar</button></div>';
-      scene.append(bath);bath.append(bathActor);
+      scene.append(bath);bath.append(bathActor);const bathViewport=scene.closest(".place-panel");requestAnimationFrame(()=>{bathViewport.scrollLeft=bathViewport.scrollWidth-bathViewport.clientWidth;});
       bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
       bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
       const moveActor=x=>bathActor.style.setProperty("left",Math.max(9,Math.min(91,x))+"%","important");
-      let bathDrag=null;
+      let bathDrag=null,bathPan=null;
       bath.addEventListener("pointerdown",e=>{
         if(bathDrag||e.target.closest(".cw-bath-actions"))return;
         const p=bathActor.getBoundingClientRect();
         const onActor=e.clientX>=p.left&&e.clientX<=p.right&&e.clientY>=p.top&&e.clientY<=p.bottom;
-        if(!onActor&&e.target.closest("button"))return;
+        if(!onActor&&e.target.closest("button"))return;if(!onActor){bathPan={id:e.pointerId,x:e.clientX,scroll:bathViewport.scrollLeft};bath.setPointerCapture(e.pointerId);e.preventDefault();return;}
         const r=bath.getBoundingClientRect();if(!onActor&&e.clientY<r.top+r.height*.40)return;
         e.preventDefault();e.stopPropagation();stopHygiene();cancelAnimationFrame(bathWalkFrame);
         bathDrag={id:e.pointerId};bath.setPointerCapture(e.pointerId);bathActor.classList.add("room-walking");
         moveActor((e.clientX-r.left)/r.width*100);
       },true);
       bath.addEventListener("pointermove",e=>{
-        if(bathDrag?.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
+        if(bathPan?.id===e.pointerId){bathViewport.scrollLeft=bathPan.scroll+bathPan.x-e.clientX;e.preventDefault();return;}if(bathDrag?.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
         const r=bath.getBoundingClientRect();moveActor((e.clientX-r.left)/r.width*100);
       });
-      const finishBathDrag=e=>{if(bathDrag?.id!==e.pointerId)return;bathDrag=null;bathActor?.classList.remove("room-walking");};
+      const finishBathDrag=e=>{if(bathPan?.id===e.pointerId)bathPan=null;if(bathDrag?.id!==e.pointerId)return;bathDrag=null;bathActor?.classList.remove("room-walking");};
       bath.addEventListener("pointerup",finishBathDrag);bath.addEventListener("pointercancel",finishBathDrag);bath.addEventListener("lostpointercapture",finishBathDrag);
       const action=type=>{
         if(type==="back"){closeBath();return;}
