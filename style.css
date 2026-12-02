@@ -941,3 +941,33 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="park"] .park-swing-rig i:before{left:24%}
 .place-scene[data-place="park"] .park-swing-rig i:after{right:24%}
 .place-scene[data-place="park"] .park-swing-rig button{transform:translateX(var(--park-swing-offset,0px))!important}
+
+/* v99 illustrated adoption shop */
+.place-scene[data-place="pets"] .room-wall{background:repeating-linear-gradient(90deg,#fff0dc 0 34px,#fce5d1 34px 68px)}
+.place-scene[data-place="pets"] .room-floor{background:repeating-linear-gradient(0deg,#d8b995 0 25px,#c9a780 26px 28px)}
+.petshop-sign{position:absolute;top:3%;left:26%;width:39%;padding:5px 0;text-align:center;border:3px solid #b17c72;border-radius:18px;background:#ffb9bc;color:#79524d;font-weight:900;font-size:clamp(12px,2.5vw,22px);box-shadow:0 4px #b17c7255}
+.petshop-window{position:absolute;left:3%;top:7%;width:15%;height:21%;border:5px solid #fdf6e7;border-radius:40% 40% 8px 8px;background:linear-gradient(#9cdde9 60%,#a9d99b 61%);box-shadow:0 0 0 2px #b49c86}
+.petshop-window i{position:absolute;left:48%;height:100%;width:4px;background:#fff5e5}
+.place-scene[data-place="pets"] .cw-exp-petpens{left:3%;top:29%;width:67%;height:52%;max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(4px,1vw,12px);padding:0;border:0;border-radius:0;background:none;box-sizing:border-box;z-index:3}
+.place-scene[data-place="pets"] .cw-exp-petpens:after{content:none}
+.place-scene[data-place="pets"] .petshop-nook{position:relative;min-height:0;height:100%;width:100%;padding:0;border:3px solid #b68c77;border-radius:42% 42% 12px 12px;background:#f5d6ae;box-shadow:inset 0 0 0 4px #fff2db,0 4px #9f806b55;overflow:visible;isolation:isolate}
+.place-scene[data-place="pets"] .petshop-nook:nth-child(4n+2){background:#c4e7e0;border-color:#78b3a8}
+.place-scene[data-place="pets"] .petshop-nook:nth-child(4n+3){background:#f8c9d7;border-color:#cf8ba5}
+.place-scene[data-place="pets"] .petshop-nook:nth-child(4n+4){background:#dfd0f5;border-color:#aa8bcf}
+.petshop-roof{position:absolute;left:-5%;right:-5%;top:-6%;height:22%;background:#ef9d78;border:2px solid #bd775e;border-radius:55% 55% 8px 8px;z-index:3}
+.nook-1 .petshop-roof,.nook-5 .petshop-roof{background:#68c7b8;border-color:#4a9e94}
+.nook-2 .petshop-roof,.nook-6 .petshop-roof{background:#f18caf;border-color:#c45c85}
+.nook-3 .petshop-roof,.nook-7 .petshop-roof{background:#b29ae5;border-color:#8b6dc1}
+.petshop-cushion{position:absolute;left:9%;right:9%;bottom:13%;height:21%;border:2px solid #ce947f;border-radius:50%;background:#ffe4b7;z-index:-1}
+.place-scene[data-place="pets"] .petshop-nook .cw-pet-preview{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);z-index:2}
+.place-scene[data-place="pets"] .petshop-nook small{position:absolute;bottom:0;left:0;right:0;font-size:clamp(7px,1vw,11px);color:#72584e;background:#fff4e4;border-radius:0 0 8px 8px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.petshop-supply{position:absolute;right:4%;top:5%;width:24%;height:30%;background:#f7dbb7;border:4px solid #bb9577;border-radius:12px;text-align:center;box-shadow:0 4px #ac8968}
+.petshop-supply b{font-size:clamp(8px,1.3vw,12px);color:#795b4b}
+.petshop-supply div{height:34%;border-bottom:4px solid #bd9876;font-size:clamp(13px,2.5vw,26px)}
+.petshop-care-sign{position:absolute;right:5%;top:38%;width:22%;text-align:center;font-size:clamp(9px,1.5vw,14px);font-weight:800;color:#5a817a}
+.place-scene[data-place="pets"] .cw-exp-petcare{right:4%;left:auto;top:44%;width:23%;height:29%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:3px solid #83b9b0;border-radius:12px;background:#c7ebe4}
+.place-scene[data-place="pets"] .cw-exp-petcare button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:2px;background:#fff8e9;border:1px solid #a6c8bc;border-radius:8px}
+.petshop-care-sign+.cw-exp-petcare i{font-style:normal;font-size:clamp(14px,3vw,27px)}
+.petshop-care-sign+.cw-exp-petcare small{font-size:clamp(8px,1vw,11px)}
+.petshop-rug{position:absolute;left:28%;bottom:2%;width:36%;height:13%;border-radius:50%;background:#f4b5bd;border:4px solid #ffe1d9;box-shadow:0 2px #bd8d88;pointer-events:none}
+.place-scene[data-place="pets"] .cw-street-door{right:2%;bottom:2%;height:24%;width:8%}
