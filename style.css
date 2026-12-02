@@ -741,7 +741,7 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-hygiene-entry .cw-bath-door i{right:9%;top:53%;width:12px;height:5px;border-radius:5px;background:#c49358;box-shadow:0 1px #987447}
 .cw-hygiene-entry small{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(8px,1.2vw,12px);color:#527c75;background:transparent;padding:0;white-space:nowrap}
 
-.cw-bathing .world-player:not(.cw-modular) .player-body{background:radial-gradient(circle,#fff4df 1.5px,transparent 2px) 0 0/9px 9px,#73c9d2;border-color:#439aa9;border-radius:10px 10px 8px 8px}.cw-bathing .world-player:not(.cw-modular) .player-body:after{content:""}.cw-bathing .world-player:not(.cw-modular) .player-leg:after{display:none}
+.world-player.cw-actor-bathing:not(.cw-modular) .player-body{background:radial-gradient(circle,#fff4df 1.5px,transparent 2px) 0 0/9px 9px,#73c9d2;border-color:#439aa9;border-radius:10px 10px 8px 8px}.world-player.cw-actor-bathing:not(.cw-modular) .player-body:after{content:""}.world-player.cw-actor-bathing:not(.cw-modular) .player-leg:after{display:none}
 
 /* City makeover */
 .world-sky{background:linear-gradient(#9edcf5,#e7f8ff 63%,#b7dfa4 64%)}
@@ -1243,7 +1243,7 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 #world-screen .cw-bathroom .cw-bath-mirror{left:43%;top:22%;width:13%;height:23%;max-width:140px}
 #world-screen .cw-bathroom .cw-bath-shower{left:72%;right:auto;top:auto;bottom:13%;width:18%;height:55%;border:3px solid #9bbdc6;border-radius:12px;background:linear-gradient(125deg,#dff5f6a0,#f9ffff45 40%,#b6dbe344);z-index:3}
 #world-screen .cw-bathroom.cw-bathing .cw-bath-shower{z-index:8;background:linear-gradient(115deg,#c3e7ec55 0 22%,#fff7 23% 25%,#d9f4f655 26% 70%,#fff6 71% 73%,#b3dce75c 74%);pointer-events:none}
-#world-screen .cw-bathroom.cw-bathing .world-player{z-index:5!important;bottom:17%!important}
+#world-screen .cw-bathroom .world-player.cw-actor-bathing{z-index:5!important;bottom:17%!important}
 #world-screen .cw-bathroom .cw-bath-fx{z-index:9;pointer-events:none}
 #world-screen .cw-bathroom .cw-bath-wall{background:linear-gradient(0deg,#b4d7d1 0 10%,transparent 10%),repeating-linear-gradient(0deg,transparent 0 31px,#ffffffb0 32px 34px),repeating-linear-gradient(90deg,#e5f3ef 0 31px,#ffffffb0 32px 34px)}
 
@@ -1328,7 +1328,7 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 /* Keep the avatar visible through the shower glass while bathing. */
 #world-screen .cw-bathroom.cw-bathing .cw-bath-shower{z-index:3;background:#d9eeeb;pointer-events:none}
-#world-screen .cw-bathroom.cw-bathing .world-player{z-index:7!important;visibility:visible!important;opacity:1!important}
+#world-screen .cw-bathroom .world-player.cw-actor-bathing{z-index:7!important;visibility:visible!important;opacity:1!important}
 #world-screen .cw-bathroom.cw-bathing::after{content:"";position:absolute;left:60.8%;bottom:18%;width:6.1%;height:39.6%;z-index:9;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 12%,#a6e8fa99 13% 15%,transparent 16% 22%);mask-image:repeating-linear-gradient(0deg,transparent 0 13%,#000 14% 27%);animation:cw-shower-overlay .65s linear infinite}
 @keyframes cw-shower-overlay{from{mask-position:0 0}to{mask-position:0 36px}}
 
