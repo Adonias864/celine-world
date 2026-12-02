@@ -1398,7 +1398,15 @@ function syncCityPets(){
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".cw-pet-menu"))document.querySelectorAll(".cw-pet-menu").forEach(menu=>menu.remove());},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".cw-pet-menu").forEach(menu=>menu.remove());});
 setInterval(syncCityPets,90);
-function cwAnchorLapPet(pet,actor,host){const b=host.getBoundingClientRect(),r=(actor.querySelector(".cw-modular-canvas")||actor).getBoundingClientRect(),sx=b.width/Math.max(1,host.clientWidth),sy=b.height/Math.max(1,host.clientHeight);if(!sx||!sy)return;pet.style.left=((r.left+r.width*.48-b.left)/sx-pet.offsetWidth/2)+"px";pet.style.bottom=((b.bottom-r.top-r.height*.70)/sy-pet.offsetHeight*.35)+"px";}
+function cwAnchorLapPet(pet,actor,host){
+ const b=host.getBoundingClientRect(),canvas=actor.querySelector(".cw-modular-canvas"),r=(canvas||actor).getBoundingClientRect(),sx=b.width/Math.max(1,host.clientWidth),sy=b.height/Math.max(1,host.clientHeight);if(!sx||!sy||!r.height)return;
+ const modular=canvas&&actor.classList.contains("cw-modular"),body=actor.querySelector(".player-body")?.getBoundingClientRect(),sitting=actor.classList.contains("room-sitting");
+ const x=modular?r.left+r.width*.50:body?body.left+body.width*.5:r.left+r.width*.5;
+ const y=modular?r.top+r.height*(sitting?.65:.57):body?body.top+body.height*.55:r.top+r.height*.57;
+ pet.style.left=((x-b.left)/sx-pet.offsetWidth/2)+"px";
+ pet.style.bottom=((b.bottom-y)/sy-pet.offsetHeight/2)+"px";
+ 
+}
 function trackLapPets(){
  for(const pet of cityPets.values()){
   if(!pet.classList.contains("pet-in-arms")||pet.dataset.dragging)continue;
