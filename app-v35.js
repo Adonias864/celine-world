@@ -3,7 +3,7 @@ import {mountModular} from "./assets/modular-renderer-v35.js?v=51";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
-let onAuthStateChanged, signOut, getDatabase, ref, get, set;
+let onAuthStateChanged, signOut, getDatabase, ref, get, set, onValue, onDisconnect, serverTimestamp;
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "celine-world-demo-v1";
@@ -193,7 +193,7 @@ async function initializeFirebase(){
     ({initializeApp}=appSdk);
     ({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,
       signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}=authSdk);
-    ({getDatabase,ref,get,set}=databaseSdk);
+    ({getDatabase,ref,get,set,onValue,onDisconnect,serverTimestamp}=databaseSdk);
     const {firebaseConfig}=await import("./firebase-config.js");
     if(!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey==="SUA_API_KEY")throw new Error("Firebase config ainda não preenchida");
     const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);firebaseReady=true;
@@ -1359,3 +1359,21 @@ for(const [key,d] of Object.entries(districts)){const b=document.createElement("
 
 const planetControls=document.createElement("div");planetControls.className="cw-planet-controls";planetControls.textContent="Toque no bairro que deseja visitar";mapDialog.append(planetControls);
 mapButton.addEventListener("click",()=>{planetGrid.classList.toggle("planet-night",sky.classList.contains("cw-night"));rotor.querySelectorAll(".cw-island-zone").forEach(b=>b.classList.toggle("current",b.classList.contains("zone-"+district)));});
+
+/* v113: isolated public street presence, authenticated players only */
+let onlineSession=null;
+const onlineActors=new Map();
+const onlineButton=document.createElement("button");onlineButton.className="button button-primary";onlineButton.textContent="🌐 Mundo online";$("enter-world").after(onlineButton);$("enter-world").textContent="🏡 Meu mundo";
+const onlineStatus=document.createElement("span");onlineStatus.className="cw-online-status";onlineStatus.hidden=true;document.querySelector(".world-topline").append(onlineStatus);
+function clearOnlineActors(){for(const actor of onlineActors.values())actor.remove();onlineActors.clear();}
+function stopOnline(){const session=onlineSession;onlineSession=null;onlineStatus.hidden=true;clearOnlineActors();if(!session)return;clearInterval(session.timer);session.unsubscribe?.();session.connection?.();set(session.node,null).then(()=>session.disconnect?.cancel()).catch(console.error);}
+function publicAppearance(c){const out={};for(const key of ["name","age","skin","hair","hairColor","outfit","model"])if(typeof c[key]==="string")out[key]=c[key].slice(0,40);if(c.wardrobe&&typeof c.wardrobe==="object")out.wardrobe=Object.fromEntries(Object.entries(c.wardrobe).filter(([k,v])=>typeof v==="string").slice(0,30));return out;}
+function renderOnline(){const session=onlineSession;if(!session)return;const seen=new Set();let count=1;for(const [uid,record] of Object.entries(session.snapshot||{})){if(uid===session.uid||!record||Date.now()-Number(record.updated)>30000)continue;count++;if(record.district!==district)continue;for(const [i,c] of Object.entries(record.actors||{}).slice(0,5)){if(!c||!c.look||!Number.isFinite(c.x))continue;const key=uid+":"+i;seen.add(key);let actor=onlineActors.get(key);if(!actor){actor=cityPlayer.cloneNode(true);actor.removeAttribute("id");actor.removeAttribute("data-character-index");actor.className="world-player cw-online-actor";actor.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));actor.querySelectorAll(".room-held").forEach(n=>n.remove());actor.style.cssText="";sky.append(actor);onlineActors.set(key,actor);}const look=JSON.stringify(c.look);if(actor.dataset.look!==look){applyWorldCharacter(c.look,actor);actor.dataset.look=look;}actor.style.left=Math.max(0,Math.min(sky.clientWidth-80,c.x*sky.clientWidth))+"px";actor.style.bottom=(streetGroundBottom()+Math.max(-30,Math.min(30,Number(c.y)||0)))+"px";actor.dataset.facing=c.facing==="left"?"left":"right";}}
+for(const [key,actor] of onlineActors)if(!seen.has(key)){actor.remove();onlineActors.delete(key);}onlineStatus.textContent="🌐 "+count+" online";}
+async function startOnline(){if(!currentUser||!db||!onValue){alert("Entre na sua conta para jogar online.");return;}stopOnline();const uid=currentUser.uid,node=ref(db,"publicWorld/v1/"+uid),session={uid,node,snapshot:{},ready:false,busy:false,last:"",sent:0};onlineSession=session;onlineStatus.hidden=false;onlineStatus.textContent="🌐 Conectando…";
+const fail=error=>{if(onlineSession!==session)return;console.error(error);stopOnline();alert("Não foi possível conectar ao mundo online. Confira as regras do Firebase. O modo individual continua disponível.");};
+session.unsubscribe=onValue(ref(db,"publicWorld/v1"),snap=>{session.snapshot=snap.val()||{};renderOnline();},fail);
+session.connection=onValue(ref(db,".info/connected"),async snap=>{session.ready=false;if(!snap.val()||onlineSession!==session)return;try{session.disconnect=onDisconnect(node);await session.disconnect.remove();if(onlineSession!==session)return;session.ready=true;session.last="";}catch(e){fail(e);}},fail);
+session.timer=setInterval(async()=>{if(onlineSession!==session)return;if(!currentUser||currentUser.uid!==uid||$("world-screen").classList.contains("hidden")){stopOnline();return;}renderOnline();if(!session.ready||session.busy)return;const actors={};for(const actor of sky.querySelectorAll(".world-player[data-character-index]")){const i=actor.dataset.characterIndex,c=characters[Number(i)];if(!c||c.location?.place||actor.style.display==="none")continue;actors[i]={look:publicAppearance(c),x:actor.offsetLeft/Math.max(1,sky.clientWidth),y:(parseFloat(actor.style.bottom)||0)-streetGroundBottom(),facing:actor.dataset.facing||"right"};}const payload={district,actors};const hash=JSON.stringify(payload);if(hash===session.last&&Date.now()-session.sent<10000)return;session.busy=true;try{await set(node,{...payload,updated:serverTimestamp()});session.last=hash;session.sent=Date.now();}catch(e){fail(e);}finally{session.busy=false;}},180);}
+onlineButton.addEventListener("click",()=>{if(!currentUser){alert("Entre na sua conta para jogar online.");return;}if(!characters.length){alert("Crie um personagem primeiro.");return;}enterWorld();startImmersive();startOnline();});
+$("enter-world").addEventListener("click",stopOnline);$("leave-world").addEventListener("click",stopOnline);
