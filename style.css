@@ -1288,3 +1288,5 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 /* Soft room lighting overlay, without blocking interactions. */
 #world-screen .place-scene.cw-wide-house::after{content:"";position:absolute;inset:0;background:#18263e;opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:90;border-radius:inherit}
 #world-screen .place-scene.cw-wide-house.cw-lights-off::after{opacity:.23}
+
+.cw-decorating .cw-trash-bin{pointer-events:auto;touch-action:none;cursor:grab}.cw-decorating .cw-trash-bin:active{cursor:grabbing;z-index:30}
