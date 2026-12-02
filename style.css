@@ -1306,3 +1306,18 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 .cw-toilet-flushing .cw-toilet-swirl{display:block;animation:cw-flush-water 1.15s ease-in-out both}.cw-toilet-flushing .cw-toilet-waste{animation:cw-flush-waste 1.15s ease-in both}
 @keyframes cw-flush-water{0%{opacity:0;transform:scale(.7)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:rotate(720deg) scale(.2)}}
 @keyframes cw-flush-waste{0%{opacity:1;transform:scale(1)}30%{opacity:1}100%{opacity:0;transform:rotate(360deg) scale(0)}}
+
+#world-screen .cw-bathroom .cw-bath-shower{padding:0;border:3px solid #8baeb8;border-radius:15px 15px 9px 9px;background:#e0f2ef;box-shadow:0 4px 0 #91b0b8,0 6px 8px #547b8022;overflow:hidden;isolation:isolate}
+.cw-shower-tiles{position:absolute;inset:0;background:linear-gradient(90deg,#fff8 2px,transparent 2px) 0 0/25% 20%,linear-gradient(#fff8 2px,transparent 2px) 0 0/25% 20%,linear-gradient(#d3eee9,#b5dcd8);opacity:.8;z-index:-1}
+.cw-shower-pipe{position:absolute;left:48%;top:8%;width:27%;height:48%;border:4px solid #9aafb9;border-left:0;border-bottom:0;border-radius:0 12px 0 0;box-shadow:1px -1px #f8ffff}
+.cw-shower-head{position:absolute;left:30%;top:12%;width:37%;height:7%;border-radius:50%;background:radial-gradient(circle,#6f98a8 1px,transparent 1.6px) 0 0/5px 5px,#d4e8ed;border:2px solid #8caab5;box-shadow:0 -3px #edf9fc;z-index:3}
+.cw-shower-knob{position:absolute;left:65%;top:52%;width:13%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#fff,#9ab9c4);border:2px solid #87a8b4}
+.cw-shower-shelf{position:absolute;left:8%;top:50%;width:25%;height:5%;background:#fff;border-radius:4px;box-shadow:0 2px #a2bfc5}
+.cw-shower-shelf em{position:absolute;bottom:100%;left:8%;width:34%;height:220%;border-radius:4px;background:#f6b6c9;border-top:4px solid #fff}.cw-shower-shelf em+em{left:53%;height:180%;background:#f9d69d}
+.cw-shower-glass{position:absolute;inset:0 0 7%;border-left:2px solid #fff9;background:linear-gradient(120deg,transparent 22%,#fff7 23% 26%,transparent 27% 66%,#fff5 67% 69%,transparent 70%);pointer-events:none;z-index:5}
+.cw-shower-tray{position:absolute;bottom:0;left:0;right:0;height:8%;border-top:2px solid #9ebbc4;background:#f7fcff;border-radius:0 0 6px 6px;z-index:6}
+#world-screen .cw-bathroom .cw-bath-shower:after{left:87%;top:43%;z-index:7}
+#world-screen .cw-bathroom.cw-bathing .cw-bath-shower{background:#d9eeeb}
+.cw-shower-stream{display:none;position:absolute;left:32%;top:19%;width:34%;height:72%;overflow:hidden;z-index:4;pointer-events:none}
+.cw-bathing .cw-shower-stream{display:block}.cw-shower-stream>span{position:absolute;left:var(--drop-x);top:0;width:3px;height:10%;border-radius:8px;background:linear-gradient(#eaffff,#67c7e8);animation:cw-shower-flow .65s linear infinite;animation-delay:var(--drop-delay)}
+@keyframes cw-shower-flow{0%{transform:translateY(-100%);opacity:0}15%{opacity:.95}85%{opacity:.85}100%{transform:translateY(950%);opacity:0}}
