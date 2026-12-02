@@ -908,7 +908,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){closeRoomWardrobe();cl
     const swing=scene.querySelector(".park-swing-rig"),beam=scene.querySelector(".park-seesaw-beam");
     const entries=[...parkRiders.entries()].filter(([a])=>a.isConnected);
     const swingOn=entries.some(([,v])=>v.action==="swing"),seeOn=entries.some(([,v])=>v.action==="seesaw");
-    if(swing)swing.style.transform="rotate("+(swingOn?Math.sin(now/360)*13:0)+"deg)";
+    if(swing){const angle=swingOn?Math.sin(now/360)*13:0;const length=swing.clientHeight*.90;swing.style.setProperty("--park-swing-angle",angle+"deg");swing.style.setProperty("--park-swing-offset",(-Math.sin(angle*Math.PI/180)*length)+"px");}
     if(beam)beam.style.transform="rotate("+(seeOn?Math.sin(now/420)*13:0)+"deg)";
     for(const [actor,v] of entries){const q=v.button.getBoundingClientRect();alignParkHip(actor,q.left+q.width/2,q.top+q.height*.32);}
     if(entries.length)parkFrame=requestAnimationFrame(parkTick);
