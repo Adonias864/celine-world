@@ -1307,6 +1307,20 @@ function syncCityPets(){
  for(const [key,pet] of cityPets)if(!active.has(key)){pet.remove();cityPets.delete(key);}
 }
 setInterval(syncCityPets,90);
+function trackLapPets(){
+ for(const pet of cityPets.values()){
+  if(!pet.classList.contains("pet-in-arms")||pet.dataset.dragging)continue;
+  const host=pet.parentElement;if(!host)continue;
+  const actor=host.querySelector('.world-player[data-character-index="'+pet.dataset.owner+'"]');
+  if(!actor||!actor.getClientRects().length)continue;
+  const b=host.getBoundingClientRect(),r=actor.getBoundingClientRect();
+  pet.style.left=(r.left-b.left+r.width*.48-20)+"px";
+  pet.style.bottom=(b.bottom-r.top-r.height*.77)+"px";
+ }
+ requestAnimationFrame(trackLapPets);
+}
+requestAnimationFrame(trackLapPets);
+
 
 
 const districts={
