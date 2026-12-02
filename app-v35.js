@@ -1091,7 +1091,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       const action=type=>{
         if(type==="back"){closeBath();return;}
         cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;bathActor.classList.remove("room-walking");stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
-        if(type==="toilet"){bath.classList.add("cw-toileting");moveActor(15);bathActor.classList.add("room-sitting");bathActor.style.setProperty("bottom","22%","important");bathTimer=setTimeout(stopHygiene,6000);return;}
+        if(type==="toilet"){bath.classList.add("cw-toileting");bathActor.classList.add("room-sitting");bathActor.dataset.facing="right";const seat=bath.querySelector(".cw-bath-toilet i").getBoundingClientRect(),bounds=bath.getBoundingClientRect();moveActor((seat.left+seat.width/2-bounds.left)/bounds.width*100);const body=bathActor.querySelector(".cw-modular-canvas")?.getBoundingClientRect()||bathActor.getBoundingClientRect();const hip=body.top+body.height*.747;const bottom=parseFloat(getComputedStyle(bathActor).bottom)||0;bathActor.style.setProperty("bottom",(bottom+hip-(seat.top+seat.height*.35))+"px","important");bathTimer=setTimeout(stopHygiene,6000);return;}
         const cls=type==="shower"?"cw-bathing":type==="brush"?"cw-brushing":"cw-combing";
         bath.classList.add(cls);moveActor(type==="shower"?81:49);
         if(type==="shower"){
