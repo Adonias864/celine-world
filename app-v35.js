@@ -663,6 +663,7 @@ function bindPortableHand(node,actor,key){
     move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
     end:e=>{clear();if(!origin||carriedItems.get(key)!==origin||Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;
       const container=actor.closest(".place-scene")||sky;
+      if(!origin.classes?.includes("room-cat")&&container._trashDrop?.(e,"p-"+origin.id)){carriedItems.delete(key);renderPortableHand(actor);return;}
       const eater=foodTarget(container,origin.text,e.clientX,e.clientY);
       if(eater&&consumeFood(eater,origin.text,origin.id)){carriedItems.delete(key);renderPortableHand(actor);return;}
       const wearer=clothingOutfit(origin.text)&&clothingTarget(container,e.clientX,e.clientY);
@@ -693,7 +694,7 @@ function renderPlacedItem(container,item){
   dragPointer(el,{
     start:e=>{ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";el.style.opacity=".3";},
     move:e=>{if(ghost){ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";}},
-    end:e=>{clear();const eater=foodTarget(container,item.text,e.clientX,e.clientY);if(eater&&consumeFood(eater,item.text,item.id)){placedItems.delete(item.id);el.remove();return;}const wearer=clothingOutfit(item.text)&&clothingTarget(container,e.clientX,e.clientY);if(wearer&&dressActor(wearer,item.text)){placedItems.delete(item.id);el.remove();return;}const target=[...container.querySelectorAll(".world-player")].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));
+    end:e=>{clear();if(!item.classes?.includes("room-cat")&&container._trashDrop?.(e,"p-"+item.id)){placedItems.delete(item.id);el.remove();return;}const eater=foodTarget(container,item.text,e.clientX,e.clientY);if(eater&&consumeFood(eater,item.text,item.id)){placedItems.delete(item.id);el.remove();return;}const wearer=clothingOutfit(item.text)&&clothingTarget(container,e.clientX,e.clientY);if(wearer&&dressActor(wearer,item.text)){placedItems.delete(item.id);el.remove();return;}const target=[...container.querySelectorAll(".world-player")].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));
       if(target){const idx=freeHand(actorIndex(target));if(idx===null){portableFeedback("As duas mãos estão ocupadas!");return;}placedItems.delete(item.id);carriedItems.set(idx,item);el.remove();renderPortableHand(target);portableFeedback("Objeto na mão!");}
       else if(hit(e.clientX,e.clientY,container.getBoundingClientRect())){const r=container.getBoundingClientRect();item.x=clamp((e.clientX-r.left)/r.width,.02,.98);item.y=clamp((e.clientY-r.top)/r.height,.08,.94);el.style.left=item.x*100+"%";el.style.top=item.y*100+"%";}
     },cancel:clear
@@ -1171,7 +1172,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     extraReleases.push(dragPointer(el,{
       start:e=>{sx=e.clientX;sy=e.clientY;moved=false;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
       move:e=>{if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);el.style.opacity=".25";}ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";},
-      end:e=>{clear();if(!moved){use(activeActor);return;}const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target,edibleItems.has(el.textContent)?foodTarget(scene,el.textContent,e.clientX,e.clientY)===target:!clothingOutfit(el.textContent)||clothingTarget(scene,e.clientX,e.clientY)===target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
+      end:e=>{clear();if(!moved){use(activeActor);return;}if(!el.matches(".room-cat")&&scene._trashDrop?.(e,"p-"+el.dataset.sourceItem,el))return;const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target,edibleItems.has(el.textContent)?foodTarget(scene,el.textContent,e.clientX,e.clientY)===target:!clothingOutfit(el.textContent)||clothingTarget(scene,e.clientX,e.clientY)===target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
       cancel:clear
     }));
     el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use(activeActor);});
@@ -1188,6 +1189,17 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+place;
   let layout={};try{layout=visiting?JSON.parse(JSON.stringify(onlineSession.snapshot[cwVisit.owner]?.actors?.home?.layout||{})):JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
   const saveLayout=()=>{if(visiting)return;try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}if(privateHome&&currentUser&&db){const snapshot=JSON.parse(JSON.stringify(layout));set(ref(db,"users/"+currentUser.uid+"/homeLayout/"+place),snapshot).catch(e=>{console.error(e);feedback("Decoração salva neste aparelho; falha ao sincronizar.");});}};
+  if(isHouse){
+    const bin=document.createElement("div");bin.className="cw-trash-bin";bin.setAttribute("aria-label","Lixeira");bin.innerHTML='<div class="cw-trash-lid"></div><div class="cw-trash-body"><span>♡</span><i></i></div><div class="cw-trash-pedal"></div>';scene.append(bin);
+    const hide=o=>{o.hidden=true;o.style.setProperty("display","none","important");};
+    scene._trashDrop=(e,key,o)=>{
+      if(visiting||!key||!hit(e.clientX,e.clientY,bin.getBoundingClientRect())||o?.closest(".room-cat,.world-player,.cw-pet-art"))return false;
+      layout.discarded={...(layout.discarded||{}),[key]:true};if(o)hide(o);
+      scene.querySelectorAll("[data-source-item]").forEach(n=>{if("p-"+n.dataset.sourceItem===key)hide(n);});
+      bin.classList.add("open");setTimeout(()=>bin.classList.remove("open"),450);saveLayout();feedback("Objeto descartado!");return true;
+    };
+    scene.querySelectorAll("[data-source-item]").forEach(o=>{if(layout.discarded?.["p-"+o.dataset.sourceItem]&&!o.matches(".room-cat"))hide(o);});
+  }else scene._trashDrop=null;
   $("place-overlay").classList.remove("hidden");
   resizeRoomContents();
   if(tableLamp){
@@ -1215,6 +1227,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   }
   scene.querySelectorAll("[data-message]").forEach((object,index)=>{
     if(object.classList.contains("room-pickable")||object.matches(".room-window"))return;
+    if(layout.discarded?.["f-"+index]){object.hidden=true;object.style.setProperty("display","none","important");return;}
     object.setAttribute("role","button");object.setAttribute("tabindex","0");
     object.style.touchAction="none";
     let pointer=null,startX=0,startY=0,x=0,y=0,baseX=0,baseY=0,moved=false,bounds=null;
@@ -1249,7 +1262,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const endDrag=event=>{
       if(pointer!==event.pointerId)return;
       pointer=null;object.classList.remove("room-dragging");object.style.zIndex="";
-      if(event.type==="pointerup"){if(!moved){if(!isHouse||!decorating)interact();}else {layout[index]=[x/Math.max(1,scene.clientWidth),y/Math.max(1,scene.clientHeight)];saveLayout();$("place-feedback").textContent="✨ Objeto movido e salvo neste aparelho!";}}
+      if(event.type==="pointerup"){if(!moved){if(!isHouse||!decorating)interact();}else {if(scene._trashDrop?.(event,"f-"+index,object))return;layout[index]=[x/Math.max(1,scene.clientWidth),y/Math.max(1,scene.clientHeight)];saveLayout();$("place-feedback").textContent="✨ Objeto movido e salvo neste aparelho!";}}
       else {x=baseX;y=baseY;render();}
     };
     for(const type of ["pointerup","pointercancel","lostpointercapture"])object.addEventListener(type,endDrag);
@@ -1468,7 +1481,7 @@ async function cwCheckVisits(){const session=onlineSession;if(!session)return;co
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
 setInterval(()=>{if(onlineSession)cwCheckVisits();},1000);
 
-function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const home=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home;if(!home)return;const layout=home.positions||home.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";});scene._syncTableLamp?.();const lamp=scene.querySelector(".luna-table-lamp");if(lamp&&typeof home.lampLit==="boolean"){lamp.classList.toggle("lit",home.lampLit);lamp.setAttribute("aria-pressed",String(home.lampLit));}}
+function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const home=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home;if(!home)return;const layout=home.positions||home.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(home.layout?.discarded?.["f-"+i]){o.hidden=true;o.style.setProperty("display","none","important");return;}const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";});scene._syncTableLamp?.();const lamp=scene.querySelector(".luna-table-lamp");if(lamp&&typeof home.lampLit==="boolean"){lamp.classList.toggle("lit",home.lampLit);lamp.setAttribute("aria-pressed",String(home.lampLit));}}
 const cwLampSeen=new Set();function cwApplyLampRequests(){const own=cwOwnHome();if(!own)return;for(const [uid,record] of Object.entries(onlineSession.snapshot||{})){const v=record?.actors?.visit,q=v?.lampRequest;if(!q||v.place!==own||v.owner!==onlineSession.uid||cwGrants[uid]!==v.token||typeof q.lit!=="boolean"||cwLampSeen.has(uid+q.id))continue;cwLampSeen.add(uid+q.id);const lamp=$("place-scene").querySelector(".luna-table-lamp");if(lamp&&lamp.classList.contains("lit")!==q.lit)lamp.dispatchEvent(new MouseEvent("click",{detail:0}));}}
 
 function cwVisitEndedToast(){const root=document.fullscreenElement||document.webkitFullscreenElement||$("world-screen");root.querySelector(".cw-visit-ended-toast")?.remove();const note=document.createElement("div");note.className="cw-visit-ended-toast";note.setAttribute("role","status");note.textContent="A visita terminou. Você voltou à rua.";note.style.cssText="position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff6e7;color:#665579;border:2px solid white;border-radius:18px;padding:12px 20px;box-shadow:0 4px 18px #0002;font-size:14px;text-align:center;pointer-events:none;max-width:85vw";root.append(note);setTimeout(()=>note.remove(),3500);}
