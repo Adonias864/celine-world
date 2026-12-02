@@ -1230,3 +1230,19 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 #world-screen .place-panel:has(.cw-bathroom){overflow-x:auto!important;min-width:0;max-width:100%}
 #world-screen .place-scene:has(.cw-bathroom){width:130%!important;max-width:none!important;align-self:flex-start;flex-shrink:0!important}
+
+/* v147 house extension and refined bathroom */
+#world-screen .place-panel:has(.cw-wide-house){overflow-x:auto!important;min-width:0!important;max-width:100%!important}
+#world-screen .place-scene.cw-wide-house{width:125%!important;max-width:none!important;align-self:flex-start;flex-shrink:0!important}
+#world-screen .place-scene.cw-wide-house:has(.cw-bathroom){width:130%!important}
+#world-screen .cw-wide-house .cw-hygiene-entry{position:absolute;top:auto;bottom:12%;right:3%;width:clamp(65px,9vw,110px);height:clamp(110px,34vh,220px);z-index:18;scale:none}
+#world-screen .cw-hygiene-entry .cw-bath-door{height:100%;width:100%;border:5px solid #b68c72;border-bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#b6d8cf,#e0f0e9 14%,#d1e9e1 85%,#a9c9bf)}
+#world-screen .cw-hygiene-entry small{top:15%;font-size:clamp(10px,1.4vw,15px);color:#526f68;z-index:2}
+#world-screen .cw-bathroom .cw-bath-toilet{left:10%;bottom:16%;width:10%;height:23%;max-width:100px}
+#world-screen .cw-bathroom .cw-bath-sink{left:42%;bottom:19%;width:15%;height:22%;max-width:155px;background:linear-gradient(90deg,#d2a58a,#f1d6bf 12% 88%,#d2a58a);border-radius:9px}
+#world-screen .cw-bathroom .cw-bath-mirror{left:43%;top:22%;width:13%;height:23%;max-width:140px}
+#world-screen .cw-bathroom .cw-bath-shower{left:72%;right:auto;top:auto;bottom:13%;width:18%;height:55%;border:3px solid #9bbdc6;border-radius:12px;background:linear-gradient(125deg,#dff5f6a0,#f9ffff45 40%,#b6dbe344);z-index:3}
+#world-screen .cw-bathroom.cw-bathing .cw-bath-shower{z-index:8;background:linear-gradient(115deg,#c3e7ec55 0 22%,#fff7 23% 25%,#d9f4f655 26% 70%,#fff6 71% 73%,#b3dce75c 74%);pointer-events:none}
+#world-screen .cw-bathroom.cw-bathing .world-player{z-index:5!important;bottom:17%!important}
+#world-screen .cw-bathroom .cw-bath-fx{z-index:9;pointer-events:none}
+#world-screen .cw-bathroom .cw-bath-wall{background:linear-gradient(0deg,#b4d7d1 0 10%,transparent 10%),repeating-linear-gradient(0deg,transparent 0 31px,#ffffffb0 32px 34px),repeating-linear-gradient(90deg,#e5f3ef 0 31px,#ffffffb0 32px 34px)}
