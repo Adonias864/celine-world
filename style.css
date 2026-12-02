@@ -1290,3 +1290,5 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 #world-screen .place-scene.cw-wide-house.cw-lights-off::after{opacity:.23}
 
 .cw-decorating .cw-trash-bin{pointer-events:auto;touch-action:none;cursor:grab}.cw-decorating .cw-trash-bin:active{cursor:grabbing;z-index:30}
+
+#world-screen .place-overlay > .cw-decor-toggle{position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);right:calc(env(safe-area-inset-right,0px) + 16px);z-index:100;pointer-events:auto}
