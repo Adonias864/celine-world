@@ -1033,3 +1033,8 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-pet-art[data-breed^="cat"] .pet-tail:before{content:"";position:absolute;inset:0;background:var(--ear);clip-path:path("M 15 25 C 5 26 0 18 1 10 C 2 2 8 0 10 4 C 11 7 6 8 6 13 C 6 19 10 20 15 19 Z")}
 .pet-moving .cw-pet-art[data-breed^="cat"] .pet-tail{animation:cw-kitten-tail-sway .48s ease-in-out infinite alternate}
 @keyframes cw-kitten-tail-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+
+/* v105: visible front paws below kitten head */
+.cw-pet-art[data-breed^="cat"] .pet-paws{left:10px;width:34px;height:12px;bottom:0;z-index:4;pointer-events:none}
+.cw-pet-art[data-breed^="cat"] .pet-paws:before,.cw-pet-art[data-breed^="cat"] .pet-paws:after{width:9px;height:12px;box-sizing:border-box;border:1px solid var(--ear);border-bottom-width:2px;background:var(--fur);border-radius:5px;transform-origin:50% 2px}
+.cw-pet-art[data-breed^="cat"] .pet-paws:after{right:3px;left:auto}
