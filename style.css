@@ -1278,3 +1278,7 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 .cw-bath-exit:before{content:"";position:absolute;left:17%;right:17%;top:12%;height:34%;border:3px solid #f7edce;border-radius:48% 48% 5px 5px;background:linear-gradient(90deg,transparent 46%,#fff4dc 47% 53%,transparent 54%),linear-gradient(#a9ddec,#e5f5db)}
 .cw-bath-exit span{position:absolute;top:52%;left:15%;right:15%;font-size:clamp(9px,1.3vw,12px);font-weight:800;background:#fff3d9;color:#64816a;border:1px solid #c5a27b;border-radius:4px}
 .cw-bath-exit i{position:absolute;right:10%;top:65%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff0b3,#ac7937)}
+
+/* Bathroom door meets the back wall/floor seam. */
+#world-screen .cw-bathroom .cw-bath-exit{bottom:30%!important;right:5%!important;height:51%!important;max-height:190px;box-sizing:border-box}
+#world-screen .place-panel:has(.cw-wide-house){overflow-anchor:none;scroll-behavior:auto!important;scroll-snap-type:none!important}
