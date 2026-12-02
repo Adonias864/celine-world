@@ -1169,3 +1169,11 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 /* v128 keep residential facades unobstructed */
 .world-sky:has(.cw-residential-plots:not([hidden])) .world-town .town-tree{display:none!important}
+
+/* v130 anchor every residential illustration to the town ground line */
+.cw-residential-lot,.cw-residential-lot:has(.cw-owner-tag),.cw-residential-lot:has(.cw-vacant-art){bottom:120px;height:205px;padding:0;background:none;justify-content:flex-end;overflow:visible}
+.cw-residential-lot .cw-vacant-art,.cw-residential-lot .cw-lot-illustration{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);height:160px}
+.cw-residential-lot .cw-vacant-art{width:240px}.cw-residential-lot .cw-lot-illustration{width:190px}
+.cw-residential-lot:has(.cw-vacant-art) strong{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap}
+.cw-residential-lot .cw-owner-tag{bottom:157px}
+.cw-residential-lot::after,.cw-residential-lot:first-child::before{bottom:0}
