@@ -864,3 +864,5 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 #world-screen .world-town #cw-bench-1,#world-screen .world-town #cw-bench-2{width:132px;height:48px}
 #world-screen .world-town .cw-city-bench:before{height:13px;bottom:7px}
 #world-screen .world-town .cw-city-bench:after{height:13px;width:7px;box-shadow:107px 0 #92735c}
+
+.cw-exp-shelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;top:8%;width:46%}.cw-exp-shelves strong{grid-column:1/-1}.cw-exp-shelves [data-food]{width:100%;height:clamp(24px,8vh,42px);font-size:clamp(16px,4vh,28px);padding:0}.cw-exp-shelves [data-food]:before,.cw-exp-shelves [data-food]:after{display:none!important}.cw-exp-cart{font-size:clamp(14px,4vh,24px)}
