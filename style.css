@@ -889,3 +889,18 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="park"] .cw-exp-seesaw button{position:absolute;top:25%;width:27%;height:22%;padding:0;background:#f2a5bc;border:2px solid #cf829e}
 .place-scene[data-place="park"] .cw-exp-seesaw button:first-of-type{left:0}.place-scene[data-place="park"] .cw-exp-seesaw button:last-of-type{right:0}
 .place-scene[data-place="park"] .cw-exp-sandbox{right:36%;bottom:4%;width:23%;height:19%;border:5px solid #d5a77c;border-radius:45%;background:#f9e2a8!important;box-shadow:0 3px #b98b63;padding:0}
+
+
+/* Park entrance: open garden arch, original pastel illustration */
+.place-scene[data-place="park"] .cw-street-door,.cw-town-park .park-portal{position:absolute;right:2%;left:auto;bottom:12%;width:clamp(62px,12%,120px);height:40%;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;z-index:5;isolation:isolate}
+.place-scene[data-place="park"] .cw-street-door:before,.cw-town-park .park-portal:before{content:"";position:absolute;inset:0 9% 0;border:clamp(7px,1.4vw,13px) solid #e5a3ad;border-bottom:0;border-radius:48% 48% 5px 5px / 30% 30% 5px 5px;background:transparent;box-shadow:inset 3px 0 #fff0d8,3px 0 #b97e8d;z-index:1}
+.place-scene[data-place="park"] .cw-street-door:after,.cw-town-park .park-portal:after{content:"";position:absolute;bottom:-4%;left:8%;right:8%;height:17%;border-radius:50%;background:#e9cda2;box-shadow:0 3px #c6ac82;z-index:-1}
+.place-scene[data-place="park"] .cw-street-door span,.cw-town-park .park-portal strong{position:absolute;top:3%;left:9%;right:9%;width:82%;margin:0;padding:3px 0;border:2px solid #bc9476;border-radius:10px;background:#fff2cf;color:#627d63;font-size:clamp(8px,1.3vw,13px);letter-spacing:.5px;text-align:center;box-shadow:0 2px #b28d73;z-index:4}
+.place-scene[data-place="park"] .cw-street-door i{display:none}
+.park-gate-leaf{position:absolute;bottom:2%;width:26%;height:43%;border:3px solid #8db5a2;border-radius:9px 9px 2px 2px;background:repeating-linear-gradient(90deg,#d8eee1 0 5px,#92bca8 5px 8px);box-shadow:0 2px #729c87;z-index:2}
+.park-gate-leaf.left{left:0;transform:skewY(-12deg)}.park-gate-leaf.right{right:0;transform:skewY(12deg)}
+.park-gate-bush{position:absolute;bottom:-3%;left:-17%;width:29%;height:22%;border-radius:55% 55% 25% 25%;background:#85bf88;box-shadow:9px -5px #a6d49a,7px 3px #6ea779;z-index:3;pointer-events:none}
+.cw-town-park{border:0!important;background:transparent!important;box-shadow:none!important}
+.cw-town-park .park-portal{left:28%;right:auto;bottom:0;width:44%;height:75%}
+.cw-town-park .park-portal strong{font-size:14px}
+.cw-town-park .park-fence{pointer-events:none}
