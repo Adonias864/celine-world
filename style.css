@@ -980,3 +980,7 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="pets"] .cw-street-door{right:2%;left:auto;bottom:12%;width:11%;height:46%}
 .place-scene[data-place="pets"] .petshop-rug{left:23%;width:32%}
 .place-scene[data-place="pets"] .room-wall:after{content:"";position:absolute;right:0;top:0;bottom:0;width:15%;background:#f9dfc6;border-left:3px solid #e8c7aa;pointer-events:none}
+
+/* v101: align pet shop door threshold with wall-floor seam */
+.place-scene[data-place="pets"] .cw-street-door{bottom:31%;right:2%;height:46%}
+.place-scene[data-place="pets"] .cw-street-door:after{bottom:-3px;height:5px}
