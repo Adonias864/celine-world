@@ -1186,3 +1186,6 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 .cw-residential-lot .cw-vacant-art,.cw-residential-lot .cw-lot-illustration{bottom:0;display:block;object-position:center bottom}
 .cw-residential-lot{bottom:120px!important}
 .cw-residential-lot:has(.cw-owner-tag){background:linear-gradient(transparent 88%,#b5dca7 88%)!important}
+
+/* v135 smooth over variable packet intervals; rides use local frame animation */
+.world-sky .cw-online-actor,.place-scene .cw-online-actor{transition:left .24s linear,bottom .24s linear!important}.place-scene .cw-online-actor[data-remote-ride]{transition:none!important}
