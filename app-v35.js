@@ -1,5 +1,5 @@
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular} from "./assets/modular-renderer-v35.js?v=151";
+import {mountModular} from "./assets/modular-renderer-v35.js?v=178";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "celine-world-demo-v1";
 const defaults = { skin:"#f4c49e", hair:"Longo", hairColor:"#76503f", outfit:"Casual", name:"Luna", age:"Criança" };
 const ageProfiles={"Bebê":{key:"baby",height:92},"Criança":{key:"child",height:145},"Adolescente":{key:"teen",height:158},"Adulto":{key:"adult",height:175},"Idoso":{key:"elder",height:166}};
-function ageProfile(character){return ageProfiles[character.age]||ageProfiles["Criança"];}
+function ageProfile(character){if(character.customV1)return ageProfiles["Criança"];return ageProfiles[character.age]||ageProfiles["Criança"];}
 const palettes = {
   skin:["#f4c49e","#e7ad83","#c9825f","#8f563e","#f7d6bd","#6f4438"],
   hair:["#76503f","#302637","#d99a42","#e6c5a0","#c65c67","#8c78bd"],
@@ -58,7 +58,7 @@ function showStudio(){
 function showWelcome(){ $("studio-screen").classList.add("hidden"); $("welcome-screen").classList.remove("hidden"); }
 function newCharacter(){
   if(characters.length>=5)return gameAlert("Você já criou os 5 personagens disponíveis!");
-  creating=true; selected=characters.length; current={...defaults,name:"Personagem "+(characters.length+1)};
+  creating=true; selected=characters.length; current={...defaults,model:"modular-v2",sex:"F",eyeStyle:"Original",customV1:true,age:"Criança",name:"Personagem "+(characters.length+1)};
   $("editor-heading").textContent="Novo personagem"; fillEditor(); renderSlots();
 }
 function selectCharacter(index){
@@ -69,29 +69,18 @@ function selectCharacter(index){
 const wardrobePanel=document.createElement("section");
 wardrobePanel.className="custom-group";wardrobePanel.id="modular-wardrobe";wardrobePanel.style.cssText="padding:12px;border:1px solid #efdde9;border-radius:14px;max-height:320px;overflow:auto";
 $("outfit-options").parentElement.after(wardrobePanel);
-function renderWardrobe(){
- wardrobePanel.replaceChildren();
- wardrobePanel.hidden=current.model!=="modular-v2";
- if(wardrobePanel.hidden)return;
- const heading=document.createElement("strong");heading.textContent="♡ Guarda-roupa modular";wardrobePanel.append(heading);
- if(!wardrobe.length){const p=document.createElement("p");p.className="tiny-note";p.textContent="As novas peças publicadas aparecerão aqui.";wardrobePanel.append(p);return;}
- for(const part of [...new Set(wardrobe.map(v=>v.part))]){
-  const options=wardrobe.filter(v=>v.part===part);
-  const label=document.createElement("label");label.className="field-label";label.textContent=options[0].category+" · "+(options[0].geometry.label||part.replaceAll("_"," "));
-  const sel=document.createElement("select");sel.style.cssText="width:100%;padding:8px;border:1px solid #eadde9;border-radius:9px";
-  sel.setAttribute("aria-label",label.textContent);
-  const original=document.createElement("option");original.value="";original.textContent="Original";sel.append(original);
-  options.forEach(v=>{const o=document.createElement("option");o.value=v.id;o.textContent=v.name;sel.append(o)});
-  sel.value=current.wardrobe?.[part]||"";
-  sel.onchange=()=>{current.wardrobe={...current.wardrobe};if(sel.value)current.wardrobe[part]=sel.value;else delete current.wardrobe[part];updatePreview();};
-  label.append(sel);wardrobePanel.append(label);
- }
-}
+const cwClothingGroups=[["Camisas",["camisa"]],["Calças",["calca_cintura","calca_perna_esquerda","calca_perna_direita"]],["Sapatos",["sapato_esquerdo","sapato_direito"]],["Cabelo",["cabelo_tras","cabelo_frente"]],["Acessórios",["flor"]]];
+function cwGroupOptions(keys){return [...new Set(wardrobe.filter(v=>v.part===keys[0]).map(v=>v.name))].filter(name=>keys.every(k=>wardrobe.some(v=>v.part===k&&v.name===name)));}
+function cwGroupPick(c,keys,name){c.wardrobe={...c.wardrobe};for(const k of keys){const v=wardrobe.find(v=>v.part===k&&v.name===name);if(v)c.wardrobe[k]=v.id;else delete c.wardrobe[k];}}
+function cwGroupValue(c,keys){return cwGroupOptions(keys).find(name=>keys.every(k=>wardrobe.some(v=>v.part===k&&v.name===name&&v.id===c.wardrobe?.[k])))||"";}
+function cwGroupControls(root,c,refresh){for(const [title,keys] of cwClothingGroups){const label=document.createElement("label");label.className="field-label";label.textContent=title;const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;border:1px solid #eadde9;border-radius:12px;background:#fff";for(const name of ["",...cwGroupOptions(keys)]){const o=document.createElement("option");o.value=name;o.textContent=name||"Original";sel.append(o);}sel.value=cwGroupValue(c,keys);sel.onchange=()=>{cwGroupPick(c,keys,sel.value);refresh();};label.append(sel);root.append(label);}}
+function renderWardrobe(){wardrobePanel.replaceChildren();wardrobePanel.hidden=current.model!=="modular-v2";if(wardrobePanel.hidden)return;const heading=document.createElement("strong");heading.textContent="♡ Roupas e acessórios";wardrobePanel.append(heading);cwGroupControls(wardrobePanel,current,updatePreview);}
 wardrobeReady.then(()=>renderWardrobe());
 function fillEditor(){
   $("character-name").value=current.name||"";
+  $("sex-options").parentElement.hidden=false;renderChoices("sex-options",["M","F"],current.sex||"F",v=>{current.sex=v;current.customV1=true;current.hair=v==="M"?"Curto":"Longo";fillEditor();});renderChoices("eye-options",["Original","Redondos","Ovais","Pequenos"],current.eyeStyle||"Original",v=>{current.eyeStyle=v;current.customV1=true;updatePreview();});
   renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
-  renderChoices("age-options",Object.keys(ageProfiles),current.age||"Criança",v=>{current.age=v;updatePreview();});
+  $("age-options").parentElement.hidden=!!current.customV1;$("model-options").parentElement.hidden=!!current.customV1;$("outfit-options").parentElement.hidden=current.model==="modular-v2";
   renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
   renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{current.hairColor=v;updatePreview();});
   renderChoices("hair-options",["Curto","Longo","Cacheado","Coque"],current.hair,v=>{current.hair=v;updatePreview();});
@@ -797,18 +786,7 @@ function openRoomWardrobe(actor,place){
   if(character.model!=="modular-v2"){message.textContent="Escolha o modelo Modular no estúdio para usar estas peças.";save.disabled=true;return;}
   refresh();
   if(!wardrobe.length){message.textContent="Nenhuma peça nova publicada. O visual original está disponível.";return;}
-  for(const part of [...new Set(wardrobe.map(v=>v.part))]){
-   const variants=wardrobe.filter(v=>v.part===part);
-   const label=document.createElement("label");label.className="field-label";label.textContent=variants[0].geometry.label||part.replaceAll("_"," ");
-   const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;overflow-x:auto;padding:3px;flex-shrink:0";
-   const make=(id,name,image,hue)=>{
-    const b=document.createElement("button");b.type="button";b.style.cssText="flex:0 0 76px;min-height:64px;border:2px solid #eadbe8;border-radius:10px;background:white;color:#594669;font-size:10px;padding:4px;display:grid;place-items:center;gap:3px";
-    b.setAttribute("aria-pressed",String((draft.wardrobe[part]||"")===id));if(b.getAttribute("aria-pressed")==="true")b.style.borderColor="#d86eae";
-    if(image){const im=document.createElement("img");im.src=image;im.alt="";im.style.cssText="width:42px;height:38px;object-fit:contain";if(Number.isFinite(hue))im.style.filter="hue-rotate("+hue+"deg)";b.append(im);}
-    const span=document.createElement("span");span.textContent=name;b.append(span);b.onclick=()=>{if(id)draft.wardrobe[part]=id;else delete draft.wardrobe[part];refresh();for(const item of row.children){item.style.borderColor="#eadbe8";item.setAttribute("aria-pressed","false");}b.style.borderColor="#d86eae";b.setAttribute("aria-pressed","true");};row.append(b);
-   };
-   make("","Original");variants.forEach(v=>make(v.id,v.name,v.image,v.hue));choices.append(label,row);
-  }
+  cwGroupControls(choices,draft,refresh);
  }
  cancel.onclick=closeRoomWardrobe;
  save.onclick=async()=>{save.disabled=true;const previous=characters[index];const next={...previous,wardrobe:{...draft.wardrobe}};characters[index]=next;
@@ -1476,7 +1454,7 @@ const onlineButton=document.createElement("button");onlineButton.className="butt
 const onlineStatus=document.createElement("span");onlineStatus.className="cw-online-status";onlineStatus.hidden=true;document.querySelector(".world-topline").append(onlineStatus);
 function clearOnlineActors(){for(const actor of onlineActors.values()){actor._remoteSleepEffect?.remove();actor.remove();}onlineActors.clear();}
 function stopOnline(){if(cwVisit?.entered)closePlace();cwVisit=null;cwGrants={};cwHomePlace="";const session=onlineSession;onlineSession=null;onlineStatus.hidden=true;clearOnlineActors();if(!session)return;clearInterval(session.timer);session.unsubscribe?.();session.connection?.();set(session.node,null).then(()=>session.disconnect?.cancel()).catch(console.error);}
-function publicAppearance(c){const out={};for(const key of ["name","age","skin","hair","hairColor","outfit","model"])if(typeof c[key]==="string")out[key]=c[key].slice(0,40);if(c.wardrobe&&typeof c.wardrobe==="object")out.wardrobe=Object.fromEntries(Object.entries(c.wardrobe).filter(([k,v])=>typeof v==="string").slice(0,30));return out;}
+function publicAppearance(c){const out={};for(const key of ["name","age","skin","hair","hairColor","outfit","model","sex","eyeStyle"])if(typeof c[key]==="string")out[key]=c[key].slice(0,40);if(c.customV1)out.customV1=true;if(c.wardrobe&&typeof c.wardrobe==="object")out.wardrobe=Object.fromEntries(Object.entries(c.wardrobe).filter(([k,v])=>typeof v==="string").slice(0,30));return out;}
 function cwAlignSofa(actor,sofa,slot,host){
  const b=host.getBoundingClientRect(),r=sofa.getBoundingClientRect(),sx=b.width/Math.max(1,host.clientWidth),sy=b.height/Math.max(1,host.clientHeight);
  const x=r.left+r.width*(slot===0?.25:.75),y=sofa.querySelector("i")?.getBoundingClientRect().bottom??(r.top+r.height*.6);
