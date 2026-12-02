@@ -971,3 +971,12 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .petshop-care-sign+.cw-exp-petcare small{font-size:clamp(8px,1vw,11px)}
 .petshop-rug{position:absolute;left:28%;bottom:2%;width:36%;height:13%;border-radius:50%;background:#f4b5bd;border:4px solid #ffe1d9;box-shadow:0 2px #bd8d88;pointer-events:none}
 .place-scene[data-place="pets"] .cw-street-door{right:2%;bottom:2%;height:24%;width:8%}
+
+/* v100: reserve a dedicated right-hand entrance bay in the pet shop */
+.place-scene[data-place="pets"] .cw-exp-petpens{left:2%;width:57%}
+.place-scene[data-place="pets"] .petshop-supply{left:62%;right:auto;width:20%}
+.place-scene[data-place="pets"] .petshop-care-sign{left:62%;right:auto;width:20%}
+.place-scene[data-place="pets"] .cw-exp-petcare{left:62%;right:auto;width:20%}
+.place-scene[data-place="pets"] .cw-street-door{right:2%;left:auto;bottom:12%;width:11%;height:46%}
+.place-scene[data-place="pets"] .petshop-rug{left:23%;width:32%}
+.place-scene[data-place="pets"] .room-wall:after{content:"";position:absolute;right:0;top:0;bottom:0;width:15%;background:#f9dfc6;border-left:3px solid #e8c7aa;pointer-events:none}
