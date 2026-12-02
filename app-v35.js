@@ -1072,7 +1072,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;if(bathKey)window.removeEventListener("keydown",bathKey);bathKey=null;
       stopHygiene();
       if(bathActor&&previous){bathActor.style.cssText=previous.style;bathActor.className=previous.className;bathActor.dataset.emotion=previous.emotion;scene.append(bathActor);}
-      const returning=bathActor;const wasOpen=!!bath;bath?.remove();bath=null;bathActor=null;previous=null;if(onlineSession)renderOnline();
+      const returning=bathActor;const wasOpen=!!bath;bath?._toiletObserver?.disconnect();bath?.remove();bath=null;bathActor=null;previous=null;if(onlineSession)renderOnline();
       if(wasOpen&&returning&&scene.contains(returning)){
         const placeReturning=()=>{
           if(!returning.isConnected||bath||$("place-overlay").classList.contains("hidden"))return;
@@ -1100,6 +1100,8 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       bath.classList.toggle("cw-toilet-dirty",toiletDirty);scene.append(bath);bath.append(bathActor);if(onlineSession)renderOnline();const bathViewport=scene.closest(".place-panel");requestAnimationFrame(()=>{bathViewport.scrollLeft=bathViewport.scrollWidth-bathViewport.clientWidth;});
       bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
       bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
+      const sizeToilet=()=>{if(!bath||!bathActor)return;const bounds=bath.getBoundingClientRect(),sy=bounds.height/Math.max(1,bath.clientHeight);const actorScale=parseFloat(getComputedStyle(bathActor).scale)||1;const standingHeight=bathActor.offsetHeight*.78*actorScale;const toilet=bath.querySelector(".cw-bath-toilet");if(!toilet||!standingHeight||!sy)return;const height=standingHeight*.62;toilet.style.setProperty("height",height+"px","important");toilet.style.setProperty("width",height*.78+"px","important");toilet.style.setProperty("max-width","none","important");};
+      sizeToilet();requestAnimationFrame(sizeToilet);const toiletObserver=new ResizeObserver(sizeToilet);toiletObserver.observe(bath);toiletObserver.observe(bathActor);bath._toiletObserver=toiletObserver;
       const moveActor=x=>bathActor.style.setProperty("left",Math.max(5,Math.min(96,x))+"%","important");
       let bathDrag=null,bathPan=null;
       bath.addEventListener("pointerdown",e=>{
