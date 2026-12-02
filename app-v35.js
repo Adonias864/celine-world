@@ -365,6 +365,7 @@ immersiveStyle.textContent += `
 #world-screen .world-topline .world-actions,#world-screen .world-topline button,#world-screen .world-topline select{pointer-events:auto}
 #world-screen .world-viewport{flex:1 1 100%;height:100%!important}
 `;
+immersiveStyle.textContent += `#world-screen .world-viewport{min-width:0!important;max-width:100%!important;overflow-x:auto!important;scroll-behavior:auto!important}#world-screen .place-panel:has(.place-scene[data-place="park"]){min-width:0!important;max-width:100%!important;overflow-x:auto!important;scroll-behavior:auto!important}#world-screen .place-scene[data-place="park"]{align-self:flex-start;flex-shrink:0!important}`;
 document.head.append(immersiveStyle);
 const scaledRoom=$("place-scene");
 function resizeRoomContents(){
@@ -459,14 +460,14 @@ function dragPointer(el,{start,move,end,cancel}){
   const stopEdge=()=>{if(edgeFrame!==null)cancelAnimationFrame(edgeFrame);edgeFrame=null;edgeLast=null;edgeEvent=null;};
   const edgeTick=now=>{
     edgeFrame=null;if(id===null||!edgeEvent||!el.isConnected)return;
-    const viewport=el.closest("#world-viewport");
-    if(!viewport||!$("place-overlay").classList.contains("hidden")||$("world-screen").classList.contains("hidden"))return;
+    const street=el.closest("#world-viewport"),park=el.closest('.place-scene[data-place="park"]');const viewport=street||park?.closest(".place-panel");
+    if(!viewport||(street&&!$("place-overlay").classList.contains("hidden"))||$("world-screen").classList.contains("hidden"))return;
     const r=viewport.getBoundingClientRect(),zone=Math.min(85,r.width*.25),x=edgeEvent.clientX;
     const strength=x<r.left+zone?-clamp((r.left+zone-x)/zone,0,1):x>r.right-zone?clamp((x-r.right+zone)/zone,0,1):0;
     const dt=edgeLast===null?16:Math.min(32,now-edgeLast);edgeLast=now;
     if(strength){
       const before=viewport.scrollLeft;
-      viewport.scrollLeft=before+Math.sign(strength)*Math.pow(Math.abs(strength),1.5)*.65*dt;
+      viewport.scrollLeft=before+Math.sign(strength)*Math.max(1,Math.pow(Math.abs(strength),1.5)*.85*dt);
       if(viewport.scrollLeft!==before){move(edgeEvent);animateWalk();}
     }
     edgeFrame=requestAnimationFrame(edgeTick);
@@ -478,7 +479,7 @@ function dragPointer(el,{start,move,end,cancel}){
   el.addEventListener("pointermove",e=>{
     if(e.pointerId!==id)return;
     e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;if(isActor&&!tapMoved)return;move(e);
-    if(isActor&&el.closest("#world-viewport")){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
+    if(isActor&&el.closest('#world-viewport,.place-scene[data-place="park"]')){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
     if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
       lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
       clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);
