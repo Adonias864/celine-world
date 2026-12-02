@@ -1038,3 +1038,11 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-pet-art[data-breed^="cat"] .pet-paws{left:10px;width:34px;height:12px;bottom:0;z-index:4;pointer-events:none}
 .cw-pet-art[data-breed^="cat"] .pet-paws:before,.cw-pet-art[data-breed^="cat"] .pet-paws:after{width:9px;height:12px;box-sizing:border-box;border:1px solid var(--ear);border-bottom-width:2px;background:var(--fur);border-radius:5px;transform-origin:50% 2px}
 .cw-pet-art[data-breed^="cat"] .pet-paws:after{right:3px;left:auto}
+
+/* v106 two hands and carried pets */
+.world-player .room-held[data-hand="left"]{left:-9px!important;right:auto!important;z-index:15}
+.world-player .room-held[data-hand="right"]{right:-9px!important;left:auto!important;z-index:15}
+.cw-follow-pet.pet-in-arms{z-index:90!important;transition:none!important}
+.cw-follow-pet.pet-in-arms .cw-pet-art{rotate:-8deg}
+.cw-follow-pet.pet-in-arms .pet-paws{animation:none!important}
+.cw-pet-menu{z-index:100!important;display:flex;gap:4px}
