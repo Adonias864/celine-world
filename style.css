@@ -1046,3 +1046,11 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-follow-pet.pet-in-arms .cw-pet-art{rotate:-8deg}
 .cw-follow-pet.pet-in-arms .pet-paws{animation:none!important}
 .cw-pet-menu{z-index:100!important;display:flex;gap:4px}
+
+/* v108 consistent street pet proportions */
+.world-sky .cw-follow-pet{width:48px!important;height:38px!important;transform-origin:bottom center;transform:scale(var(--street-pet-scale,1));}
+.world-sky .cw-follow-pet[data-kind="cat"]{--street-pet-scale:.76}
+.world-sky .cw-follow-pet[data-kind="dog"]{--street-pet-scale:.94}
+.world-sky .cw-follow-pet.pet-in-arms{transform-origin:center center}
+.world-sky .cw-follow-pet .cw-pet-art{width:48px!important;height:38px!important;max-width:none!important;max-height:none!important}
+.world-sky .cw-follow-pet,.world-sky .world-player,.world-sky .portable-ground{-webkit-text-size-adjust:none;text-size-adjust:none}
