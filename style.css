@@ -1081,3 +1081,36 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-home-friend{position:absolute;bottom:10%;width:170px;height:235px;pointer-events:none;z-index:1;transform-origin:bottom center}.cw-home-friend.friend-a{left:15%;rotate:-8deg}.cw-home-friend.friend-b{right:15%;rotate:8deg}.cw-home-friend .hero-avatar{position:absolute;left:50%;bottom:0;top:auto;transform:translateX(-50%) scale(.8);transform-origin:bottom center}.friend-b .avatar-hair{background:#6b493d}.friend-b .avatar-body{background:#78b8e8}.friend-b .avatar-face{background:#c68d68}
 .cw-home-bottom{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.15em;font-weight:900;color:#6c8d71}
 @media(max-width:650px){#welcome-screen:not(.hidden){min-height: min(650px,78svh);border-radius:23px;padding-bottom:95px}.cw-home-friend{scale:.48;bottom:7%}.cw-home-friend.friend-a{left:-34px}.cw-home-friend.friend-b{right:-34px}.cw-home-house{bottom:13%}.cw-home-tree{scale:.65;bottom:12%}.cw-home-sun{width:55px}.cw-home-bottom{font-size:9px}}
+
+/* v111 polished character studio */
+#studio-screen{padding:24px 0 35px;min-width:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#studio-screen .section-heading{background:linear-gradient(115deg,#e0f5fb,#f5e4fa 70%,#ffe8ef);border:3px solid white;border-radius:25px;padding:clamp(14px,3vw,26px);box-shadow:0 5px 0 #e0dce9;gap:15px;flex-wrap:wrap}
+#studio-screen .section-heading h2{font-size:clamp(23px,3vw,34px);line-height:1.15;color:#594c78;letter-spacing:-.03em}
+#studio-screen .section-heading p{color:#736b85;line-height:1.4}
+#studio-screen .studio-heading-actions{align-items:center;gap:10px}
+#studio-screen #enter-world{background:linear-gradient(#7bd8b5,#4bbd9c);color:#164f48;border:2px solid white;border-radius:18px;box-shadow:0 4px #329e85;font-size:clamp(13px,1.6vw,16px);font-weight:900;padding:12px 19px}
+#studio-screen .studio-layout{grid-template-columns:minmax(235px,290px) minmax(0,1fr);gap:18px;align-items:start}
+#studio-screen .character-list-panel,#studio-screen .editor-panel{min-width:0;border:2px solid #fff;border-radius:24px;background:#fffdfd;box-shadow:0 5px 0 #e7deeb,0 12px 24px #6b51700d;padding:clamp(12px,2vw,20px)}
+#studio-screen .character-list-panel:before{content:"MEUS PERSONAGENS";display:block;font-size:11px;letter-spacing:.12em;font-weight:900;color:#84749d;margin:2px 0 14px}
+#studio-screen .character-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+#studio-screen .cw-slot-row{min-width:0;gap:6px;align-items:center}
+#studio-screen .character-slot{min-width:0;max-width:100%;min-height:65px;box-sizing:border-box;padding:9px;gap:9px;border:2px solid #eee4f2;border-radius:17px;background:#faf7fd;align-items:center;overflow:visible}
+#studio-screen .character-slot.active{background:#fce6f3;border-color:#e999c2;box-shadow:0 3px #f1c5de}
+#studio-screen .slot-avatar{flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#f9d4eb,#e2d9ff);font-size:23px}
+#studio-screen .character-slot>span:not(.slot-avatar){flex:1 1 0;min-width:0;max-width:100%;display:block}
+#studio-screen .slot-name{display:block;font-size:14px!important;font-weight:800;line-height:1.25;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:normal;max-width:100%;color:#554666}
+#studio-screen .slot-sub{display:block;font-size:11px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere;color:#81728c;margin-top:4px}
+#studio-screen .cw-delete-character{flex:0 0 32px;width:32px;min-width:32px;height:36px;border-radius:11px;font-size:14px;padding:0}
+#studio-screen .add-slot{border:2px dashed #a7c9c5;background:#effaf6;color:#477d75}
+#studio-screen .add-slot .slot-avatar{background:#d4f1e6;color:#438e7d}
+#studio-screen .editor-title{padding:4px 2px 14px;border-bottom:1px solid #eee5f2;margin-bottom:16px}
+#studio-screen .editor-content{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:18px}
+#studio-screen .preview-area{min-width:0;border:3px solid #fff;box-shadow:0 0 0 1px #e6d9ed;background:linear-gradient(#bfe9f6,#f3e7fa 70%,#c6e8ba 71%);border-radius:22px}
+#studio-screen .customization{min-width:0}
+#studio-screen .custom-group{padding:10px 0;border-bottom:1px solid #f1eaf4}
+#studio-screen .field-label{font-size:13px;font-weight:800;color:#655675}
+#studio-screen #character-name{width:100%;min-width:0;box-sizing:border-box;border:2px solid #e9dfef;border-radius:13px;font-size:16px}
+#studio-screen #save-character{border-radius:16px;background:linear-gradient(#f5a3cd,#e981b5);box-shadow:0 4px #ce659c;color:#fff;font-weight:900}
+@media(max-width:900px){#studio-screen .studio-layout{grid-template-columns:minmax(0,1fr)}#studio-screen .character-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#studio-screen .editor-content{grid-template-columns:minmax(0,1fr)}#studio-screen .section-heading{align-items:flex-start}#studio-screen .studio-heading-actions{width:100%}#studio-screen .preview-area{min-height:290px}#studio-screen .slot-name{font-size:13px!important}}
+@media(max-width:420px){#studio-screen .character-slots{grid-template-columns:minmax(0,1fr)}#studio-screen .character-slot{min-height:58px}#studio-screen .slot-name{font-size:14px!important}}
