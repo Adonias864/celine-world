@@ -1118,3 +1118,29 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-online-actor{pointer-events:none!important;transition:left .18s linear,bottom .18s linear!important}.cw-online-actor .world-player-name{background:#d9f5ef;color:#27695d}.cw-online-status{font-size:11px;font-weight:800;color:#367b6d;white-space:nowrap}.cw-online-status[hidden]{display:none!important}#studio-screen .studio-heading-actions .button-primary:not(#enter-world){background:#8c85d7;color:white;border-radius:18px;border:2px solid white;box-shadow:0 4px #6c63b5;padding:12px 16px}
 
 .cw-online-pet{pointer-events:none!important}.cw-online-actor{pointer-events:none!important}.place-scene .cw-online-actor{position:absolute!important;transform-origin:bottom center}
+
+/* v116 playful illustrated character clubhouse */
+body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradient(circle at 12% 20%,#fff8d5 0 5%,transparent 5.2%),radial-gradient(circle at 87% 35%,#f9d6e8 0 7%,transparent 7.2%),linear-gradient(135deg,#d9f3ee,#e8e4fa 60%,#ffe9d6)}
+#studio-screen .section-heading{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#fff0ba,#ffe0eb 58%,#dedbff);border:3px solid #fff;border-radius:30px;box-shadow:0 6px #d8b9ce}
+#studio-screen .section-heading:after{content:"✦  ♡  ✿";position:absolute;right:6%;top:0;font-size:65px;letter-spacing:12px;color:#fff8;transform:rotate(-12deg);z-index:-1;pointer-events:none}
+#studio-screen .section-heading .eyebrow{display:inline-block;background:#fff9;border-radius:20px;padding:5px 12px;color:#92709b}
+#studio-screen .section-heading h2{color:#695184;font-weight:1000;text-shadow:0 2px white}
+#studio-screen .character-list-panel,#studio-screen .editor-panel{border:3px solid white;background:#fff9ef;border-radius:28px;box-shadow:0 6px #d9c5db,0 14px 25px #9a779b18}
+#studio-screen .character-list-panel:before{content:"✿  MEUS PERSONAGENS";background:#e6dcfa;padding:10px;border-radius:15px;color:#79649b;text-align:center}
+#studio-screen .character-slot{background:#fff;border-color:#e9dff4;border-radius:20px;box-shadow:0 3px #e9dff4}
+#studio-screen .character-slot.active{background:#ffe3ee;border-color:#efa4c3;box-shadow:0 4px #eab0ca}
+#studio-screen .slot-avatar{background:linear-gradient(145deg,#ffe5a5,#ffd0be);border:2px solid white;box-shadow:0 2px #eac3a7;border-radius:15px}
+#studio-screen .add-slot{background:#e1f5e8;border-color:#9bd4b5;box-shadow:none}
+#studio-screen .editor-title{background:#e8e3fa;border:0;border-radius:18px;padding:12px 16px}
+#studio-screen .editor-title h3{color:#68558b}
+#studio-screen .preview-area{isolation:isolate;background:linear-gradient(#bce9f4 0 65%,#c2e5a7 65%);border:4px solid white;box-shadow:0 0 0 2px #d5c9e7;border-radius:24px}
+#studio-screen .preview-area:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 83% 15%,#ffe59a 0 8%,transparent 8.5%),radial-gradient(ellipse at 15% 73%,#91cda2 0 22%,transparent 22.5%),radial-gradient(ellipse at 90% 80%,#9ed6ad 0 25%,transparent 25.5%)}
+#studio-screen .preview-area:after{background:#f6dbb4;border:5px solid #fff0d1;height:85px;bottom:-22px;z-index:-1}
+#studio-screen .preview-caption{background:#fff9e9;border:2px solid white;border-radius:20px;padding:6px 13px;color:#8d729a;font-weight:900}
+#studio-screen .custom-group{background:#fff;border:2px solid #f1e5f1;border-radius:17px;padding:12px;margin:9px 0}
+#studio-screen .choice-row{gap:7px;flex-wrap:wrap}
+#studio-screen .choice-row button{border-radius:14px;min-height:34px}
+#studio-screen .choice-row button.selected{background:#f8c9e1;border-color:#e9a0c5;color:#76516e}
+#studio-screen #save-character{border:3px solid white;border-radius:22px;background:linear-gradient(#ffb5d6,#ed8fbb);box-shadow:0 5px #c977a5}
+#studio-screen .cw-delete-character{background:#fff0ee;border:1px solid #f2c7c7}
+@media(max-width:620px){#studio-screen .section-heading:after{font-size:40px}#studio-screen .character-list-panel,#studio-screen .editor-panel{border-radius:22px}#studio-screen .custom-group{padding:9px}}
