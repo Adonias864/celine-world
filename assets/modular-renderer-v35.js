@@ -105,7 +105,7 @@ function frame(t){
   record.sit=host.closest('.cw-toileting')?1:approach(record.sit??0,sitting?1:0,dt);
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
-  const state={character,swim:!!host.closest('.cw-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  const state={character,swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
   ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor']){
