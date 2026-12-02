@@ -1246,3 +1246,8 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 #world-screen .cw-bathroom.cw-bathing .world-player{z-index:5!important;bottom:17%!important}
 #world-screen .cw-bathroom .cw-bath-fx{z-index:9;pointer-events:none}
 #world-screen .cw-bathroom .cw-bath-wall{background:linear-gradient(0deg,#b4d7d1 0 10%,transparent 10%),repeating-linear-gradient(0deg,transparent 0 31px,#ffffffb0 32px 34px),repeating-linear-gradient(90deg,#e5f3ef 0 31px,#ffffffb0 32px 34px)}
+
+/* v148 separate street and bathroom entrances */
+#world-screen .place-scene.cw-wide-house:not(:has(.cw-bathroom)){width:145%!important}
+#world-screen .place-scene.cw-wide-house .cw-street-door{left:auto!important;right:calc(4% + clamp(54px,9%,98px) + 24px)!important;bottom:31%!important;width:clamp(54px,9%,98px)!important;height:clamp(88px,51%,190px)!important}
+#world-screen .place-scene.cw-wide-house .cw-hygiene-entry{left:auto!important;right:3%!important;bottom:31%!important;width:clamp(54px,9%,98px)!important;height:clamp(88px,51%,190px)!important;box-sizing:border-box}
