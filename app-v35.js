@@ -496,7 +496,7 @@ function sitCityBench(actor,bench,preferredSlot){
  if(slot===undefined||occupied.some(a=>Number(a.dataset.benchSlot)===slot)){portableFeedback('Este lugar está ocupado! Escolha o assento vazio.');return false;}
  const x=r.left-b.left+r.width*(slot===0?.25:.75)-actor.offsetWidth/2;
  actor.dataset.benchSlot=String(slot);
- actor.style.left=x+"px";actor.style.bottom=(b.bottom-r.bottom-24)+"px";
+ actor.style.left=x+"px";actor.style.bottom=(b.bottom-r.bottom+7)+"px";
  actor.classList.add("room-sitting");actor.dataset.cityBench=bench.id;
  if(actor===cityPlayer)worldX=x;
  portableFeedback("Que gostoso descansar na praça!");return true;
