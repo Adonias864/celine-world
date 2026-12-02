@@ -873,7 +873,16 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     actor._sleepEffect?.remove();actor._sleepEffect=null;
     actor.classList.remove("room-sitting","room-sleeping");
     const b=scene.getBoundingClientRect(),r=object.getBoundingClientRect();
-    const center=clamp((r.left+r.width/2-b.left)/b.width*100,8,92);
+    let seatX=r.left+r.width/2;
+    if(!sleep&&object.matches(".room-sofa")){
+      const points=[r.left+r.width*.27,r.left+r.width*.73];
+      const occupied=[...scene.querySelectorAll(".world-player.room-sitting")].filter(n=>n!==actor&&n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect();return {x:q.left+q.width/2,y:q.bottom};});
+      const free=points.filter(x=>!occupied.some(p=>Math.abs(p.x-x)<r.width*.24&&p.y>r.top&&p.y<r.bottom+r.height*.7));
+      if(!free.length){feedback("Os dois lugares do sofá estão ocupados!");return;}
+      const q=actor.getBoundingClientRect(),x=q.left+q.width/2;
+      seatX=free.sort((a,d)=>Math.abs(a-x)-Math.abs(d-x))[0];
+    }
+    const center=clamp((seatX-b.left)/b.width*100,8,92);
     actor.style.setProperty("left",center+"%","important");
     actor.style.setProperty("bottom",Math.max(5,b.bottom-r.bottom+r.height*.2)+"px","important");
     actor.classList.add(sleep?"room-sleeping":"room-sitting");
