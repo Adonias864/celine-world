@@ -1189,3 +1189,12 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 /* v135 smooth over variable packet intervals; rides use local frame animation */
 .world-sky .cw-online-actor,.place-scene .cw-online-actor{transition:left .24s linear,bottom .24s linear!important}.place-scene .cw-online-actor[data-remote-ride]{transition:none!important}
+
+/* v136 continuous illustrated landscape */
+.world-sky .hill-back{left:0;width:100%;height:200px;border-radius:0;background:radial-gradient(ellipse 360px 165px at 360px 100%,#b4dfad 98%,transparent 100%) 0 0/720px 100% repeat-x,radial-gradient(ellipse 380px 195px at 380px 100%,#c3e7b9 98%,transparent 100%) 340px 0/760px 100% repeat-x}
+.world-sky .hill-front{left:0;width:100%;height:145px;border-radius:0;opacity:1;background:radial-gradient(ellipse 300px 125px at 300px 100%,#a0d29b 98%,transparent 100%) 0 0/600px 100% repeat-x,linear-gradient(transparent 65%,#a0d29b 65%)}
+.world-sky .world-ground{background:radial-gradient(ellipse 3px 7px at 12px 18px,#83be7b 90%,transparent 100%) 0 0/71px 43px,radial-gradient(circle at 37px 12px,#fff2b3 0 2px,transparent 3px) 0 0/113px 59px,radial-gradient(circle at 64px 26px,#f4b8c9 0 2px,transparent 3px) 0 0/137px 67px,linear-gradient(#b0db9e,#97ce8b)}
+.world-town .town-tree:before{background:linear-gradient(90deg,#a87958,#d1a47a 45%,#ad805c);border-radius:12px 12px 5px 5px}
+.world-town .town-tree i,.world-town .town-tree b{background:radial-gradient(circle at 32% 22%,#c7e9aa,#91cc91 58%,#72b582);box-shadow:inset -5px -7px #639d7133,0 2px 0 #639d7140}
+.cw-park-tree:before{background:radial-gradient(circle at 30% 22%,#d0edb2,#98d09a 50%,#70b684);box-shadow:inset -7px -8px #579d7333, -12px 13px 0 -5px #a4d69b,12px 12px 0 -5px #8fc995}
+.place-scene[data-place="park"] .cw-exp-grass{background:radial-gradient(ellipse 2px 5px at 15px 15px,#79b975 90%,transparent 100%) 0 0/53px 37px,radial-gradient(circle at 35px 24px,#fff0b0 0 2px,transparent 3px) 0 0/97px 63px,linear-gradient(#b9e49c,#90cb83)}
