@@ -222,6 +222,8 @@ initializeFirebase();
 // Exploração inicial da cidade lateral
 let worldX=180, worldDirection=1, worldMoveTimer=null;
 function refreshStreetActors(){sky.querySelectorAll(".world-player[data-character-index]").forEach(a=>{a.style.display=characters[Number(a.dataset.characterIndex)]?.location?.place?"none":"";});const picker=$("world-character");Array.from(picker.options).forEach(o=>{if(o.value==="")return;const c=characters[Number(o.value)];if(c)o.textContent=(c.name||"Personagem")+(c.location?.place?" • "+(placeData[c.location.place]?.title||"Interior"):" • Rua");});}
+function streetGroundBottom(){const road=sky.querySelector(".road");if(!road)return 15;const b=sky.getBoundingClientRect(),r=road.getBoundingClientRect();return Math.max(0,b.bottom-r.top-r.height*.45);}
+function alignStreetSpawn(){sky.querySelectorAll(".world-player[data-character-index]").forEach(actor=>{if(!actor.classList.contains("room-sitting"))actor.style.setProperty("bottom",streetGroundBottom()+"px");});syncCityPets();}
 function renderWorldCharacter(){
   const picker=$("world-character");
   picker.replaceChildren();
@@ -237,7 +239,7 @@ function renderWorldCharacter(){
   characters.slice(1).forEach((c,i)=>{
     const el=cityPlayer.cloneNode(true);el.removeAttribute("id");el.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
     el.classList.add("city-companion");el.dataset.characterIndex=String(i+1);
-    el.style.left=(65+(i%2)*75+Math.floor(i/2)*75)+"px";el.style.bottom=(i<2?15:65)+"px";
+    el.style.left=(65+(i%2)*75+Math.floor(i/2)*75)+"px";el.style.bottom=streetGroundBottom()+"px";
     applyWorldCharacter(c,el);updateEmotion(el);sky.append(el);bindCityCompanion(el,i+1);
   });refreshStreetActors();
 }
@@ -261,10 +263,10 @@ function enterWorld(){
   $("welcome-screen").classList.add("hidden");
   $("world-screen").classList.remove("hidden");
   worldX=180;standCityActor(cityPlayer);
-  $("world-player").style.left=worldX+"px";$("world-player").style.bottom="104px";
+  $("world-player").style.left=worldX+"px";$("world-player").style.bottom=streetGroundBottom()+"px";
   closeEmotionMenu();emotionStates.clear();resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
   const recoveryKey="cw-location-recovery-v83-"+(currentUser?.uid||"demo");if(!localStorage.getItem(recoveryKey)){characters.forEach(c=>{delete c.location;});localStorage.setItem(recoveryKey,"1");saveCharacters().catch(console.error);}renderWorldCharacter();restorePortable(sky);
-  requestAnimationFrame(()=>{$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
+  requestAnimationFrame(()=>{alignStreetSpawn();$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
 let worldWalkVisual=null;
 function moveWorld(direction, distance=7){
@@ -1340,7 +1342,7 @@ function travelDistrict(key){
  sky.querySelector(".cw-pet-menu")?.remove();district=key;const d=districts[key];sky.dataset.district=key;sky.style.width=d.width+"px";districtLabel.textContent=d.name;
  buildings.forEach(([sel,place])=>{document.querySelector(sel).style.display=d.places.includes(place)?"":"none";});
  placeShortcuts.querySelectorAll("button").forEach(b=>b.hidden=!d.places.includes(b.dataset.destination));
- sky.querySelectorAll(".world-player[data-character-index]").forEach((actor,i)=>{standCityActor(actor);actor.style.left=(100+i*85)+"px";actor.style.bottom="104px";});
+ sky.querySelectorAll(".world-player[data-character-index]").forEach((actor,i)=>{standCityActor(actor);actor.style.left=(100+i*85)+"px";actor.style.bottom=streetGroundBottom()+"px";});
  worldX=100; $("world-viewport").scrollLeft=0;mapDialog.close();$("world-viewport").focus();
 }
 for(const [key,d] of Object.entries(districts)){const b=document.createElement("button");b.type="button";b.className="cw-map-tile map-"+key;b.innerHTML='<div class="cw-map-art"><i></i><i></i><i></i></div><strong>'+d.name+'</strong>';b.onclick=()=>{travelDistrict(key);if(key==="leisure"){const selected=Number($("world-character").value);const idx=characters[selected]&&!characters[selected].location?.place?selected:characters.findIndex(c=>!c.location?.place);openPlace("park",idx>=0?idx:null);}};mapDialog.querySelector(".cw-map-grid").append(b);}
