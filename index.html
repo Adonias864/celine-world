@@ -6,6 +6,65 @@
   <meta name="theme-color" content="#ff8fc8">
   <title>CELINE WORLD — Seu mundo, sua história</title>
   <link rel="stylesheet" href="style.css?v=181">
+<style>
+#welcome-screen .welcome-copy p{max-width:34ch;margin-inline:auto;text-wrap:balance;color:#3f5671}
+#welcome-screen .welcome-actions{width:min(100%,350px);padding:13px;gap:9px;background:#fffc;border:2px solid #fff;border-radius:23px;box-shadow:0 5px #7766a325,0 12px 25px #6c51881c}
+#welcome-screen .welcome-actions .button{width:100%;min-height:46px;border-radius:15px}
+#welcome-screen #start-button{color:#fff;background:#7049a1;box-shadow:0 3px #4d316e}
+#welcome-screen #welcome-login{background:#fff;color:#574477;border:1px solid #e3d6ee;box-shadow:none}
+#studio-screen{--atelier-ink:#403254;--atelier-plum:#6b478a;--atelier-border:#e8def3;max-width:1080px;margin-inline:auto;padding-block:clamp(14px,3vw,36px) 44px;color:var(--atelier-ink)}
+#studio-screen .studio-layout{display:block}
+#studio-screen .section-heading{background:linear-gradient(115deg,#fff6df,#fcecf5 55%,#eeeaff);box-shadow:0 5px #ede0ef;padding:clamp(16px,3vw,28px);margin-bottom:20px}
+#studio-screen .section-heading h2,#studio-screen .editor-title h3{color:var(--atelier-ink);letter-spacing:-.035em}
+#studio-screen .studio-heading-actions{width:auto;display:flex;flex-wrap:wrap;gap:8px}
+#studio-screen .button{min-height:44px}
+#studio-screen #enter-world,#studio-screen #save-character{background:#7049a1;color:#fff;border:2px solid transparent;box-shadow:0 3px #4d316e;font-weight:850}
+#studio-screen .character-list-panel,#studio-screen .editor-panel{min-width:0;background:#fffcff;padding:clamp(12px,2.8vw,24px);box-shadow:0 5px #eee4f2,0 14px 32px #68457d12}
+#studio-screen .character-list-panel:before{content:none}
+#studio-screen .character-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+#studio-screen .character-slot{min-height:66px;padding:9px;background:#fff;border:2px solid var(--atelier-border);box-shadow:none}
+#studio-screen .character-slot.active{background:#faf3ff;border-color:#d7bceb;box-shadow:none}
+#studio-screen .slot-avatar{flex:none;background:linear-gradient(145deg,#ffe6a9,#ffdadc);color:#704f77}
+#studio-screen .cw-slot-row .character-slot>span:last-child{min-width:0}
+#studio-screen .slot-name{white-space:normal;overflow-wrap:anywhere}
+#studio-screen .slot-sub{color:#6e5d7c}
+#studio-screen .add-slot{background:#eef9f2;border:2px dashed #91bea5;color:#275b46}
+#studio-screen .add-slot .slot-avatar{background:#d9f2e2;box-shadow:none;color:#275b46}
+#studio-screen .cw-delete-character{width:44px;height:44px}
+#studio-screen .editor-title{gap:8px;flex-wrap:wrap;background:linear-gradient(110deg,#f2eaff,#fff0f7);padding:clamp(10px,2vw,17px);margin-bottom:16px}
+#studio-screen .editor-title h3{font-size:clamp(21px,3vw,30px);margin:3px 0 0}
+#studio-screen .editor-title .eyebrow,#studio-screen .section-heading .eyebrow{color:#674777}
+#studio-screen #cw-editor-back{background:#fff;border:1px solid var(--atelier-border);padding:7px 12px;color:var(--atelier-plum)}
+#studio-screen .editor-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:clamp(14px,3vw,28px)}
+#studio-screen .preview-area{min-height:365px;background:linear-gradient(#d9ebff 0 68%,#cbe9c5 68%);box-shadow:0 0 0 1px #d7cae8}
+#studio-screen .preview-caption{color:#574068;letter-spacing:.07em}
+#studio-screen .customization{min-width:0;gap:12px}
+#studio-screen .cw-editor-name{padding:12px;background:#fcf7ff;border:1px solid var(--atelier-border);border-radius:16px}
+#studio-screen .cw-editor-options{min-width:0}
+#studio-screen .cw-editor-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;background:#f2eafa;border-radius:16px}
+#studio-screen .cw-editor-tabs button{min-height:44px;border:1px solid transparent;border-radius:12px;background:transparent;color:#573e6c;font:inherit;font-size:clamp(11px,2vw,14px);font-weight:800;padding:5px 2px}
+#studio-screen .cw-editor-tabs button[aria-pressed=true]{background:white;border-color:#dfccef;box-shadow:0 2px #dfcaed;color:#4d2c70}
+#studio-screen .custom-group{padding:12px;margin:0 0 8px;border:1px solid var(--atelier-border);border-radius:15px}
+#studio-screen .field-label{color:#503d60;font-size:13px}
+#studio-screen .swatches .swatch{width:36px;height:36px}
+#studio-screen .choice-row button{min-height:40px}
+#studio-screen #modular-wardrobe{max-height:none!important;overflow:visible!important}
+#studio-screen #modular-wardrobe strong{display:block;margin-bottom:8px;color:#503d60}
+#studio-screen :is(#modular-wardrobe,#cw-modular-hair) select{display:block;min-height:42px;margin-top:4px;color:#503d60;font-size:16px}
+#studio-screen :is(button,input,select):focus-visible{outline:3px solid #795198;outline-offset:3px}
+@media(max-width:620px){
+ #studio-screen .editor-content{grid-template-columns:minmax(0,1fr);gap:14px}
+ #studio-screen .preview-area{min-height:230px;height:230px}
+ #studio-screen .preview-area .avatar-preview{margin-top:0;scale:.64;transform-origin:center}
+ #studio-screen .preview-caption{bottom:7px}
+ #studio-screen .studio-heading-actions{width:100%}
+ #studio-screen .studio-heading-actions #enter-world{flex:1}
+}
+@media(min-width:621px) and (max-height:500px){
+ #studio-screen .preview-area{min-height:250px;height:250px}
+ #studio-screen .preview-area .avatar-preview{margin-top:0;scale:.72;transform-origin:center}
+}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -22,7 +81,7 @@
     <main>
       <section id="welcome-screen" class="welcome-screen">
         <div class="cw-home-landscape" aria-hidden="true"><div class="cw-home-sun"></div><div class="cw-home-cloud c1"></div><div class="cw-home-cloud c2"></div><div class="cw-home-hill h1"></div><div class="cw-home-hill h2"></div><div class="cw-home-road"></div><div class="cw-home-house hh1"><i></i><b></b></div><div class="cw-home-house hh2"><i></i><b></b></div><div class="cw-home-tree ht1"></div><div class="cw-home-tree ht2"></div><div class="cw-home-tree ht3"></div><span class="cw-home-flower f1">✿</span><span class="cw-home-flower f2">✿</span></div>
-<div class="welcome-copy cw-home-copy"><span class="cw-home-kicker">✦ UM UNIVERSO SÓ SEU ✦</span><h1 class="cw-home-logo"><span>CELINE</span><b>WORLD</b></h1><p>Seu mundo, suas aventuras!</p><div class="welcome-actions"><button id="start-button" class="button button-primary"><span>▶</span> JOGAR</button><button id="welcome-login" class="button button-outline">Minha conta</button></div></div>
+<div class="welcome-copy cw-home-copy"><span class="cw-home-kicker">✦ UM UNIVERSO SÓ SEU ✦</span><h1 class="cw-home-logo"><span>CELINE</span><b>WORLD</b></h1><p>Crie seus personagens e explore um mundo do seu jeito.</p><div class="welcome-actions"><button id="start-button" class="button button-primary"><span>▶</span> JOGAR</button><button id="welcome-login" class="button button-outline">Entrar ou criar conta</button></div></div>
 <div class="cw-home-friend friend-a" aria-hidden="true"><div class="hero-avatar"><div class="avatar-hair"></div><div class="avatar-face"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="blush blush-left"></i><i class="blush blush-right"></i><i class="mouth"></i></div><div class="avatar-body"></div><div class="avatar-leg leg-left"></div><div class="avatar-leg leg-right"></div></div></div>
 <div class="cw-home-friend friend-b" aria-hidden="true"><div class="hero-avatar"><div class="avatar-hair"></div><div class="avatar-face"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="blush blush-left"></i><i class="blush blush-right"></i><i class="mouth"></i></div><div class="avatar-body"></div><div class="avatar-leg leg-left"></div><div class="avatar-leg leg-right"></div></div></div>
 <span class="cw-home-bottom">IMAGINE • CRIE • EXPLORE</span>
@@ -30,7 +89,7 @@
 
       <section id="studio-screen" class="studio-screen hidden">
         <div class="section-heading">
-          <div><span class="eyebrow">SEU CANTINHO ESPECIAL</span><h2>Meus personagens</h2><p>Escolha alguém para editar ou crie um novo!</p></div>
+          <div><span class="eyebrow">✦ ESTÚDIO CELINE</span><h2 tabindex="-1" id="cw-roster-heading">Meus personagens</h2><p>Escolha um personagem para editar ou crie alguém novo.</p></div>
           <div class="studio-heading-actions">
             <button id="enter-world" class="button button-primary">🌎 Entrar no mundo</button>
             <button id="back-home" class="button button-light">← Início</button>
@@ -39,10 +98,10 @@
         <div class="studio-layout">
           <aside class="character-list-panel">
             <div id="character-slots" class="character-slots"></div>
-            <p class="small-note">Você pode ter até 5 personagens nesta conta.</p>
+            <p class="small-note">Você pode criar até 5 personagens.</p>
           </aside>
-          <section class="editor-panel">
-            <div class="editor-title"><div><span class="eyebrow">CRIE DO SEU JEITO</span><h3 id="editor-heading">Seu personagem</h3></div><span class="edit-heart">♡</span></div>
+          <section class="editor-panel hidden" aria-labelledby="editor-heading">
+            <div class="editor-title"><div><span class="eyebrow">✦ ATELIÊ DE PERSONAGENS</span><h3 id="editor-heading" tabindex="-1">Seu personagem</h3></div><button type="button" id="cw-editor-back" class="button button-light">← Meus personagens</button></div>
             <div class="editor-content">
               <div class="preview-area">
                 <div class="preview-cloud cloud-one"></div><div class="preview-cloud cloud-two"></div>
@@ -50,18 +109,28 @@
                   <div class="preview-hair"></div><div class="preview-face"><i class="preview-eye eye-left"></i><i class="preview-eye eye-right"></i><i class="preview-blush blush-left"></i><i class="preview-blush blush-right"></i><i class="preview-mouth"></i></div>
                   <div class="preview-body"></div><div class="preview-arm arm-left"></div><div class="preview-arm arm-right"></div><div class="preview-leg leg-left"></div><div class="preview-leg leg-right"></div>
                 </div>
-                <span class="preview-caption">OLÁ, MUNDO! ✨</span>
+                <span class="preview-caption">✦ PRÉVIA EM TEMPO REAL</span>
               </div>
               <div class="customization">
-                <label class="field-label" for="character-name">Nome do personagem</label>
-                <input id="character-name" maxlength="18" placeholder="Digite um nome">
-                <div class="custom-group"><span class="field-label">Sexo</span><div id="sex-options" class="choice-row"></div></div><div class="custom-group"><span class="field-label">Estilo dos olhos</span><div id="eye-options" class="choice-row"></div></div><div class="custom-group"><span class="field-label">Modelo gráfico</span><div id="model-options" class="choice-row"></div><small>Modular: personagem experimental com arte original. Cores e roupas alternativas ainda em preparação.</small></div>
+                <div class="cw-editor-name"><label class="field-label" for="character-name">Nome do personagem</label>
+                <input id="character-name" maxlength="18" placeholder="Digite um nome" autocomplete="off"></div>
+                <div class="cw-editor-tabs" role="group" aria-label="Categorias de personalização">
+                  <button type="button" aria-controls="cw-editor-look" aria-pressed="true"><span aria-hidden="true">✦</span> Rosto</button>
+                  <button type="button" aria-controls="cw-editor-hair" aria-pressed="false"><span aria-hidden="true">✿</span> Cabelo</button>
+                  <button type="button" aria-controls="cw-editor-clothes" aria-pressed="false"><span aria-hidden="true">♡</span> Roupas</button>
+                </div>
+                <div id="cw-editor-look" class="cw-editor-options">
+                <div class="custom-group"><span class="field-label">Sexo do personagem</span><div id="sex-options" class="choice-row"></div></div><div class="custom-group"><span class="field-label">Estilo dos olhos</span><div id="eye-options" class="choice-row"></div></div><div class="custom-group"><span class="field-label">Modelo gráfico</span><div id="model-options" class="choice-row"></div><small>Modular: personagem experimental com arte original. Cores e roupas alternativas ainda em preparação.</small></div>
                 <div class="custom-group"><span class="field-label">Faixa etária</span><div id="age-options" class="choice-row"></div></div>
                 <div class="custom-group"><span class="field-label">Tom de pele</span><div id="skin-options" class="swatches"></div></div>
-                <div class="custom-group"><span class="field-label">Cabelo</span><div id="hair-options" class="choice-row"></div></div>
+                </div>
+                <div id="cw-editor-hair" class="cw-editor-options hidden">
+                <div class="custom-group"><span class="field-label">Penteado</span><div id="hair-options" class="choice-row"></div></div>
                 <div class="custom-group"><span class="field-label">Cor do cabelo</span><div id="hair-color-options" class="swatches"></div></div>
-                <div class="custom-group"><span class="field-label">Roupa</span><div id="outfit-options" class="choice-row"></div></div>
-                <button id="save-character" class="button button-primary save-character">♡ SALVAR PERSONAGEM</button>
+                <div id="cw-modular-hair" class="custom-group hidden"></div>
+                </div>
+                <div id="cw-editor-clothes" class="cw-editor-options hidden"><div class="custom-group"><span class="field-label">Roupa</span><div id="outfit-options" class="choice-row"></div></div></div>
+                <button id="save-character" class="button button-primary save-character">Salvar personagem</button>
               </div>
             </div>
           </section>
@@ -143,6 +212,71 @@
     <p id="auth-message" class="auth-message" role="status"></p>
     <p class="tiny-note">Entre com Google ou e-mail e senha para sincronizar seus personagens. O modo de demonstração salva somente neste dispositivo.</p>
   </dialog>
+<script>
+(() => {
+  const studio = document.getElementById("studio-screen");
+  const roster = studio.querySelector(".character-list-panel");
+  const heading = studio.querySelector(".section-heading");
+  const rosterHeading = studio.querySelector("#cw-roster-heading");
+  const editor = studio.querySelector(".editor-panel");
+  const editorHeading = studio.querySelector("#editor-heading");
+  const slots = studio.querySelector("#character-slots");
+  const tabs = Array.from(studio.querySelectorAll(".cw-editor-tabs button"));
+  let returnIndex = 0;
+  const hairShelf = studio.querySelector("#cw-modular-hair");
+  const clothes = studio.querySelector("#cw-editor-clothes");
+  function syncHairShelf() {
+    const wardrobe = clothes.querySelector("#modular-wardrobe");
+    if (!wardrobe || wardrobe.hidden) {
+      hairShelf.replaceChildren();
+      hairShelf.classList.add("hidden");
+      return;
+    }
+    const label = Array.from(wardrobe.querySelectorAll("label")).find((item) => item.firstChild?.textContent === "Cabelo");
+    if (!label) return;
+    label.firstChild.textContent = "Variações do cabelo original";
+    const note = document.createElement("small");
+    note.textContent = "Escolha Original para usar a cor da paleta acima.";
+    hairShelf.replaceChildren(label, note);
+    hairShelf.classList.remove("hidden");
+  }
+  new MutationObserver(syncHairShelf).observe(clothes, {subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+  const showCategory = (tab) => {
+    for (const button of tabs) {
+      const active = button === tab;
+      button.setAttribute("aria-pressed", String(active));
+      document.getElementById(button.getAttribute("aria-controls")).classList.toggle("hidden", !active);
+    }
+  };
+  const showRoster = () => {
+    editor.classList.add("hidden");
+    heading.classList.remove("hidden");
+    roster.classList.remove("hidden");
+  };
+  slots.addEventListener("click", (event) => {
+    const slot = event.target.closest("button.character-slot");
+    if (!slot || !slots.contains(slot)) return;
+    returnIndex = Array.from(slots.querySelectorAll("button.character-slot")).indexOf(slot);
+    showCategory(tabs[0]);
+    heading.classList.add("hidden");
+    roster.classList.add("hidden");
+    editor.classList.remove("hidden");
+    editorHeading.focus({preventScroll:true});
+    studio.scrollIntoView({block:"start",behavior:"instant"});
+  }, true);
+  studio.querySelector("#cw-editor-back").addEventListener("click", () => {
+    showRoster();
+    const items = slots.querySelectorAll("button.character-slot");
+    (items[Math.min(returnIndex, items.length - 1)] || rosterHeading).focus({preventScroll:true});
+    studio.scrollIntoView({block:"start",behavior:"instant"});
+  });
+  for (const tab of tabs) tab.addEventListener("click", () => showCategory(tab));
+  // Auth and the world switch the outer section; always re-enter on the list.
+  new MutationObserver(() => {
+    if (studio.classList.contains("hidden")) showRoster();
+  }).observe(studio, {attributes:true,attributeFilter:["class"]});
+})();
+</script>
   <script type="module" src="app-v35.js?v=181"></script>
 </body>
 </html>
