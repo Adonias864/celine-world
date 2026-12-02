@@ -14,7 +14,7 @@ const approach=(a,b,dt)=>a+(b-a)*(1-Math.exp(-dt/85));
 // Each expression has independent eyes, eyebrows and mouth.
 function expression(ctx,k,state,t,p){
  const e=state.sleep?'sleepy':state.emotion||'neutral';
- if(e==='neutral'&&!state.blink&&k!=='boca')return false;
+ if(e==='neutral'&&!state.blink&&k!=='boca'&&!(k==='olhos'&&state.character.eyeStyle&&state.character.eyeStyle!=='Original'))return false;
  const w=p.w,h=p.h;ctx.save();ctx.translate(-w*p.px/100,-h*p.py/100);
  ctx.strokeStyle='#62413b';ctx.fillStyle='#62413b';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3.6;
  const stroke=(x,y,cx,cy,x2,y2)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(cx,cy,x2,y2);ctx.stroke();};
@@ -30,7 +30,7 @@ function expression(ctx,k,state,t,p){
   }
   ctx.restore();return true;
  }
- if(k==='olhos'&&(e!=='neutral'||state.blink)){
+ if(k==='olhos'&&(e!=='neutral'||state.blink||state.character.eyeStyle&&state.character.eyeStyle!=='Original')){
   for(const sign of [-1,1]){
    const x=w/2+sign*w*.27,y=h*.48;
    if(e==='sleepy'||(state.blink&&e==='neutral')){stroke(x-15,y-3,x,y+11,x+15,y-3);continue;}
@@ -38,6 +38,7 @@ function expression(ctx,k,state,t,p){
    if(e==='love'){
     ctx.fillStyle='#dc527e';ctx.beginPath();ctx.moveTo(x,y+12);ctx.bezierCurveTo(x-31,y-6,x-11,y-25,x,y-9);ctx.bezierCurveTo(x+11,y-25,x+31,y-6,x,y+12);ctx.fill();continue;
    }
+   if(e==='neutral'){const style=state.character.eyeStyle;const rx=style==='Pequenos'?6:style==='Redondos'?12:9,ry=style==='Pequenos'?8:style==='Redondos'?12:15;ellipse(x,y,rx,ry,'#493337');ellipse(x-3,y-4,2.8,3,'#fff');continue;}
    if(e==='happy'){ellipse(x,y,10,13,'#493337');ellipse(x-3,y-5,3,3,'#fff');continue;}
    if(e==='surprised'){ellipse(x,y,15,17,'#fff8ee');ellipse(x,y,9,13,'#493337');ellipse(x-3,y-5,3,4,'#fff');continue;}
    if(e==='sad'){ellipse(x,y+1,11,13,'#493337');ellipse(x-3,y-4,4,4,'#fff');ctx.fillStyle='#82c9ed';ctx.beginPath();ctx.moveTo(x+sign*10,y+10);ctx.quadraticCurveTo(x+sign*19,y+24,x+sign*10,y+25);ctx.quadraticCurveTo(x+sign*2,y+24,x+sign*10,y+10);ctx.fill();continue;}
@@ -64,16 +65,18 @@ function expression(ctx,k,state,t,p){
  }
  ctx.restore();return false;
 }
+const tinted=new Map();
+function tintPart(i,k,color){const key=k+":"+color;if(tinted.has(key))return tinted.get(key);const c=document.createElement("canvas");c.width=i.naturalWidth||i.width;c.height=i.naturalHeight||i.height;const g=c.getContext("2d");g.drawImage(i,0,0);g.globalCompositeOperation="color";g.fillStyle=color;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation="multiply";g.globalAlpha=.28;g.fillStyle=color;g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;g.globalCompositeOperation="destination-in";g.drawImage(i,0,0);tinted.set(key,c);return c;}
 function draw(ctx,k,state,t,grouped=false){
  const v=chosenVariant(state.character,k),p=geometry(k,state);
  if(!p||v&&p.visible===false)return;
  if(state.swim&&/^(camisa|calca_|sapato_)/.test(k))return;
- if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;
+ if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;if(state.character.customV1&&state.hair==='Curto'&&k==='cabelo_tras')return;if(state.character.customV1&&state.character.sex==='M'&&k==='flor'&&!v)return;
  const x=p.w*p.px/100,y=p.h*p.py/100;
  ctx.save();ctx.translate(p.x+x,p.y+y);
  if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
  if(expression(ctx,k,state,t,p)){ctx.restore();return;}
- const candidate=v&&variantImage(v);const i=candidate?.naturalWidth?candidate:imgs[k];
+ const candidate=v&&variantImage(v);let i=candidate?.naturalWidth?candidate:imgs[k];if(state.character.customV1&&i?.naturalWidth&&!v){const color=/^(cabeca|tronco|braco_|perna_)/.test(k)?state.character.skin:k.startsWith('cabelo')?state.character.hairColor:null;if(/^#[0-9a-f]{6}$/i.test(color||''))i=tintPart(i,k,color);}
  if(i&&(i.naturalWidth||i.width)){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
  ctx.restore();
 }
