@@ -1306,6 +1306,8 @@ function syncCityPets(){
  }));
  for(const [key,pet] of cityPets)if(!active.has(key)){pet.remove();cityPets.delete(key);}
 }
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".cw-pet-menu"))document.querySelectorAll(".cw-pet-menu").forEach(menu=>menu.remove());},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".cw-pet-menu").forEach(menu=>menu.remove());});
 setInterval(syncCityPets,90);
 function trackLapPets(){
  for(const pet of cityPets.values()){
