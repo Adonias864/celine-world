@@ -1227,3 +1227,6 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 .cw-bath-toilet b{position:absolute;left:25%;width:55%;bottom:0;height:39%;border:2px solid #a5bac1;border-radius:0 0 12px 12px;background:linear-gradient(90deg,#e1ebed,#fff,#d5e4e7)}
 .cw-toileting .cw-bath-toilet i{background:#e4edf0}
 #world-screen .cw-bathroom .cw-bath-actions{flex-wrap:wrap;max-width:95%}
+
+#world-screen .place-panel:has(.cw-bathroom){overflow-x:auto!important;min-width:0;max-width:100%}
+#world-screen .place-scene:has(.cw-bathroom){width:130%!important;max-width:none!important;align-self:flex-start;flex-shrink:0!important}
