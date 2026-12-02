@@ -1158,3 +1158,8 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 /* v125 shared picket boundaries between neighboring plots */
 .cw-residential-lot::after,.cw-residential-lot:first-child::before{content:"";position:absolute;bottom:24px;width:43px;height:112px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%20112%22%3E%3Cpath%20d%3D%22M5%2014L36%2052V59L5%2021ZM5%2032L36%2070V77L5%2039Z%22%20fill%3D%22%23e9c7a1%22%20stroke%3D%22%23b6987d%22%20stroke-width%3D%221.4%22%2F%3E%3Cg%20fill%3D%22%23fff0d7%22%20stroke%3D%22%23b6987d%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M2%2047V8L7%202L12%208V47Z%22%2F%3E%3Cpath%20d%3D%22M12%2062V22L17%2016L22%2022V62Z%22%2F%3E%3Cpath%20d%3D%22M22%2078V38L27%2032L32%2038V78Z%22%2F%3E%3Cpath%20d%3D%22M32%2094V54L37%2048L42%2054V94Z%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23fffaf0%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012V40M15%2026V55M25%2042V71M35%2058V87%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;pointer-events:none;z-index:2;filter:drop-shadow(2px 3px 0 #608a5a26)}
 .cw-residential-lot::after{right:-42px}.cw-residential-lot:first-child::before{left:-38px;transform:scaleX(-1)}
+
+/* v126: residential lots behind street furniture, above ground */
+.cw-residential-plots{z-index:2}
+.world-sky:has(.cw-residential-plots:not([hidden])) .world-town{pointer-events:none}
+.world-sky:has(.cw-residential-plots:not([hidden])) .world-town .cw-city-bench{pointer-events:auto}
