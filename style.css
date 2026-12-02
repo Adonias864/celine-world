@@ -1268,3 +1268,13 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 #world-screen .cw-bath-toilet b{left:19%;width:62%;bottom:0;height:51%;border:1.5px solid #a5bdc5;border-radius:10% 10% 28% 28%;background:linear-gradient(90deg,#c6dce4,#fff 34%,#f7fbfd 65%,#c5dce5);box-shadow:inset 0 -5px #a8c4d333}
 #world-screen .cw-bath-toilet i{left:0;right:0;top:39%;height:31%;box-sizing:border-box;border:clamp(3px,.6vw,6px) solid #faffff;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#a4d9e8 0 30%,#d6e9ee 32% 58%,#9dbbc6 70%);box-shadow:0 0 0 1px #a4bec8,0 4px 0 #b4cbd4,inset 0 2px 4px #7195a344;z-index:3}
 #world-screen .cw-toileting .cw-bath-toilet i{background:radial-gradient(ellipse,#d7e9ee,#b5ccd6)}
+
+#world-screen .place-scene.cw-wide-house:has(.cw-bathroom),#world-screen .place-scene:has(.cw-bathroom){width:170%!important}
+#world-screen .cw-bathroom .cw-bath-toilet{left:8%}
+#world-screen .cw-bathroom .cw-bath-sink{left:32%;width:12%}
+#world-screen .cw-bathroom .cw-bath-mirror{left:33%;width:10%}
+#world-screen .cw-bathroom .cw-bath-shower{left:55%;width:18%}
+#world-screen .cw-bathroom .cw-bath-exit{position:absolute;right:5%;bottom:12%;width:clamp(54px,9%,98px);height:clamp(88px,51%,190px);border:5px solid #b88d72;border-radius:46% 46% 5px 5px / 23% 23% 5px 5px;background:linear-gradient(90deg,#a5c9b4,#d9edcf 45%,#b3d5be);box-shadow:0 0 0 3px #f7dfbc,inset 0 0 0 3px #83aa99,3px 3px 0 #8c6b5133;z-index:3;padding:0}
+.cw-bath-exit:before{content:"";position:absolute;left:17%;right:17%;top:12%;height:34%;border:3px solid #f7edce;border-radius:48% 48% 5px 5px;background:linear-gradient(90deg,transparent 46%,#fff4dc 47% 53%,transparent 54%),linear-gradient(#a9ddec,#e5f5db)}
+.cw-bath-exit span{position:absolute;top:52%;left:15%;right:15%;font-size:clamp(9px,1.3vw,12px);font-weight:800;background:#fff3d9;color:#64816a;border:1px solid #c5a27b;border-radius:4px}
+.cw-bath-exit i{position:absolute;right:10%;top:65%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff0b3,#ac7937)}
