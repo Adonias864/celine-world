@@ -1292,3 +1292,11 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 .cw-decorating .cw-trash-bin{pointer-events:auto;touch-action:none;cursor:grab}.cw-decorating .cw-trash-bin:active{cursor:grabbing;z-index:30}
 
 #world-screen .place-overlay > .cw-decor-toggle{position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);right:calc(env(safe-area-inset-right,0px) + 16px);z-index:100;pointer-events:auto}
+
+.cw-toilet-smell{display:none;position:absolute;left:5%;top:-85%;width:95%;height:140%;pointer-events:none;z-index:40;overflow:visible}
+.cw-toileting .cw-toilet-smell{display:block}
+.cw-smell-wave{position:absolute;width:35%;height:75%;bottom:0;opacity:0;filter:drop-shadow(0 1px 1px #77984b44);animation:cw-smell-rise 2s ease-in-out infinite}
+.cw-smell-wave.wave-0{left:0;animation-delay:0s}.cw-smell-wave.wave-1{left:32%;animation-delay:.45s}.cw-smell-wave.wave-2{left:64%;animation-delay:.9s}
+.cw-smell-puff{position:absolute;left:35%;bottom:12%;width:30%;aspect-ratio:1;background:#c8dc8b;border-radius:50%;box-shadow:-10px 5px 0 -2px #dce8ac,10px 4px 0 -3px #b8d17b;animation:cw-smell-puff 2s ease-out infinite;opacity:0}
+@keyframes cw-smell-rise{0%{opacity:0;transform:translateY(22%) scale(.55)}25%{opacity:.85}65%{opacity:.65}100%{opacity:0;transform:translateY(-65%) scale(1.12) rotate(9deg)}}
+@keyframes cw-smell-puff{0%{opacity:0;transform:translateY(0) scale(.5)}30%{opacity:.6}100%{opacity:0;transform:translateY(-180%) scale(1.6)}}
