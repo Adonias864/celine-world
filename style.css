@@ -1054,3 +1054,30 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .world-sky .cw-follow-pet.pet-in-arms{transform-origin:center center}
 .world-sky .cw-follow-pet .cw-pet-art{width:48px!important;height:38px!important;max-width:none!important;max-height:none!important}
 .world-sky .cw-follow-pet,.world-sky .world-player,.world-sky .portable-ground{-webkit-text-size-adjust:none;text-size-adjust:none}
+
+/* v110 illustrated game title screen */
+#welcome-screen:not(.hidden){display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;min-height:clamp(440px,72vh,760px);padding:30px 12px 65px;overflow:hidden;border:5px solid #fff;border-radius:32px;background:linear-gradient(#a4e3f9,#e5f8ff 65%,#b5e6a4 66%);box-shadow:0 12px 0 #c9dce5,0 18px 35px #7893a233}
+.cw-home-landscape{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.cw-home-sun{position:absolute;right:9%;top:7%;width:85px;aspect-ratio:1;border-radius:50%;background:#ffdc78;box-shadow:0 0 0 14px #ffe9a855}
+.cw-home-cloud{position:absolute;width:115px;height:32px;background:white;border-radius:40px;box-shadow:25px -18px 0 -3px white,55px -7px 0 -2px white;opacity:.85}
+.cw-home-cloud.c1{left:8%;top:13%}.cw-home-cloud.c2{right:20%;top:27%;scale:.7}
+.cw-home-hill{position:absolute;width:85%;height:48%;border-radius:50% 50% 0 0;bottom:0;background:#91d5a0}.cw-home-hill.h1{left:-25%;bottom:8%;background:#a6dcb4}.cw-home-hill.h2{right:-28%;background:#81cda0}
+.cw-home-road{position:absolute;bottom:-15%;left:-10%;width:120%;height:32%;border-radius:50%;background:#f6d9aa;border-top:8px solid #fff0d3}
+.cw-home-house{position:absolute;bottom:19%;width:clamp(65px,13vw,150px);height:clamp(70px,15vw,165px);border:4px solid #d68b79;border-radius:12px;background:#ffe4b5;box-shadow:inset 0 -10px #f4c999}
+.cw-home-house:before{content:"";position:absolute;left:-12%;top:-30%;width:124%;height:43%;background:#f18b9d;clip-path:polygon(50% 0,100% 80%,96% 100%,4% 100%,0 80%)}.cw-home-house.hh1{left:5%;rotate:-3deg}.cw-home-house.hh2{right:5%;background:#e3d2fa;border-color:#ad9ad2;rotate:3deg}.cw-home-house.hh2:before{background:#9e89d5}
+.cw-home-house i{position:absolute;left:12%;top:30%;width:32%;height:30%;background:#a5ddeb;border:4px solid white;border-radius:8px}.cw-home-house b{position:absolute;right:12%;bottom:0;width:30%;height:48%;background:#e9a97b;border:3px solid #bc8268;border-radius:15px 15px 0 0}
+.cw-home-tree{position:absolute;bottom:17%;width:12px;height:65px;background:#ad805b;border-radius:8px}.cw-home-tree:before{content:"";position:absolute;width:65px;height:70px;bottom:30px;left:-26px;background:#69bd91;border-radius:48%;box-shadow:inset -8px -6px #54ad80}.cw-home-tree.ht1{left:23%}.cw-home-tree.ht2{right:23%}.cw-home-tree.ht3{right:2%;bottom:12%;scale:.7}
+.cw-home-flower{position:absolute;color:#ff82a9;font-size:32px;bottom:9%}.cw-home-flower.f1{left:7%}.cw-home-flower.f2{right:8%;color:#ffdc69}
+#welcome-screen .cw-home-copy{position:relative;z-index:3;width:min(100%,540px);text-align:center;padding:0;margin:0;display:flex;align-items:center;flex-direction:column}
+.cw-home-kicker{font-size:clamp(9px,2vw,14px);font-weight:900;letter-spacing:.16em;color:#537a9a;background:#ffffffb8;border-radius:30px;padding:8px 14px}
+#welcome-screen .cw-home-logo{font-size:clamp(58px,10vw,122px);line-height:.83;letter-spacing:-.065em;margin:18px 0 10px;font-weight:1000;transform:rotate(-3deg);filter:drop-shadow(0 7px 0 #697aab44)}
+#welcome-screen .cw-home-logo span,#welcome-screen .cw-home-logo b{display:block;color:#f37eac;-webkit-text-stroke:clamp(2px,.45vw,5px) white;paint-order:stroke fill;text-shadow:0 5px #c75587,0 8px white}
+#welcome-screen .cw-home-logo b{color:#63bfc4;text-shadow:0 5px #38969f,0 8px white}
+#welcome-screen .cw-home-copy p{font-size:clamp(14px,2.4vw,21px);font-weight:800;color:#526e83;margin:16px 0 20px}
+#welcome-screen .welcome-actions{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+#welcome-screen #start-button{background:linear-gradient(#ffcf65,#ffab49);color:#714728;border:4px solid white;border-radius:28px;min-width:min(250px,75%);font-size:clamp(23px,4vw,34px);font-weight:1000;padding:13px 30px;box-shadow:0 7px #d68a37,0 10px 0 #fff8;letter-spacing:.04em}
+#welcome-screen #start-button:active{transform:translateY(4px);box-shadow:0 3px #d68a37}
+#welcome-screen #welcome-login{background:#fffdf5;color:#56728a;border:2px solid #fff;border-radius:22px;padding:9px 22px;font-weight:800;box-shadow:0 3px #a1bdc6}
+.cw-home-friend{position:absolute;bottom:10%;width:170px;height:235px;pointer-events:none;z-index:1;transform-origin:bottom center}.cw-home-friend.friend-a{left:15%;rotate:-8deg}.cw-home-friend.friend-b{right:15%;rotate:8deg}.cw-home-friend .hero-avatar{position:absolute;left:50%;bottom:0;top:auto;transform:translateX(-50%) scale(.8);transform-origin:bottom center}.friend-b .avatar-hair{background:#6b493d}.friend-b .avatar-body{background:#78b8e8}.friend-b .avatar-face{background:#c68d68}
+.cw-home-bottom{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.15em;font-weight:900;color:#6c8d71}
+@media(max-width:650px){#welcome-screen:not(.hidden){min-height: min(650px,78svh);border-radius:23px;padding-bottom:95px}.cw-home-friend{scale:.48;bottom:7%}.cw-home-friend.friend-a{left:-34px}.cw-home-friend.friend-b{right:-34px}.cw-home-house{bottom:13%}.cw-home-tree{scale:.65;bottom:12%}.cw-home-sun{width:55px}.cw-home-bottom{font-size:9px}}
