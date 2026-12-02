@@ -1051,7 +1051,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     let bath=null,bathTimer=null,bathFrame=null,bathActor=null,previous=null,bathWalkFrame=null,bathKey=null;
     const stopHygiene=()=>{
       clearTimeout(bathTimer);bathTimer=null;cancelAnimationFrame(bathFrame);bathFrame=null;
-      bath?.classList.remove("cw-bathing","cw-brushing","cw-combing");
+      bath?.classList.remove("cw-bathing","cw-brushing","cw-combing","cw-toileting");bathActor?.classList.remove("room-sitting");
       bath?.querySelector(".cw-bath-fx")?.replaceChildren();
     };
     const closeBath=()=>{
@@ -1066,7 +1066,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       stopRoomWalk();closeEmotionMenu();bathActor=activeActor;
       previous={style:bathActor.style.cssText,className:bathActor.className,emotion:bathActor.dataset.emotion||"neutral"};
       bath=document.createElement("div");bath.className="cw-bathroom";
-      bath.innerHTML='<div class="cw-bath-wall"></div><div class="cw-bath-floor"></div><div class="cw-bath-mirror"></div><button type="button" class="cw-bath-sink" aria-label="Escovar os dentes"><i></i><b></b></button><button type="button" class="cw-bath-shower" aria-label="Tomar banho"><i></i><b></b></button><div class="cw-bath-towel"></div><div class="cw-bath-fx" aria-hidden="true"></div><div class="cw-bath-actions"><button type="button" data-hygiene="brush">Escovar dentes</button><button type="button" data-hygiene="shower">Tomar banho</button><button type="button" data-hygiene="comb">Pentear cabelo</button><button type="button" data-hygiene="back">Voltar</button></div>';
+      bath.innerHTML='<div class="cw-bath-wall"></div><div class="cw-bath-floor"></div><button type="button" class="cw-bath-toilet" aria-label="Usar privada"><i></i><b></b></button><div class="cw-bath-mirror"></div><button type="button" class="cw-bath-sink" aria-label="Escovar os dentes"><i></i><b></b></button><button type="button" class="cw-bath-shower" aria-label="Tomar banho"><i></i><b></b></button><div class="cw-bath-towel"></div><div class="cw-bath-fx" aria-hidden="true"></div><div class="cw-bath-actions"><button type="button" data-hygiene="toilet">Usar privada</button><button type="button" data-hygiene="brush">Escovar dentes</button><button type="button" data-hygiene="shower">Tomar banho</button><button type="button" data-hygiene="comb">Pentear cabelo</button><button type="button" data-hygiene="back">Voltar</button></div>';
       scene.append(bath);bath.append(bathActor);
       bathActor.classList.remove("room-sitting","room-sleeping","room-walking","cw-grabbed");
       bathActor.style.cssText="left:49%!important;bottom:12%!important;top:auto!important;transform:translateX(-50%) scale(.78)!important;pointer-events:none!important;z-index:5!important";
@@ -1091,6 +1091,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       const action=type=>{
         if(type==="back"){closeBath();return;}
         cancelAnimationFrame(bathWalkFrame);bathWalkFrame=null;bathActor.classList.remove("room-walking");stopHygiene();const fx=bath.querySelector(".cw-bath-fx");
+        if(type==="toilet"){bath.classList.add("cw-toileting");moveActor(15);bathActor.classList.add("room-sitting");bathTimer=setTimeout(stopHygiene,6000);return;}
         const cls=type==="shower"?"cw-bathing":type==="brush"?"cw-brushing":"cw-combing";
         bath.classList.add(cls);moveActor(type==="shower"?77:40);
         if(type==="shower"){
@@ -1108,6 +1109,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
         }
         bathTimer=setTimeout(()=>{stopHygiene();feedback(type==="shower"?"Banho terminado!":type==="brush"?"Dentinhos limpos!":"Cabelo arrumadinho!");},type==="shower"?4500:3000);
       };
+      bath.querySelector(".cw-bath-toilet").onclick=()=>action("toilet");
       bath.querySelector(".cw-bath-sink").onclick=()=>action("brush");
       bath.querySelector(".cw-bath-shower").onclick=()=>action("shower");
       bath.querySelectorAll("[data-hygiene]").forEach(b=>b.onclick=()=>action(b.dataset.hygiene));
@@ -1294,7 +1296,7 @@ $("world-action").addEventListener("click",()=>{
   else $("world-hint").textContent="✨ Caminhe até uma casa ou à lojinha e toque no prédio para entrar!";
 });
 
-const dayButton=document.createElement("button");dayButton.type="button";dayButton.className="button button-light";dayButton.textContent="☀️ Dia";let night=false;function toggleCityTime(){night=!night;sky.classList.toggle("cw-night",night);dayButton.textContent=night?"🌙 Noite":"☀️ Dia";}dayButton.onclick=toggleCityTime;(document.querySelector(".world-actions")||document.querySelector(".world-bottom")).append(dayButton);setInterval(()=>{if(!$("world-screen").classList.contains("hidden"))toggleCityTime();},180000);
+function cwUpdateTime(){const night=Math.floor(Date.now()/900000)%2===1;sky.classList.toggle("cw-night",night);immersiveWorld.classList.toggle("cw-world-night",night);}cwUpdateTime();setInterval(cwUpdateTime,10000);
 
 /* Pets follow their owners, without intercepting character dragging. */
 
@@ -1404,7 +1406,7 @@ for(const [i,p] of Object.entries(record.actors?.pets?.list||{}).slice(0,25)){if
 for(const [key,actor] of onlineActors)if(!seen.has(key)){actor.remove();onlineActors.delete(key);}onlineStatus.textContent="🌐 "+count+" online";}
 async function startOnline(){if(!currentUser||!db||!onValue){gameAlert("Entre na sua conta para jogar online.");return;}stopOnline();const uid=currentUser.uid,node=ref(db,"publicWorld/v1/"+uid),session={uid,node,snapshot:{},ready:false,busy:false,last:"",sent:0};onlineSession=session;onlineStatus.hidden=false;onlineStatus.textContent="🌐 Conectando…";
 const fail=error=>{if(onlineSession!==session)return;console.error(error);stopOnline();gameAlert("Não foi possível conectar ao mundo online. Confira as regras do Firebase. O modo individual continua disponível.");};
-session.unsubscribe=onValue(ref(db,"publicWorld/v1"),snap=>{session.snapshot=snap.val()||{};renderOnline();cwCheckVisits();},fail);
+session.unsubscribe=onValue(ref(db,"publicWorld/v1"),snap=>{session.snapshot=snap.val()||{};renderOnline();cwCheckVisits();cwSyncVisitLayout();},fail);
 session.connection=onValue(ref(db,".info/connected"),async snap=>{session.ready=false;if(!snap.val()||onlineSession!==session)return;try{session.disconnect=onDisconnect(node);await session.disconnect.remove();if(onlineSession!==session)return;session.ready=true;session.last="";}catch(e){fail(e);}},fail);
 session.timer=setInterval(async()=>{if(onlineSession!==session)return;if(!currentUser||currentUser.uid!==uid||$("world-screen").classList.contains("hidden")){stopOnline();return;}renderOnline();if(!session.ready||session.busy)return;const actors={};const inside=!$("place-overlay").classList.contains("hidden"),room=$("place-scene"),host=inside?room:sky,place=inside?room.dataset.place:"street";for(const actor of host.querySelectorAll(".world-player[data-character-index]")){const i=actor.dataset.characterIndex,c=characters[Number(i)];if(!c||!actor.getClientRects().length||actor.style.display==="none"||(!inside&&c.location?.place))continue;const b=host.getBoundingClientRect(),r=actor.getBoundingClientRect();actors[i]={look:publicAppearance(c),emotion:actor.dataset.emotion||"neutral",place,x:inside?(r.left+r.width/2-b.left)/Math.max(1,host.clientWidth):actor.offsetLeft/(district==="home"?2900:Math.max(1,host.clientWidth)),y:inside?(b.bottom-r.bottom)/Math.max(1,host.clientHeight):(parseFloat(actor.style.bottom)||0)-streetGroundBottom(),facing:actor.dataset.facing||"right",pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",ride:actor.dataset.parkRide||"",rideSide:Number(actor.dataset.seesaw)||0,bench:actor.dataset.cityBench||"",slot:Number(actor.dataset.benchSlot)||0};}const pets={};let pi=0;for(const pet of cityPets.values()){if(pet.parentElement!==host||!pet.getClientRects().length)continue;const breed=pet.querySelector(".cw-pet-art")?.dataset.breed;if(!breed)continue;pets[pi++]={breed,place,x:(parseFloat(pet.style.left)||0)/Math.max(1,host.clientWidth),y:(parseFloat(pet.style.bottom)||0)/Math.max(1,host.clientHeight),facing:pet.dataset.facing||"right",holding:pet.classList.contains("pet-in-arms"),moving:pet.classList.contains("pet-moving")};}if(pi)actors.pets={list:pets};cwVisitPayload(actors,place,inside);const payload={district,actors};const hash=JSON.stringify(payload);if(hash===session.last&&Date.now()-session.sent<10000)return;session.busy=true;try{await set(node,{...payload,updated:serverTimestamp()});session.last=hash;session.sent=Date.now();}catch(e){fail(e);}finally{session.busy=false;}},100);}
 onlineButton.addEventListener("click",()=>{if(!currentUser){gameAlert("Entre na sua conta para jogar online.");return;}if(!characters.length){gameAlert("Crie um personagem primeiro.");return;}enterWorld();startImmersive();startOnline();});
@@ -1449,3 +1451,5 @@ async function cwRingDoor(i,rec){const place="lot"+i;if(!cwHostPresent(rec.owner
 async function cwCheckVisits(){const session=onlineSession;if(!session)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){closePlace();gameAlert("A visita terminou.");}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:"Casa de "+(residentialPlots[Number(v.place.slice(3))]?.name||"Morador")};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
 setInterval(()=>{if(onlineSession)cwCheckVisits();},1000);
+
+function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const layout=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home?.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&!o.matches(".room-window")){const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";}});scene._syncTableLamp?.();}
