@@ -366,6 +366,7 @@ immersiveStyle.textContent += `
 #world-screen .world-viewport{flex:1 1 100%;height:100%!important}
 `;
 immersiveStyle.textContent += `#world-screen .world-viewport{min-width:0!important;max-width:100%!important;overflow-x:auto!important;scroll-behavior:auto!important}#world-screen .place-panel:has(.place-scene[data-place="park"]){min-width:0!important;max-width:100%!important;overflow-x:auto!important;scroll-behavior:auto!important}#world-screen .place-scene[data-place="park"]{align-self:flex-start;flex-shrink:0!important}`;
+immersiveStyle.textContent += `#world-screen .world-viewport .world-player{scale:clamp(.7,calc(70cqh / 340px),1.155)}@media(max-height:480px) and (orientation:landscape){#world-screen .world-viewport .world-player{scale:.504}}@supports not (scale:calc(100px / 100px)){#world-screen .world-viewport .world-player{scale:.875}@media(max-height:500px){#world-screen .world-viewport .world-player{scale:.7}}}`;
 document.head.append(immersiveStyle);
 const scaledRoom=$("place-scene");
 function resizeRoomContents(){
@@ -373,7 +374,7 @@ function resizeRoomContents(){
  if(!w||!h)return;
  const scale=Math.max(.45,Math.min(2.7,w/540,h/250));
  scaledRoom.style.setProperty("--room-scale",String(scale));
- scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22));
+ scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22*.7));
  scaledRoom._syncTableLamp?.();
 }
 if(typeof ResizeObserver==="function")new ResizeObserver(resizeRoomContents).observe(scaledRoom);
