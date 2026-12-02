@@ -933,3 +933,11 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .place-scene[data-place="park"] .park-swing-rig{top:10%;bottom:9%;left:16%;right:16%;transform-origin:50% 0;rotate:none!important}
 .place-scene[data-place="park"] .park-swing-rig i{top:0;bottom:10%;left:24%;right:24%;border:0;border-left:4px solid #e9ad37;border-right:4px solid #e9ad37;transform:none!important;rotate:none!important}
 .place-scene[data-place="park"] .park-swing-rig button{position:absolute!important;top:auto!important;bottom:0!important;left:18%!important;right:auto!important;width:64%;height:12%;min-height:9px;transform:none!important;rotate:none!important;border-radius:5px 5px 12px 12px}
+
+/* v98: each rope pivots at its own fixed attachment on the crossbar */
+.place-scene[data-place="park"] .park-swing-rig{top:9px;bottom:9%;transform:none!important}
+.place-scene[data-place="park"] .park-swing-rig i{inset:0!important;border:0!important;overflow:visible}
+.place-scene[data-place="park"] .park-swing-rig i:before,.place-scene[data-place="park"] .park-swing-rig i:after{content:"";position:absolute;top:0;height:90%;width:4px;background:#e9ad37;border-radius:3px;transform-origin:50% 0;transform:rotate(var(--park-swing-angle,0deg))}
+.place-scene[data-place="park"] .park-swing-rig i:before{left:24%}
+.place-scene[data-place="park"] .park-swing-rig i:after{right:24%}
+.place-scene[data-place="park"] .park-swing-rig button{transform:translateX(var(--park-swing-offset,0px))!important}
