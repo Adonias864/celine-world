@@ -1229,7 +1229,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   restorePortable(scene);
   $("close-place").focus();
 }
-function closePlace(){closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();$("place-scene")._saveResidents?.();$("place-scene")._saveResidents=null;refreshStreetActors();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");$("world-viewport").focus();}
+function closePlace(){closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();$("place-scene")._saveResidents?.();$("place-scene")._saveResidents=null;refreshStreetActors();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");if(onlineSession){clearOnlineActors();if(district==="home")renderPlots();renderOnline();}$("world-viewport").focus();}
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
 // Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
