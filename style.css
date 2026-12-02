@@ -904,3 +904,19 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-town-park .park-portal{left:28%;right:auto;bottom:0;width:44%;height:75%}
 .cw-town-park .park-portal strong{font-size:14px}
 .cw-town-park .park-fence{pointer-events:none}
+
+.place-scene[data-place="park"] .cw-exp-swing{border:0;background:none;box-shadow:none}
+.place-scene[data-place="park"] .cw-exp-swing:before{content:"";position:absolute;inset:0;border:9px solid #19b6c4;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:inset 3px 2px #9cf2ee,3px 0 #168f9e}
+.park-swing-rig{position:absolute;inset:7% 14% 8%;transform-origin:50% 0}
+.place-scene[data-place="park"] .park-swing-rig i{inset:0 24% 12%;border-color:#e9ad37;border-width:4px}
+.place-scene[data-place="park"] .park-swing-rig button{left:20%;width:60%;bottom:8%;height:12%;background:#ff668c;border:3px solid #c83e68;box-shadow:inset 0 3px #ffb4c6,0 4px #b84164}
+.place-scene[data-place="park"] .cw-exp-slide{border:0;background:none}
+.place-scene[data-place="park"] .cw-exp-slide:before{left:0;top:5%;width:23%;height:90%;border:5px solid #16a9b3;border-radius:8px;background:repeating-linear-gradient(0deg,transparent 0 12px,#ffc94a 13px 19px)}
+.place-scene[data-place="park"] .cw-exp-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffdf65,#ff9d28);clip-path:polygon(12% 9%,32% 9%,93% 85%,100% 85%,100% 98%,84% 98%,20% 23%,12% 23%);filter:drop-shadow(2px 3px #b86a26);pointer-events:none}
+.place-scene[data-place="park"] .cw-exp-slide button{left:12%;top:5%;width:20%;height:15%;font-size:0;background:#ff765b;border:2px solid #c74c39;padding:0;z-index:8}
+.place-scene[data-place="park"] .cw-exp-seesaw:after{display:none}
+.place-scene[data-place="park"] .cw-exp-seesaw:before{border-bottom-color:#a56cdd;border-bottom-width:clamp(18px,7vh,35px)}
+.park-seesaw-beam{position:absolute;left:0;right:0;top:45%;height:12px;border-radius:10px;background:#ffbc37;border:2px solid #d98a22;box-shadow:inset 0 2px #ffe99a;transform-origin:50% 50%}
+.place-scene[data-place="park"] .park-seesaw-beam button{top:auto;bottom:75%;height:12px;width:29%;background:#ff638f;border:2px solid #bc3b67;box-shadow:inset 0 2px #ffc0d4}
+.place-scene[data-place="park"] .park-seesaw-beam button:before{content:"";position:absolute;top:-13px;left:45%;width:5px;height:13px;background:#19b6c4;border-radius:4px}
+.place-scene[data-place="park"] .cw-exp-sandbox{border-color:#ff9e43;background:#ffe5a2!important;box-shadow:0 4px #ce742b,inset 0 0 0 3px #fff4cf}
