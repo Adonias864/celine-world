@@ -99,7 +99,7 @@ function frame(t){
   const walk=!sleep&&!sitting&&!reducedMotion.matches&&host.matches('.cw-drag-walking,.room-walking,.world-walking');
   const dt=Math.min(50,Math.max(0,t-(record.last??t)));record.last=t;
   record.walk=approach(record.walk??0,walk?1:0,dt);
-  record.sit=approach(record.sit??0,sitting?1:0,dt);
+  record.sit=host.closest('.cw-toileting')?1:approach(record.sit??0,sitting?1:0,dt);
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
   const state={character,swim:!!host.closest('.cw-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
