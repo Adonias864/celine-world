@@ -1019,3 +1019,17 @@ footer{text-align:center;padding:20px;color:#a594aa;font-size:11px}footer span{c
 .cw-pet-art[data-breed^="cat"] .pet-tail{border-width:6px;left:5px;bottom:10px}
 .cw-pet-art[data-breed="cat-orange"] .pet-head{background:linear-gradient(90deg,transparent 44%,#b86d3655 45% 55%,transparent 56%) top center/100% 7px no-repeat,radial-gradient(ellipse at 50% 78%,#fff2d9 0 27%,transparent 29%),var(--fur)}
 .cw-pet-art[data-breed="cat-black"] .pet-head b{background:radial-gradient(circle at 35% 25%,white 0 1.5px,transparent 2px),radial-gradient(ellipse,#292332 0 50%,#e8c96a 53%)}
+
+/* v104: anchored individual paws and smooth curved kitten tail */
+.cw-pet-art .pet-paws{height:13px;bottom:0;transform-origin:50% 0;box-shadow:none!important;animation:none!important;background:transparent!important;border:0!important;width:27px}
+.cw-pet-art .pet-paws:before,.cw-pet-art .pet-paws:after{content:"";position:absolute;top:0;width:8px;height:100%;border-radius:5px;background:var(--ear);transform-origin:50% 2px}
+.cw-pet-art .pet-paws:before{left:0}
+.cw-pet-art .pet-paws:after{right:0}
+.cw-pet-art[data-breed^="cat"] .pet-paws:before,.cw-pet-art[data-breed^="cat"] .pet-paws:after{background:var(--fur);border-bottom:2px solid var(--ear)}
+.pet-moving .cw-pet-art .pet-paws:before{animation:cw-anchored-paw .32s ease-in-out infinite alternate}
+.pet-moving .cw-pet-art .pet-paws:after{animation:cw-anchored-paw .32s ease-in-out infinite alternate-reverse}
+@keyframes cw-anchored-paw{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+.cw-pet-art[data-breed^="cat"] .pet-tail{left:0;bottom:12px;width:16px;height:26px;border:0!important;border-radius:0;background:none!important;transform-origin:12px 23px;transform:rotate(0deg);rotate:none}
+.cw-pet-art[data-breed^="cat"] .pet-tail:before{content:"";position:absolute;inset:0;background:var(--ear);clip-path:path("M 15 25 C 5 26 0 18 1 10 C 2 2 8 0 10 4 C 11 7 6 8 6 13 C 6 19 10 20 15 19 Z")}
+.pet-moving .cw-pet-art[data-breed^="cat"] .pet-tail{animation:cw-kitten-tail-sway .48s ease-in-out infinite alternate}
+@keyframes cw-kitten-tail-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
