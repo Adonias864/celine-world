@@ -1166,3 +1166,6 @@ body:has(#studio-screen:not(.hidden)):not(.cw-playing){background:radial-gradien
 
 /* v127 floating resident name tags */
 .cw-residential-lot:has(.cw-owner-tag){justify-content:flex-end;padding-bottom:20px}.cw-residential-lot .cw-owner-tag{position:absolute;bottom:181px;left:50%;transform:translateX(-50%);max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.2;padding:5px 12px;border:2px solid #fff;background:#fff7e8;color:#765b85;box-shadow:0 3px 6px #52664b33;border-radius:14px;z-index:3;pointer-events:none}.cw-residential-lot .cw-owner-self{background:#d9f1db;color:#48785a}.cw-owner-self:before{content:"♡ ";font-weight:900}
+
+/* v128 keep residential facades unobstructed */
+.world-sky:has(.cw-residential-plots:not([hidden])) .world-town .town-tree{display:none!important}
