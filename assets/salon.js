@@ -137,13 +137,13 @@ export function salonEffect(scene,actor,kind){
 
 /* Native tap, with click fallback for keyboard and assistive technology. */
 export function salonTap(button,action){
-  let down=null,lastTap=-Infinity;
+  let down=null;
   button.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")down={id:e.pointerId,x:e.clientX,y:e.clientY};});
   button.addEventListener("pointercancel",()=>{down=null;});
   button.addEventListener("pointerup",e=>{
     if(!down||down.id!==e.pointerId)return;
     const start=down;down=null;
-    if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<9){lastTap=performance.now();action();}
+    if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<9)action();
   });
-  button.addEventListener("click",e=>{if(e.detail===0||performance.now()-lastTap>450)action();});
+  button.addEventListener("click",e=>{if(e.detail===0||!(e.pointerType==="touch"||e.sourceCapabilities?.firesTouchEvents))action();});
 }
