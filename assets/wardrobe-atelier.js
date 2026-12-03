@@ -189,3 +189,34 @@ for(const [slug,name,y,h,art] of [
   piece(slug,'sapato_'+side,name,'Sapatos',[x,y,86,h],'<g transform="translate('+x+' '+y+')">'+(mirror?'<g transform="translate(86 0) scale(-1 1)">'+art+'</g>':art)+'</g>');
  }
 }
+
+// Gown drawn as one complete modular garment: puff sleeves, lined bodice and tulle.
+const princessBox=[119,272,282,297];
+const royalInk='#634677';
+const royalDefs='<defs>'
+ +'<linearGradient id="bodice" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#efd1fa"/><stop offset="1" stop-color="#bc90df"/></linearGradient>'
+ +'<linearGradient id="tulle" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#eed8fc"/><stop offset=".62" stop-color="#c3a2ee"/><stop offset="1" stop-color="#976fcb"/></linearGradient>'
+ +'<linearGradient id="swag" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fde6f6"/><stop offset="1" stop-color="#dfadf0"/></linearGradient>'
+ +'</defs>';
+let princess=royalDefs
+ +path('M211 365 Q260 375 309 365 C323 425 363 469 393 532 Q372 556 343 547 Q319 569 291 554 Q261 575 231 554 Q204 569 178 548 Q149 557 127 533 C157 475 194 426 211 365 Z','#a67bd3',royalInk,6)
+ +path('M215 362 Q260 376 305 362 C321 421 355 468 387 521 Q367 543 342 534 Q317 554 290 543 Q260 561 231 543 Q204 555 179 534 Q151 544 133 521 C161 467 195 418 215 362 Z','url(#tulle)',royalInk,5.5)
+ +line('M227 394 Q220 472 191 528 M248 413 Q247 492 234 537 M271 414 Q274 491 284 537 M292 394 Q301 470 329 527','#f6ddff',4)
+ +line('M137 519 Q153 535 178 529 Q203 547 230 536 Q260 552 290 536 Q319 547 342 529 Q371 535 383 519','#ffe5f7',4.2)
+ +path('M215 364 Q260 386 305 364 Q319 407 351 451 Q327 475 301 463 Q276 455 260 424 Q243 454 218 465 Q192 477 167 451 Q201 407 215 364 Z','url(#swag)',royalInk,5)
+ +line('M212 392 Q201 426 177 448 Q199 468 222 456 Q248 440 259 417 Q273 441 299 454 Q321 467 342 449 Q318 427 307 391','#fff0f8',4)
+ +path('M162 337 Q162 313 179 300 Q198 284 219 284 Q227 307 237 314 Q258 337 281 314 Q295 305 301 284 Q324 285 340 300 Q358 312 358 337 Q339 353 310 346 L306 368 Q262 390 213 368 L210 346 Q182 355 162 337 Z','url(#bodice)',royalInk,6)
+ +path('M171 328 Q172 309 194 299 Q207 310 205 337 Q187 343 171 328 Z','#ebbbef','#a06cb1',3.8)
+ +path('M349 328 Q347 309 325 299 Q313 310 315 337 Q333 343 349 328 Z','#ebbbef','#a06cb1',3.8)
+ +line('M168 335 Q184 348 209 342 M311 342 Q335 348 352 335 M225 299 Q237 326 260 332 Q282 327 295 299','#fff0f6',4.7)
+ +line('M230 331 Q235 352 245 369 M290 331 Q285 351 275 369','#9e72c2',3.2)
+ +path('M214 363 Q260 376 306 363 L309 376 Q263 394 211 376 Z','#f6cae7',royalInk,4.5)
+ +path('M255 379 Q230 363 222 375 Q217 390 246 390 L232 406 L247 407 L260 391 L273 407 L287 405 L274 390 Q302 389 298 376 Q291 362 267 379 Z','#f5b7da',royalInk,4.5)
+ +dot(260,384,8,'#fff0dd',royalInk,3.2)+dot(260,382,3,'#fffdf4');
+ for(const [x,y,r] of [[239,322,2.6],[249,329,2.7],[260,333,3],[271,329,2.7],[281,322,2.6],[191,443,2.5],[205,451,2.4],[220,443,2.4],[300,443,2.4],[315,451,2.4],[329,443,2.5],[191,494,2.4],[235,505,2.5],[285,504,2.5],[329,495,2.4],[260,517,2.6]]){
+  princess+=dot(x,y,r,'#fff5e8');
+ }
+ for(const [x,y] of [[172,511],[216,515],[263,477],[307,514],[350,512]]){
+  princess+=line('M'+(x-4)+' '+y+'h8 M'+x+' '+(y-4)+'v8','#fff3e7',2.4);
+ }
+piece('vestido_princesa','vestido','Vestido de princesa','Vestidos',princessBox,princess);

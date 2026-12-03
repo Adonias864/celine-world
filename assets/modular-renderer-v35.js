@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=188';
+import {chosenVariant} from './wardrobe.js?v=189';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -176,9 +176,13 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  await Promise.all([ready,...pending]);
  if(thumbJobs.get(canvas)!==job)return;
  ctx.clearRect(0,0,canvas.width,canvas.height);
- const [x,baseY,w,baseH]=shot.box;
- const y=kind==='shoes'?Math.min(baseY,...shot.parts.map(key=>geometry(key,{character})?.y??baseY)):baseY;
- const h=baseH+baseY-y,scale=Math.min((canvas.width-12)/w,(canvas.height-12)/h);
+ const [baseX,baseY,baseW,baseH]=shot.box;
+ const wideDress=kind==='dresses'?geometry('vestido',{character}):null;
+ const x=wideDress?Math.min(baseX,wideDress.x):baseX;
+ const y=kind==='shoes'?Math.min(baseY,...shot.parts.map(key=>geometry(key,{character})?.y??baseY)):wideDress?Math.min(baseY,wideDress.y):baseY;
+ const w=(wideDress?Math.max(baseX+baseW,wideDress.x+wideDress.w):baseX+baseW)-x;
+ const h=(wideDress?Math.max(baseY+baseH,wideDress.y+wideDress.h):baseY+baseH)-y;
+ const scale=Math.min((canvas.width-12)/w,(canvas.height-12)/h);
  ctx.save();
  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-x-w/2,-y-h/2);
  const state={character,hair:character.hair,emotion:'neutral',stride:0,sit:0,blink:false};
