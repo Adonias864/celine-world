@@ -1,0 +1,120 @@
+/* Home before login. Rules here never change the studio or immersive game. */
+.app-shell:has(#welcome-screen:not(.hidden)) {
+ min-height:100svh;padding-inline:clamp(12px,3.2vw,36px);max-width:1220px;
+}
+.app-shell:has(#welcome-screen:not(.hidden)) > .topbar {
+ height:clamp(44px,7.7svh,75px);border:none;
+}
+.app-shell:has(#welcome-screen:not(.hidden)) > .topbar .brand {
+ font-size:clamp(12px,2.5vw,17px);letter-spacing:.055em;color:#694f78;
+}
+.app-shell:has(#welcome-screen:not(.hidden)) > .topbar .brand-star {
+ font-size:clamp(18px,3.5vw,26px);color:#da9062;
+}
+.app-shell:has(#welcome-screen:not(.hidden)) > .topbar :is(.save-status,#account-button:not([title^="Conta conectada"])) {display:none;}
+.app-shell:has(#welcome-screen:not(.hidden)) > main {display:grid;align-items:center;}
+.app-shell:has(#welcome-screen:not(.hidden)) > footer {
+ padding:clamp(10px,2.5vw,20px) 0;font-size:clamp(9px,1.6vw,12px);color:#725d79;
+}
+#welcome-screen:not(.hidden) {
+ --lobby-ink:#493255;--lobby-soft:#67536e;--lobby-edge:#ead8e6;
+ display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);
+ grid-template-rows:auto auto;grid-template-areas:"intro art" "controls art";
+ align-content:center;align-items:center;gap:clamp(15px,3vw,36px) clamp(20px,4.2vw,58px);
+ min-height:0;margin:0;padding:clamp(24px,4.8vw,60px);position:relative;isolation:isolate;
+ background:radial-gradient(ellipse at 91% 6%,#efe4fa 0,transparent 55%),
+             radial-gradient(ellipse at 0% 100%,#ffeada 0,transparent 55%),#fff9f3;
+ border:2px solid #fff;border-radius:clamp(24px,4vw,45px);overflow:visible;
+ box-shadow:0 0 0 1px #efe2eb,0 7px 0 #e9d7e5,0 16px 34px #765a8825;
+}
+#welcome-screen .cw-lobby-intro {grid-area:intro;align-self:end;min-width:0;}
+#welcome-screen .cw-lobby-label {
+ display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:0 0 .65em;padding:.37em .75em;
+ background:#f2e8fb;border:1px solid #e5d6ee;border-radius:999px;color:#6c4786;
+ font:900 clamp(10px,1.5vw,15px)/1.2 Nunito,system-ui,sans-serif;
+}
+#welcome-screen .cw-lobby-label svg {width:1em;height:1em;fill:#a267b9;flex:none;}
+#welcome-screen #cw-lobby-title {
+ margin:0;font:1000 clamp(55px,8.45vw,123px)/.82 Nunito,system-ui,sans-serif;
+ letter-spacing:-.082em;color:#7144a1;-webkit-text-stroke:.032em #fffaf4;
+ paint-order:stroke fill;filter:drop-shadow(0 .037em 0 #cfacd9);
+}
+#welcome-screen #cw-lobby-title :is(span,b) {display:block;font-weight:inherit;padding-right:.1em;}
+#welcome-screen #cw-lobby-title b {color:#aa416f;}
+#welcome-screen .cw-lobby-tagline {
+ color:var(--lobby-soft);max-width:26ch;margin:clamp(13px,2.4vw,25px) 0 0;
+ font:800 clamp(13px,1.9vw,21px)/1.34 Nunito,system-ui,sans-serif;text-wrap:pretty;
+}
+#welcome-screen .cw-lobby-art {
+ grid-area:art;position:relative;margin:0;min-width:0;aspect-ratio:640/464;
+ background:#e6d5f9;border:clamp(4px,1.15vw,11px) solid #fff9f2;
+ border-radius:clamp(21px,4vw,39px);box-shadow:0 0 0 1px #e8cfdf,0 8px 0 #d5adcb65,0 17px 30px #80557d24;
+}
+#welcome-screen .cw-lobby-art img {
+ display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;
+}
+#welcome-screen .cw-lobby-postcard {
+ position:absolute;bottom:7%;left:5%;display:inline-flex;align-items:center;gap:.35em;
+ padding:.37em .7em;border-radius:999px;border:1px solid #ead1ba;background:#fff2d9;color:#6f5256;
+ box-shadow:0 3px #825d7350;font:900 clamp(9px,1.55vw,14px)/1.1 Nunito,system-ui,sans-serif;
+}
+#welcome-screen .cw-lobby-postcard svg {width:1.25em;height:1.25em;fill:none;stroke:#b57379;stroke-width:1.8;}
+#welcome-screen .cw-lobby-sticker {
+ position:absolute;top:7%;right:-3%;width:clamp(35px,7.8vw,82px);aspect-ratio:1;
+ display:grid;place-items:center;border:3px solid #fff6e7;border-radius:29%;background:#f8c1d9;
+ box-shadow:0 4px #91688a48;transform:rotate(12deg);
+}
+#welcome-screen .cw-lobby-sticker svg {width:68%;height:68%;fill:#da789f;stroke:#fff2dc;stroke-width:1.5;}
+#welcome-screen .cw-lobby-controls {
+ grid-area:controls;align-self:start;display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,263px);gap:10px;
+}
+#welcome-screen :is(#start-button,#welcome-login) {
+ display:flex;align-items:center;justify-content:center;gap:.46em;min-width:0;min-height:46px;width:100%;
+ border-radius:15px;padding:.48em .7em;font:900 clamp(13px,2vw,18px)/1.2 Nunito,system-ui,sans-serif;
+ transition:background-color .15s,box-shadow .15s,translate .15s;touch-action:manipulation;
+}
+#welcome-screen #start-button {background:#7346a3;color:#fff;border:1px solid #7346a3;box-shadow:0 4px #522e7c;}
+#welcome-screen #welcome-login {background:#fffdf9;color:#694781;border:1px solid #ddc6eb;box-shadow:0 3px #e1cbe9;}
+#welcome-screen :is(#start-button,#welcome-login) svg {display:block;width:1.25em;height:1.25em;flex:none;}
+#welcome-screen #start-button svg {fill:currentColor;}
+#welcome-screen #welcome-login svg {fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;}
+#welcome-screen :is(#start-button,#welcome-login):hover {transform:none;}
+#welcome-screen :is(#start-button,#welcome-login):active {translate:0 2px;}
+#welcome-screen :is(#start-button,#welcome-login):focus-visible {outline:3px solid #a65b99;outline-offset:4px;}
+@media (orientation:portrait) and (max-width:700px) {
+ #welcome-screen:not(.hidden) {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"intro" "art" "controls";
+  justify-items:center;gap:clamp(13px,2.35svh,23px);padding:clamp(17px,3.35svh,32px) clamp(13px,5vw,32px);
+ }
+ #welcome-screen .cw-lobby-intro {text-align:center;}
+ #welcome-screen #cw-lobby-title {font-size:clamp(43px,9.5vw,73px);white-space:nowrap;}
+ #welcome-screen #cw-lobby-title :is(span,b) {display:inline;padding:0;}
+ #welcome-screen .cw-lobby-tagline {margin:11px auto 0;max-width:30ch;text-wrap:balance;}
+ #welcome-screen .cw-lobby-art {width:min(100%,clamp(218px,51svh,432px));}
+ #welcome-screen .cw-lobby-controls {width:min(100%,375px);gap:8px;}
+ #welcome-screen :is(#start-button,#welcome-login) {min-height:49px;}
+}
+@media (orientation:landscape) and (max-height:500px) {
+ .app-shell:has(#welcome-screen:not(.hidden)) > .topbar {height:clamp(30px,9svh,43px);}
+ .app-shell:has(#welcome-screen:not(.hidden)) > footer {padding:13px 0 5px;}
+ #welcome-screen:not(.hidden) {
+  padding:clamp(10px,3.5vh,21px) clamp(14px,4vw,33px);column-gap:clamp(13px,4vw,36px);row-gap:10px;
+ }
+ #welcome-screen .cw-lobby-label {margin-bottom:7px;font-size:clamp(9px,2.8svh,13px);}
+ #welcome-screen #cw-lobby-title {font-size:clamp(36px,14.8svh,68px);}
+ #welcome-screen .cw-lobby-tagline {margin-top:9px;font-size:clamp(11px,4svh,15px);}
+ #welcome-screen .cw-lobby-controls {gap:7px;}
+ #welcome-screen :is(#start-button,#welcome-login) {min-height:42px;font-size:clamp(12px,4svh,16px);}
+ #welcome-screen .cw-lobby-art {width:min(100%,calc(76svh * 1.38));justify-self:center;}
+}
+@media (prefers-reduced-motion:reduce) {
+ #welcome-screen :is(#start-button,#welcome-login) {transition:none;}
+}
+@media (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:330px) {
+ #welcome-screen #cw-lobby-title b {margin-inline-start:.08em;}
+}
+@media (orientation:landscape) and (max-height:330px) {
+ #welcome-screen #cw-lobby-title {font-size:clamp(26px,6.3vw,37px);letter-spacing:-.065em;white-space:nowrap;}
+ #welcome-screen #cw-lobby-title :is(span,b) {display:inline;padding:0;}
+ #welcome-screen .cw-lobby-tagline {max-width:none;}
+}

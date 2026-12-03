@@ -7,11 +7,6 @@
   <title>CELINE WORLD — Seu mundo, sua história</title>
   <link rel="stylesheet" href="style.css?v=181">
 <style>
-#welcome-screen .welcome-copy p{max-width:34ch;margin-inline:auto;text-wrap:balance;color:#3f5671}
-#welcome-screen .welcome-actions{width:min(100%,350px);padding:13px;gap:9px;background:#fffc;border:2px solid #fff;border-radius:23px;box-shadow:0 5px #7766a325,0 12px 25px #6c51881c}
-#welcome-screen .welcome-actions .button{width:100%;min-height:46px;border-radius:15px}
-#welcome-screen #start-button{color:#fff;background:#7049a1;box-shadow:0 3px #4d316e}
-#welcome-screen #welcome-login{background:#fff;color:#574477;border:1px solid #e3d6ee;box-shadow:none}
 #studio-screen{--atelier-ink:#403254;--atelier-plum:#6b478a;--atelier-border:#e8def3;max-width:1080px;margin-inline:auto;padding-block:clamp(14px,3vw,36px) 44px;color:var(--atelier-ink)}
 #studio-screen .studio-layout{display:block}
 #studio-screen .section-heading{background:linear-gradient(115deg,#fff6df,#fcecf5 55%,#eeeaff);box-shadow:0 5px #ede0ef;padding:clamp(16px,3vw,28px);margin-bottom:20px}
@@ -105,6 +100,7 @@
   <link rel="stylesheet" href="assets/house-models.css?v=228">
   <link rel="stylesheet" href="assets/home-look.css?v=227">
   <link rel="stylesheet" href="assets/home-furniture-move.css?v=229">
+  <link rel="stylesheet" href="assets/welcome.css?v=230">
 </head>
 <body>
   <div class="app-shell">
@@ -119,12 +115,25 @@
     </header>
 
     <main>
-      <section id="welcome-screen" class="welcome-screen">
-        <div class="cw-home-landscape" aria-hidden="true"><div class="cw-home-sun"></div><div class="cw-home-cloud c1"></div><div class="cw-home-cloud c2"></div><div class="cw-home-hill h1"></div><div class="cw-home-hill h2"></div><div class="cw-home-road"></div><div class="cw-home-house hh1"><i></i><b></b></div><div class="cw-home-house hh2"><i></i><b></b></div><div class="cw-home-tree ht1"></div><div class="cw-home-tree ht2"></div><div class="cw-home-tree ht3"></div><span class="cw-home-flower f1">✿</span><span class="cw-home-flower f2">✿</span></div>
-<div class="welcome-copy cw-home-copy"><span class="cw-home-kicker">✦ UM UNIVERSO SÓ SEU ✦</span><h1 class="cw-home-logo"><span>CELINE</span><b>WORLD</b></h1><p>Crie seus personagens e explore um mundo do seu jeito.</p><div class="welcome-actions"><button id="start-button" class="button button-primary"><span>▶</span> JOGAR</button><button id="welcome-login" class="button button-outline">Entrar ou criar conta</button></div></div>
-<div class="cw-home-friend friend-a" aria-hidden="true"><div class="hero-avatar"><div class="avatar-hair"></div><div class="avatar-face"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="blush blush-left"></i><i class="blush blush-right"></i><i class="mouth"></i></div><div class="avatar-body"></div><div class="avatar-leg leg-left"></div><div class="avatar-leg leg-right"></div></div></div>
-<div class="cw-home-friend friend-b" aria-hidden="true"><div class="hero-avatar"><div class="avatar-hair"></div><div class="avatar-face"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="blush blush-left"></i><i class="blush blush-right"></i><i class="mouth"></i></div><div class="avatar-body"></div><div class="avatar-leg leg-left"></div><div class="avatar-leg leg-right"></div></div></div>
-<span class="cw-home-bottom">IMAGINE • CRIE • EXPLORE</span>
+      <section id="welcome-screen" class="welcome-screen" aria-labelledby="cw-lobby-title">
+        <div class="cw-lobby-intro">
+          <p class="cw-lobby-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.4 4.6 9.8 11 11-6.4 1.2-9.8 4.6-11 11C10.8 16.6 7.4 13.2 1 12 7.4 10.8 10.8 7.4 12 1Z"/></svg> Seu mundo, do seu jeito</p>
+          <h1 id="cw-lobby-title"><span>Celine</span> <b>World</b></h1>
+          <p class="cw-lobby-tagline">Crie seu personagem, decore sua casa e descubra novos cantinhos.</p>
+        </div>
+        <figure class="cw-lobby-art" aria-hidden="true">
+          <img src="assets/welcome-neighborhood.svg?v=230" width="640" height="464" alt="" fetchpriority="high">
+          <span class="cw-lobby-postcard"><svg viewBox="0 0 20 20"><path d="M10 17s-6-4.1-6-8.2a6 6 0 0 1 12 0c0 4.1-6 8.2-6 8.2Z"/><circle cx="10" cy="8.6" r="2.1"/></svg> Bairro residencial</span>
+          <span class="cw-lobby-sticker"><svg viewBox="0 0 32 32"><path d="M16 27S3 19.7 3 11.4C3 5.4 11 3 16 10c5-7 13-4.6 13 1.4C29 19.7 16 27 16 27Z"/></svg></span>
+        </figure>
+        <div class="cw-lobby-controls">
+          <button id="start-button" class="button button-primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg><span>Jogar</span>
+          </button>
+          <button id="welcome-login" class="button button-outline" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20v-2.1a6.5 6.5 0 0 1 13 0V20"/></svg><span>Entrar ou criar conta</span>
+          </button>
+        </div>
       </section>
 
       <section id="studio-screen" class="studio-screen hidden">
