@@ -1,0 +1,64 @@
+/* The house remains one swipeable scene. These are visual partitions, not walls
+   that trap a player or cut off the bathroom and street. */
+#world-screen .place-scene.cw-home-zoned {--home-floor:69%;--home-bedroom:27%;--home-living:25%;--home-kitchen:25%;}
+.home-zones {position:absolute;inset:0;display:grid;grid-template-columns:var(--home-bedroom) var(--home-living) var(--home-kitchen) minmax(0,1fr);pointer-events:none;z-index:1}
+.home-zone {position:relative;--zone-wall:#f9e0e6;--zone-base:#ecc3d2;--zone-floor:#edc7a9;--zone-detail:#d5a8bf;--zone-ink:#7b506a;background:linear-gradient(var(--zone-wall) 0 55%,var(--zone-base) 56% var(--home-floor),transparent var(--home-floor))}
+.home-zone-living {--zone-wall:#f8eaca;--zone-base:#ebd4a7;--zone-floor:#efcca2;--zone-detail:#c4a272;--zone-ink:#765e4f;}
+.home-zone-kitchen {--zone-wall:#e0eee2;--zone-base:#bdd9ca;--zone-floor:#f2dbc2;--zone-detail:#89ad9e;--zone-ink:#41685f;background:linear-gradient(180deg,var(--zone-wall) 0 46%,transparent 46% var(--home-floor),transparent var(--home-floor)),repeating-conic-gradient(at 50% 50%,#d8e9df 0 25%,#ebf1df 0 50%,#d8e9df 0 75%,#ebf1df 0) 0 0/28px 28px;background-clip:border-box;}
+.home-zone-entry {--zone-wall:#f3e3d5;--zone-base:#e2c7b6;--zone-floor:#e8c5a7;--zone-detail:#c5aa98;}
+.home-zone::before {content:"";position:absolute;inset:var(--home-floor) 0 0;border-top:4px solid var(--zone-detail);background:repeating-linear-gradient(90deg,#977b6933 0 1px,transparent 2px 36px) 0 0/72px 100%,var(--zone-floor);}
+.home-zone-kitchen::before {background:repeating-conic-gradient(#efd4b5 0 25%,#f9e4c7 0 50%,#efd4b5 0 75%,#f9e4c7 0) 0 0/34px 34px;}
+.home-zone:not(:first-child)::after {content:"";position:absolute;left:0;top:0;bottom:calc(100% - var(--home-floor));width:5px;box-shadow:2px 0 0 #a67d7433;background:#fff4d9;}
+.home-zone b {position:absolute;left:50%;top:15%;translate:-50% 0;display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--zone-detail);background:#fff4df;color:var(--zone-ink);white-space:nowrap;font:900 clamp(11px,2.7vh,19px)/1.2 system-ui;box-shadow:0 2px #8d6d7730;}
+.home-zone b svg {width:17px;height:14px;}
+#world-screen .cw-home-zoned>.room-decor {display:none;}
+#world-screen .cw-home-zoned>.room-window {left:32%;top:30%;width:clamp(65px,12%,138px);height:clamp(43px,22%,112px);z-index:3;}
+#world-screen .cw-home-zoned>.room-bed {left:4%;right:auto;bottom:14%;width:clamp(84px,17%,170px);z-index:4;}
+#world-screen .cw-home-zoned>.room-sofa {left:31%;right:auto;bottom:14%;width:clamp(92px,16%,166px);z-index:4;}
+#world-screen .cw-home-zoned>.room-rug {left:29%;right:auto;width:20%;bottom:7%;z-index:2;}
+#world-screen .cw-home-zoned>.room-cabinet {left:22%;right:auto;bottom:26%;width:clamp(29px,4vw,62px);z-index:3;}
+#world-screen .cw-home-zoned>.room-shelf,#world-screen .cw-home-zoned>.room-wall-art {left:7%;right:auto;top:32%;z-index:3;}
+#world-screen .cw-home-zoned>.room-wall-art {left:44.4%;top:31%;}
+#world-screen .cw-home-zoned>.room-nightstand {left:18%;right:auto;bottom:14%;z-index:3;}
+#world-screen .cw-home-zoned>.room-plant {left:47.5%;right:auto;bottom:18%;z-index:3;}
+#world-screen .cw-home-zoned>.friend-desk {left:15%;right:auto;bottom:16%;z-index:3;max-width:11%;}
+#world-screen .cw-home-zoned>.toy-box,#world-screen .cw-home-zoned>.cat-bed {left:46%;right:auto;bottom:12%;z-index:3;max-width:8%;}
+#world-screen .cw-home-zoned>.garden-table {left:35%;right:auto;bottom:19%;z-index:3;max-width:12%;}
+#world-screen .cw-home-zoned>.garden-chair {left:41%;right:auto;bottom:13%;z-index:3;max-width:9%;}
+#world-screen .cw-home-zoned>.room-cat {left:48%;right:auto;bottom:20%;z-index:4;}
+.home-kitchen-units {position:absolute;left:52.5%;width:24%;top:28%;bottom:29%;display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;z-index:5;gap:clamp(1px,.8vw,8px);pointer-events:none;}
+#world-screen .home-kitchen-units button {position:relative;width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;box-sizing:border-box;background:none;border:0;border-radius:12px;color:#4f665e;margin:0;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.home-kitchen-units button svg {display:block;width:100%;height:100%;pointer-events:none;}
+.home-kitchen-units b {display:block;padding:3px 5px;border:1px solid #acc1a4;border-radius:8px;background:#fff6de;line-height:1.1;font-size:clamp(9px,2.5vh,14px);font-weight:900;}
+#world-screen [data-kitchen-unit="stove"] {height:85%}
+#world-screen [data-kitchen-unit="stove"][aria-pressed="true"] b {background:#f7d8c9;border-color:#d89e91;color:#7f5a69;}
+.kitchen-steam {opacity:0;}
+[data-kitchen-unit="stove"][aria-pressed="true"] .kitchen-steam {opacity:1;animation:kitchen-steam .65s ease-in-out infinite alternate;}
+@keyframes kitchen-steam {from{transform:translateY(2px);opacity:.55}to{transform:translateY(-3px);opacity:1}}
+#world-screen .home-kitchen-units button:focus-visible,#world-screen .kitchen-dialog button:focus-visible {outline:2px solid #568374;outline-offset:2px;}
+#world-screen .kitchen-dialog {position:fixed;width:min(535px,94vw);height:auto;max-width:none;max-height:91dvh;box-sizing:border-box;border:2px solid #a9c6b4;border-radius:18px;background:#fff7e6;color:#4b625c;padding:clamp(8px,3vh,15px);font:750 14px/1.18 system-ui;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-shadow:0 12px 40px #382e4d77;}
+.kitchen-dialog::backdrop {background:#2f454977;}
+.kitchen-dialog header {display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.kitchen-dialog h2 {margin:0;font:900 clamp(17px,4.4vh,25px)/1.1 system-ui;}
+.kitchen-dialog p {margin:6px 0;}
+.kitchen-dialog .kitchen-hint,.kitchen-dialog .kitchen-status {font-size:clamp(11px,2.8vh,14px);}
+#world-screen .kitchen-dialog button {border:1px solid #a7beaf;border-radius:9px;background:#e9f0e3;color:#44625a;min-height:36px;padding:4px 8px;font:850 clamp(10px,2.7vh,14px)/1.13 system-ui;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#world-screen .kitchen-dialog button:disabled {opacity:.6;cursor:default;}
+.kitchen-stock-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+.kitchen-empty {grid-column:1/-1;border:1px dashed #a7beaf;border-radius:9px;padding:10px;text-align:center;}
+#world-screen .kitchen-dialog .kitchen-food {display:grid;justify-items:center;gap:2px;padding:3px 2px;background:#fff9eb;min-width:0;}
+.kitchen-food svg {width:27px;height:25px;pointer-events:none;}
+.kitchen-food span {border-radius:8px;background:#dfebd9;padding:1px 6px;}
+.kitchen-dialog .kitchen-nav {display:flex;gap:5px;margin:6px 0;}
+#world-screen .kitchen-dialog .kitchen-nav button[aria-pressed="true"],#world-screen .kitchen-dialog .kitchen-store {background:#527e72;color:#fff8e5;}
+.kitchen-dialog .kitchen-actions {display:flex;justify-content:flex-end;margin-top:7px;}
+@media(prefers-reduced-motion:reduce){.kitchen-steam{animation:none!important}}
+/* Keep navigation attached to the phone, not to the sliding house artwork. */
+#world-screen #place-overlay:has(.cw-home-zoned) .place-heading>.cw-locate-self {position:fixed;left:7px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:91}
+#world-screen #place-overlay:has(.cw-home-zoned) #close-place {position:fixed;left:auto;right:7px;top:calc(env(safe-area-inset-top,0px) + 7px);z-index:91}
+#world-screen #place-overlay.cw-personal-home:has(.cw-home-zoned) .place-heading>div {position:fixed;z-index:91;top:calc(env(safe-area-inset-top,0px) + 6px)}
+#world-screen .home-zone-nav {position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 36px);translate:-50% 0;display:flex;gap:4px;z-index:91}
+#world-screen .place-overlay:has(.cw-bathroom) .home-zone-nav {display:none}
+#world-screen .home-zone-nav button {padding:3px 10px;min-height:30px;border:1px solid #b2afa2;border-radius:999px;background:#fff8e7;color:#665367;font:850 clamp(10px,2.4vh,13px)/1.15 system-ui;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#world-screen .home-zone-nav button:focus-visible {outline:2px solid #518271;outline-offset:1px}
+.home-zone b {top:22%}
