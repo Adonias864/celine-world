@@ -435,6 +435,7 @@ immersiveStyle.textContent += `
 #world-screen #world-viewport .world-sky{height:100%!important;min-height:0!important}
 #world-screen #world-viewport .world-player{scale:var(--cw-street-scale,1.12)!important;transform-origin:bottom center}
 #world-screen #world-viewport .cw-follow-pet{scale:var(--cw-street-scale,1.12);transform-origin:bottom center}
+#world-screen .place-scene[data-place="park"] .room-avatar:is([data-park-ride="swing"],[data-remote-ride="swing"]){transition:none!important}
 `;
 document.head.append(immersiveStyle);
 const cwStreetViewport=$("world-viewport");
@@ -1029,10 +1030,21 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const getPet=()=>ownedPets(characters[actorIndex(activeActor)],actorIndex(activeActor))[0]?.breed||"";
   const parkMotions=new Map(),parkRiders=new Map();
   let parkFrame=0;
-  const alignParkHip=(actor,x,y)=>{
+  const alignParkHip=(actor,x,y,centerSwing=false)=>{
     const b=scene.getBoundingClientRect();
-    actor.style.setProperty("left",((x-b.left)/b.width*100)+"%","important");
-    const q=actor.querySelector(".cw-modular-canvas")?.getBoundingClientRect()||actor.getBoundingClientRect();
+    const canvas=actor.querySelector(".cw-modular-canvas");
+    if(centerSwing){
+      // Follow the rendered torso, not the box used to position the avatar.
+      const body=actor.classList.contains("cw-modular")&&canvas?canvas:actor.querySelector(".player-body")||actor;
+      const r=body.getBoundingClientRect(),sx=b.width/Math.max(1,scene.clientWidth);
+      if(sx>0&&r.width){
+        const left=actor.offsetLeft+(x-r.left-r.width/2)/sx;
+        actor.style.setProperty("left",left+"px","important");
+      }
+    }else{
+      actor.style.setProperty("left",((x-b.left)/b.width*100)+"%","important");
+    }
+    const q=canvas?.getBoundingClientRect()||actor.getBoundingClientRect();
     const hip=q.top+q.height*.747;
     actor.style.setProperty("bottom",(scene.clientHeight-actor.offsetTop-actor.offsetHeight+hip-y)+"px","important");
   };
@@ -1043,7 +1055,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const swingOn=entries.some(([,v])=>v.action==="swing"),seeOn=entries.some(([,v])=>v.action==="seesaw");
     if(swing){const angle=swingOn?Math.sin(Date.now()/360)*13:0;const length=swing.clientHeight*.90;swing.style.setProperty("--park-swing-angle",angle+"deg");swing.style.setProperty("--park-swing-offset",(-Math.sin(angle*Math.PI/180)*length)+"px");}
     if(beam)beam.style.transform="rotate("+(seeOn?Math.sin(Date.now()/420)*13:0)+"deg)";
-    for(const [actor,v] of entries){const q=v.button.getBoundingClientRect();alignParkHip(actor,q.left+q.width/2,q.top+q.height*.32-(v.action==="trampoline"?Math.abs(Math.sin(Date.now()/240))*scene.clientHeight*.23:0));if(v.action==="trampoline")actor.classList.remove("room-sitting");}
+    for(const [actor,v] of entries){const q=v.button.getBoundingClientRect();alignParkHip(actor,q.left+q.width/2,q.top+q.height*.32-(v.action==="trampoline"?Math.abs(Math.sin(Date.now()/240))*scene.clientHeight*.23:0),v.action==="swing");if(v.action==="trampoline")actor.classList.remove("room-sitting");}
     if(entries.length||onlineSession)parkFrame=requestAnimationFrame(parkTick);
   };
   const stopParkMotion=actor=>{parkMotions.get(actor)?.cancel();parkMotions.delete(actor);parkRiders.delete(actor);delete actor.dataset.seesaw;delete actor.dataset.parkRide;};
