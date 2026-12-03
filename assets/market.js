@@ -1,6 +1,5 @@
 /* Original produce illustrations sit alongside the game's existing portable food IDs. */
 const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
-const sparkle=(x,y)=>`<path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" transform="translate(${x} ${y})" fill="#fff0ab"/>`;
 const leaves='<path d="M24 12Q23 3 31 4Q31 10 24 12Z" fill="#77ba87"/><path d="M24 13q-2-6-4-7" stroke="#8b5a48" stroke-width="2.7" fill="none"/>';
 const dots='<circle cx="20" cy="19" r="1.15"/><circle cx="28" cy="18" r="1.15"/><circle cx="24" cy="24" r="1.15"/><circle cx="18" cy="25" r="1.15"/><circle cx="28" cy="27" r="1.15"/><circle cx="23" cy="31" r="1.15"/>';
 const produce={
@@ -22,41 +21,88 @@ const bag='<path d="M11 17h26l2 23H9Z" fill="#a9d2b9" stroke="#668f86" stroke-wi
 export const marketName=token=>produce[token]?.[0]||token;
 export const marketItemArt=token=>produce[token]||token==="🛍️"||token==="🛒"?svg("0 0 48 44",produce[token]?.[1]||(token==="🛍️"?bag:basket)):"";
 const priceTag='<path d="M12 9h17l9 12-15 15-15-15Z" fill="#e0c1e4" stroke="#946d9d" stroke-width="2"/><circle cx="18" cy="16" r="2.6" fill="#fff3d7"/><path d="m18 26 10-10m-2 13 5-5" stroke="#9e73a6" stroke-width="2" stroke-linecap="round"/>';
-const crate=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect width="42" height="21" rx="4" fill="${c}" stroke="#a97d62" stroke-width="2"/><path d="M4 9h34M4 15h34" stroke="#f9d9aa" stroke-width="2"/><path d="M7 4v13m28-13v13" stroke="#be8d68" stroke-width="2"/></g>`;
-export const marketFacade=svg("0 0 310 222",`
-<ellipse cx="155" cy="208" rx="148" ry="10" fill="#71536a34"/>
-<path d="M28 91h252v103q0 10-10 10H40q-12 0-12-12Z" fill="#ffdfab" stroke="#94717d" stroke-width="4"/>
-<path d="M31 121h246v70H31Z" fill="#fff1cd"/><path d="M33 151h242m-242 18h242m-242 17h242" stroke="#e6bd91" stroke-width="2" opacity=".58"/>
-<path d="M17 102 31 73Q36 63 49 63h213q12 0 17 11l15 28Z" fill="#7abcb1" stroke="#537b79" stroke-width="4" stroke-linejoin="round"/>
-<path d="m30 90 13-18h226l11 18" fill="none" stroke="#d1ece0" stroke-width="3" stroke-linecap="round"/>
-<path d="M53 64V44q0-9 10-9h184q10 0 10 9v20Z" fill="#df937e" stroke="#9e737d" stroke-width="3"/>
-<path d="M70 37V31q0-5 6-5h157q6 0 6 5v15H70Z" fill="#87beb0" stroke="#5f9186" stroke-width="3"/>
-<rect x="61" y="42" width="190" height="37" rx="16" fill="#fff6d4" stroke="#968080" stroke-width="3"/>
-<rect x="68" y="47" width="176" height="27" rx="11" fill="none" stroke="#eccc9a" stroke-width="1.5"/>
-<text x="155" y="64.8" text-anchor="middle" fill="#486d66" font-family="system-ui,sans-serif" font-size="15.3" font-weight="900" letter-spacing="1">MERCADINHO</text>
-<g transform="translate(153 25)">
-<path d="M0 0q-20-6-19-16 2-12 15-6 5 4 8 0 13-4 16 7 0 13-20 15Z" fill="#e98581" stroke="#a76c79" stroke-width="2.6"/>
-<path d="M2-23q-3-8 4-9 10-1 11-5 2 13-15 14Z" fill="#a5c989" stroke="#729c78" stroke-width="2"/>
-<path d="M-10-18q-4 3-3 7" fill="none" stroke="#ffb5a9" stroke-width="3" stroke-linecap="round"/>
-</g>
-${sparkle(78,60)}${sparkle(233,60)}
-<path d="M22 91h267l11 24H12Z" fill="#ffeabc" stroke="#947680" stroke-width="3" stroke-linejoin="round"/>
-${Array.from({length:7},(_,i)=>{const x=23+i*38;return `<path d="M${x} 92h17l${i-3} 23h-20Z" fill="#e99c93"/>`;}).join("")}
-<path d="M12 115h288v4q-10 12-21 3-10 11-20 0-10 11-21 0-10 11-20 0-10 11-21 0-10 11-20 0-10 11-21 0-10 11-21 0-10 11-20 0-10 11-21 0-10 11-20 0-10 11-21 0-10 11-20 0-13 6-20-4Z" fill="#f7bd9c" stroke="#a47c7c" stroke-width="2.5" stroke-linejoin="round"/>
-<rect x="42" y="134" width="138" height="55" rx="9" fill="#8dbcae" stroke="#669283" stroke-width="3.5"/>
-<rect x="47" y="139" width="128" height="45" rx="6" fill="#bde1d8" class="market-front-glass"/>
-<path d="M49 164l26-24h11l-31 33m109-28-28 32" fill="none" stroke="#f8fff0" stroke-width="4" opacity=".71"/>
-<path d="M92 139v44m42-44v44m-85-13h125" stroke="#82aa98" stroke-width="2.5"/>
-<path d="M45 186h135v5H45Z" fill="#e1a887" stroke="#a77f76" stroke-width="1.7"/>
-<path d="M195 202v-52q0-16 17-17h31q17 0 17 17v52Z" fill="#8fb9ac" stroke="#527d7a" stroke-width="3.8"/>
-<path d="M201 190v-40q0-11 14-11h25q13 0 13 11v40Z" fill="#bde2d5" class="market-front-glass"/>
-<path d="M226 140v49m-24-29h50m-45-3 12-13" stroke="#f4ffe8" opacity=".67" stroke-width="2.8"/>
-<circle cx="211" cy="183" r="3.5" fill="#fde6a1" stroke="#a18076" stroke-width="1.5"/>
-<rect x="190" y="201" width="78" height="7" rx="3.5" fill="#cc9589"/>
-<g fill="#f2a78a" stroke="#ac747c" stroke-width="1.3"><circle cx="48" cy="186" r="6"/><circle cx="65" cy="186" r="6" fill="#f9c375"/><circle cx="54" cy="182" r="5.5"/><circle cx="90" cy="184" r="6" fill="#b8cf85"/><circle cx="105" cy="186" r="6" fill="#c3a4ce"/><circle cx="116" cy="186" r="7" fill="#ea9db0"/></g>
-${crate(40,188,"#d8a479")}${crate(85,188,"#d8a479")}
-<g transform="translate(272 179)"><path d="M-5 12Q-15-5-6-7q9 2 10 11 1-16 8-17 7 3 3 15 7-5 10 2-1 7-13 10" fill="#81ae87" stroke="#688f77" stroke-width="1.8"/><path d="M-4 12h23l-3 14H0Z" fill="#e69a8b" stroke="#a7797a" stroke-width="2"/><path d="M-3 17h21" stroke="#ffd0a3" stroke-width="2"/></g>
-`);
+/* Front elevation of the Varejista reference. Only the building and its
+   foreground props are drawn here; the town supplies sky, street and lighting. */
+const facadeColors=["#ef9e60","#f5c962","#ed8073","#b9c984","#b1a0cf","#7fbdbb"];
+const tileRow=(x,y,n)=>Array.from({length:n},(_,i)=>{
+ const h=11+(i*7+Math.floor(x))%8, px=x+i*10;
+ return `<rect x="${px}" y="${y-h}" width="8" height="${h}" rx="1.8" fill="${facadeColors[(i*5+x+y)%6]}"/><path d="M${px+2} ${y-h+4}h4" stroke="#fff5d2" stroke-opacity=".66" stroke-width="1.7"/>`;
+}).join("");
+const storeShelf=(x,y,n)=>`<g>${[0,18,36].map(j=>tileRow(x,y+j,n)+`<path d="M${x-2} ${y+j+1}h${n*10}v3h-${n*10}z" fill="#b78f76"/>`).join("")}</g>`;
+const lamp=(x,y)=>`<path d="M${x} ${y-15}v12" stroke="#bfc3ba" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="16" ry="4.5" fill="#fff1bd" class="varejista-lamp"/>`;
+const shopWindow=(x,w,door=false)=>`<g>
+ <rect x="${x}" y="250" width="${w}" height="101" rx="4" fill="url(#varejista-showcase)" stroke="#365163" stroke-width="4"/>
+ ${storeShelf(x+7,302,Math.floor(w/10)-1)}
+ ${door?`<rect x="${x+85}" y="314" width="56" height="30" rx="4" fill="#dba578"/><path d="M${x+83} 314h60" stroke="#f6ce93" stroke-width="5"/>`:""}
+ <rect class="varejista-glass" x="${x+2}" y="252" width="${w-4}" height="97" rx="3" fill="#80b9d1" opacity=".25"/>
+ <path d="M${x+7} 277l21-20h13l-32 32v-12zm${w-36} 4 23-24h7l-31 33z" fill="#d3f5fc" opacity=".27"/>
+ ${lamp(x+w*.27,272)}${lamp(x+w*.72,272)}
+ ${door?`<path d="M${x+3} 265h${w-6}m-17 0v86m-81-86v86m41-86v86" fill="none" stroke="#365163" stroke-width="3.5"/><path d="M${x+w-63} 304v15m10-15v15" stroke="#304856" stroke-width="7" stroke-linecap="round"/><path d="M${x+w-63} 304v15m10-15v15" stroke="#f8ece8" stroke-width="3.5" stroke-linecap="round"/>`:`<path d="M${x+w/2} 251v99" stroke="#365163" stroke-width="3.5"/>`}
+ <path d="M${x+5} 347h${w-10}" stroke="#a2c1c9" opacity=".5"/>
+</g>`;
+const upstairs=(x,w)=>`<g><rect x="${x-3}" y="124" width="${w+6}" height="52" rx="4" fill="#fff2db"/><rect x="${x}" y="127" width="${w}" height="52" rx="3" fill="url(#varejista-blue)" stroke="#3d5668" stroke-width="3.5"/><path d="M${x+4} 151l24-21h13l-37 34zm${w-22} 12 13-16v12l-13 13z" fill="#d0f4fc" opacity=".33"/><path d="M${x+w/2} 129v48" stroke="#3d5668" stroke-width="2.5"/></g>`;
+const cartLogo=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#fff6ed" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0h8l6 23h23l6-17H10m2 6h29m-27 6h25M19 7l3 15m8-15-1 15m-14 1-3 5h23"/><circle cx="16" cy="33" r="2.4"/><circle cx="34" cy="33" r="2.4"/></g>`;
+const flower=(x,y,color)=>`<g transform="translate(${x} ${y})"><path d="M0-6q4-4 6 1 5 1 3 5 3 4-3 6-3 5-6 1-5 4-7-2-5-3-1-7-1-5 4-5 2-4 4 1z" fill="${color}"/><circle r="2.8" fill="#fff5a2"/></g>`;
+const planter=(x,y,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})" stroke-linejoin="round">
+ <rect x="3" y="24" width="66" height="24" rx="6" fill="#f5ce94" stroke="#947257" stroke-width="2.8"/><path d="M8 30h56v7H8z" fill="#e8af77"/><path d="M55 38v6h8v-6" fill="#ffebbb"/>
+ <path d="M6 31Q-4 28 2 20q-2-8 8-10 4-10 14-6 7-9 14-1 9-7 16 2 11-3 14 7 10 3 5 13 0 7-10 7Z" fill="#8fbf59" stroke="#597f50" stroke-width="2.8"/>
+ <path d="M8 28q4-10 10-3 7-7 13 2 6-8 14 0 6-6 12 0 6-5 11 0" fill="none" stroke="#6ea24f" stroke-width="3" stroke-linecap="round"/>
+ ${flower(15,20,"#ffc452")}${flower(35,23,"#ffbd4e")}${flower(55,19,"#f67569")}
+</g>`;
+const carts=(x,y,count)=>`<g transform="translate(${x} ${y})">${Array.from({length:count},(_,i)=>{
+ const px=(count-i-1)*15;
+ return `<g class="varejista-cart" transform="translate(${px} 0)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M0 0h7q5 0 6 6l5 22h29l10-23H13" fill="#b7c9d1" stroke="#495263" stroke-width="3.4"/>
+ <path d="M1 0h7q4 1 5 6l5 21h27l9-20H16" fill="none" stroke="#f3edf2" stroke-width="2.1"/>
+ <path d="M17 14h35m-33 7h29M23 8l4 17m5-17 2 17m7-17-1 17m-20 6h24" fill="none" stroke="#566674" stroke-width="1.8"/>
+ <circle cx="20" cy="34" r="4.5" fill="#5f586a" stroke="#373e51" stroke-width="2"/><circle cx="43" cy="34" r="4.5" fill="#5f586a" stroke="#373e51" stroke-width="2"/><path d="M20 34h.1m23 0h.1" stroke="#c5b7c9" stroke-width="2.4"/>
+ </g>`;
+}).join("")}</g>`;
+export const marketFacade=svg("0 0 800 380",`
+ <defs>
+  <linearGradient id="varejista-red" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ff6960"/><stop offset=".16" stop-color="#f94d46"/><stop offset="1" stop-color="#e83338"/></linearGradient>
+  <linearGradient id="varejista-blue" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#5b98b1"/><stop offset="1" stop-color="#38728f"/></linearGradient>
+  <linearGradient id="varejista-showcase" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#497484"/><stop offset="1" stop-color="#789793"/></linearGradient>
+ </defs>
+ <ellipse cx="395" cy="365" rx="390" ry="10" fill="#795f6552"/>
+ <rect x="35" y="98" width="725" height="253" rx="11" fill="#ffe1b6" stroke="#a77a66" stroke-width="4"/>
+ <path d="M39 107h717v43H39zm0 121h717v29H39z" fill="#f7bc8b"/>
+ <path d="M61 232v115m104-114v115m19-1V235m553 0v110" stroke="#eeb58c" stroke-width="2.4"/>
+ <rect x="726" y="29" width="37" height="215" rx="8" fill="#c62e38" stroke="#8c3039" stroke-width="4"/>
+ <rect x="744" y="17" width="31" height="244" rx="8" fill="url(#varejista-red)" stroke="#8c3039" stroke-width="4"/>
+ <path d="M754 24h13" stroke="#ff9889" stroke-width="4" stroke-linecap="round"/>
+ ${upstairs(265,56)}${upstairs(408,42)}${upstairs(516,82)}${upstairs(652,75)}
+ <g transform="translate(364 147)"><rect width="34" height="26" rx="4" fill="#e9dbd4" stroke="#9a8583" stroke-width="2.6"/><circle cx="10" cy="11" r="6" fill="#b3a3a6" stroke="#8c7e83" stroke-width="1.3"/><path d="M10 7v8m-4-4h8m9-2h7m-7 4h7" stroke="#867a7e" stroke-width="1.5"/></g>
+ ${planter(251,143,.48)}${planter(438,143,.46)}${planter(694,142,.47)}
+ <rect x="233" y="170" width="517" height="29" rx="4" fill="#46798d" stroke="#3c596b" stroke-width="3.7"/>
+ <path d="M241 175h488m-449 0v21m36-21v21m44-21v21m47-21v21m45-21v21" fill="none" stroke="#83aabb" stroke-width="2.2"/>
+ <rect x="499" y="170" width="247" height="31" rx="5" fill="#ed4241" stroke="#913c42" stroke-width="3.6"/>
+ <path d="M505 176h231" stroke="#ff7d70" stroke-width="2.7" stroke-linecap="round"/>
+ ${[340,479,622].map(x=>`<g><rect x="${x}" y="106" width="15" height="${x===622?64:92}" rx="3.5" fill="#ffe7be" stroke="#b6846b" stroke-width="2.6"/><path d="M${x+4} 114v${x===622?48:74}" stroke="#fff4d6" stroke-width="2.8" stroke-linecap="round"/></g>`).join("")}
+ <rect x="225" y="202" width="550" height="25" rx="6" fill="#ebe1ee" stroke="#8f7986" stroke-width="3"/>
+ <path d="M236 208h528" stroke="#fff5f7" stroke-width="3.6" stroke-linecap="round"/>
+ <rect x="202" y="45" width="544" height="63" rx="7" fill="url(#varejista-red)" stroke="#91343d" stroke-width="4"/>
+ <path d="M237 51h500M237 103h500" stroke="#ff9784" stroke-width="2.5" stroke-linecap="round"/>
+ ${cartLogo(264,58,1)}
+ <g fill="#fff8ef" stroke="#a3313a" stroke-width="2.7" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="1000" text-anchor="middle" stroke-linejoin="round">
+  <text x="534" y="82" font-size="27" textLength="402" lengthAdjust="spacingAndGlyphs">SUPERMERCADO VAREJISTA</text>
+ </g>
+ ${shopWindow(185,171)}${shopWindow(374,130)}${shopWindow(520,209,true)}
+ <g stroke="#706c7e" stroke-width="2.7">
+  ${Array.from({length:20},(_,i)=>{const h=Math.floor(24+Math.pow(Math.abs(i-9.5)/9.5,1.6)*17);return `<path d="M${22+11*i} 252V${h+5}q0-6 5.6-6t5.6 6V252z" fill="${i%2?"#c8c6d0":"#d7d4de"}"/><path d="M${26+11*i} ${h+10}v236" stroke="#f8edf1" stroke-width="2" stroke-linecap="round" opacity=".64"/>`;}).join("")}
+ </g>
+ <rect x="79" y="7" width="109" height="253" rx="15" fill="url(#varejista-red)" stroke="#88323c" stroke-width="4.5"/>
+ <path d="M86 26q0-12 12-12h72" fill="none" stroke="#ff9688" stroke-width="4" stroke-linecap="round"/>
+ ${cartLogo(111,25,1.05)}
+ <g fill="#fff7ed" stroke="#a8333b" stroke-width="2.5" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="1000" text-anchor="middle" font-size="23" stroke-linejoin="round">
+  <text x="134" y="87">${[..."VAREJISTA"].map((letter,i)=>`<tspan x="134" dy="${i?19.8:0}">${letter}</tspan>`).join("")}</text>
+ </g>
+ ${planter(3,319,1)}${planter(725,319,1)}
+ ${carts(194,326,5)}${carts(393,326,5)}
+ <g transform="translate(345 325)" stroke="#457b57" stroke-width="2.8" stroke-linejoin="round">
+  <path d="M1 8h30l-3 30q-1 4-5 4H9q-5 0-5-4z" fill="#68b56b"/><path d="M2 8h28q-2-7-9-8H10Q3 0 2 8Z" fill="#90ca74"/><rect x="0" y="8" width="32" height="5" rx="2" fill="#70bc6a"/><path d="M13 18h6m3 20h3" stroke-linecap="round"/>
+ </g>
+`,"varejista-facade");
 export const marketDoor=svg("0 0 91 160",`
 <path d="M7 155V29Q7 6 29 6h33q22 0 22 23v126Z" fill="#7da99a" stroke="#5e8a81" stroke-width="4"/>
 <path d="M13 150V31q0-19 18-19h29q18 0 18 19v119Z" fill="#c8e3c7" stroke="#f3edc9" stroke-width="3"/>
@@ -97,7 +143,7 @@ const controls=(action,label,body)=>`<button type="button" data-market-action="$
 export const marketRoom=`
 <div class="market-wall" aria-hidden="true"></div><div class="market-floor" aria-hidden="true"></div>
 <div class="market-window" aria-hidden="true"></div><div class="market-lamps" aria-hidden="true">${shopExtras}</div><div class="market-mats" aria-hidden="true"></div>
-<b class="market-title" aria-hidden="true">✦ &nbsp; MERCADINHO DA CELINE &nbsp; ✦</b>
+<b class="market-title" aria-hidden="true">✦ &nbsp; SUPERMERCADO VAREJISTA &nbsp; ✦</b>
 <p class="market-status" role="status">Toque nos produtos para colocar na cesta.</p>
 <div class="market-shelves">${groups.map(([name,items],i)=>`<section class="market-shelf market-shelf-${i}" aria-label="${name}"><div class="market-shelf-awning" aria-hidden="true">${awningDetail(["#e69f84","#8bbb9a","#bf9ec7"][i])}</div><h3>${name}</h3><div class="market-display">${items.map(item=>`<button type="button" data-market-food="${item}" aria-label="${marketName(item)}">${marketItemArt(item)}<span>${marketName(item)}</span></button>`).join("")}</div></section>`).join("")}</div>
 <div class="market-register" aria-hidden="true">${register}</div>

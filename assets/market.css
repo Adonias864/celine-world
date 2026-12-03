@@ -1,10 +1,12 @@
-/* Mercadinho da Celine: three touchable displays and a clear walking aisle. */
-#world-screen .world-town .cw-town-market {width:290px;height:208px;border:0;background:none;box-shadow:none;border-radius:0}
+/* Supermercado Varejista: three touchable displays and a clear walking aisle. */
+#world-screen .world-town .cw-town-market {width:500px;height:237.5px;border:0;background:none;box-shadow:none;border-radius:0}
 #world-screen .cw-town-market>svg {display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
-#world-screen .cw-town-market .extra-door {position:absolute;left:64%;right:auto;top:57%;bottom:7%;width:20%;height:auto;border:0;background:transparent;box-shadow:none;pointer-events:none}
+#world-screen .cw-town-market .extra-door {position:absolute;left:78.5%;right:auto;top:69.75%;bottom:7.5%;width:10.25%;height:auto;border:0;background:transparent;box-shadow:none;pointer-events:none}
 #world-screen .cw-town-market .extra-door::before,#world-screen .cw-town-market .extra-door::after {content:none}
 #world-screen .cw-town-market:focus-visible {outline:3px solid #507c76;outline-offset:4px;border-radius:16px}
-#world-screen.cw-world-night .market-front-glass {fill:#efcf96}
+#world-screen.cw-world-night .varejista-facade {filter:brightness(.92) saturate(.91)}
+#world-screen.cw-world-night .varejista-glass {fill:#ffd082;opacity:.39}
+#world-screen.cw-world-night .varejista-lamp {fill:#fff0ad;filter:drop-shadow(0 2px 5px #ffcf68)}
 #world-screen .place-scene[data-place="market"] {--market-floor:59%;--market-sky:url("sky/view-day.svg");isolation:isolate;color:#465e57;background:#f5e9c7;}
 #world-screen .place-scene[data-place="market"] .room-decor {display:none}
 #world-screen.cw-world-night .place-scene[data-place="market"] {--market-sky:url("sky/view-night.svg")}

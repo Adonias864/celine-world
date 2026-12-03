@@ -5,7 +5,7 @@ import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=222";
 import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=219";
 import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=220";
-import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=221";
+import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=225";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=221";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
 import {petFacade,petRoom,setupPetShop} from "./assets/petshop.js?v=202";
@@ -2719,7 +2719,7 @@ requestAnimationFrame(trackLapPets);
 
 const districts={
  home:{name:"Bairro residencial",places:["house1","house2","house3"],width:1800},
- commerce:{name:"Centro comercial",places:["shop","market","school"],width:1300},
+ commerce:{name:"Centro comercial",places:["shop","market","school"],width:1460},
  leisure:{name:"Parque e lazer",places:["park"],width:900},
  services:{name:"Bairro de serviços",places:["salon","pets"],width:1000}
 };
