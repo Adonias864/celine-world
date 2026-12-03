@@ -18,3 +18,17 @@
 #world-screen .cw-home-zoned.cw-decorating .home-dining :is(.home-dining-chair,.home-dining-food) {
  pointer-events:none!important;
 }
+
+/* Newly managed pieces that were previously part of a noninteractive wall illustration. */
+#world-screen .cw-home-zoned > .cut-shelf {position:absolute;pointer-events:none;}
+#world-screen .cw-home-zoned > .cut-shelf svg {display:block;width:100%;height:100%;pointer-events:none;}
+#world-screen .cw-home-zoned[data-upper-bedroom] > .cut-shelf {display:none!important;}
+#world-screen .cw-home-zoned.cw-decorating > .room-avatar,
+#world-screen .cw-home-zoned.cw-decorating > .room-avatar * {pointer-events:none!important;}
+#world-screen .cw-home-zoned.cw-decorating [data-home-furniture] .room-pickable {pointer-events:none;}
+#world-screen .cw-home-zoned.cw-decorating :is(.luna-table-lamp,.cw-trash-bin) {
+ cursor:grab;touch-action:none;outline:2px dashed #9b6dad;outline-offset:2px;
+}
+#world-screen .cw-home-zoned.cw-decorating .hm-upper:has(.cw-furniture-dragging) {z-index:16;}
+/* The cat sits over its own bed in play mode, but must not catch its drag. */
+#world-screen .cw-home-zoned.cw-decorating > .room-cat {pointer-events:none!important;}

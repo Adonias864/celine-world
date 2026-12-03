@@ -1,4 +1,4 @@
-import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=228";
+import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=229";
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=228";
@@ -1974,6 +1974,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const pose=(object,sleep,actor=activeActor)=>{
     stopRoomWalk();
     delete actor.dataset.diningSeat;
+    if(object.matches(".hm-upper-seat"))actor.dataset.upperLounge="1";else delete actor.dataset.upperLounge;
     actor._sleepEffect?.remove();actor._sleepEffect=null;
     actor.classList.remove("room-sitting","room-sleeping");
     const b=scene.getBoundingClientRect(),r=object.getBoundingClientRect();
@@ -2186,7 +2187,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     let pan=null;
     extraReleases.push(dragPointer(scene,{
       start:e=>{
-        if(scene.querySelector(".cw-bathroom")||e.target.closest("button,[role=button],.world-player,.room-bed,.room-sofa,.garden-chair,.portable-ground,.cw-follow-pet,.room-pickable,.luna-table-lamp,.cw-trash-bin,[data-message]"))return false;
+        if(scene.querySelector(".cw-bathroom")||e.target.closest("button,[role=button],.world-player,.room-bed,.room-sofa,.garden-chair,.portable-ground,.cw-follow-pet,.room-pickable,.luna-table-lamp,.cw-trash-bin,[data-message],[data-home-furniture]"))return false;
         const panel=scene.closest(".place-panel");
         pan={panel,x:e.clientX,scroll:panel.scrollLeft,ratio:panel.clientWidth/Math.max(1,panel.getBoundingClientRect().width)};
       },
@@ -2241,7 +2242,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   if(stairs){
     tapSceneControl(stairs,()=>useHouseStairs(activeActor));
     const seat=scene.querySelector(".hm-upper-seat");
-    tapSceneControl(seat,()=>{if(activeActor?.dataset.houseLevel==="upper"&&activeActor.getClientRects().length)pose(seat,false,activeActor);});
+    tapSceneControl(seat,()=>{if(!decorating&&activeActor?.dataset.houseLevel==="upper"&&activeActor.getClientRects().length)pose(seat,false,activeActor);});
   }
   function dropOnHouseStairs(actor,e){
     return !!stairs&&hit(e.clientX,e.clientY,stairs.getBoundingClientRect())&&useHouseStairs(actor);
@@ -2416,12 +2417,12 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     let ghost=null,sx=0,sy=0,moved=false,oldX=0,oldY=0;
     const clear=()=>{ghost?.remove();ghost=null;el.style.opacity="";};
     extraReleases.push(dragPointer(el,{
-      start:e=>{sx=e.clientX;sy=e.clientY;moved=false;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
+      start:e=>{if(decorating&&isHouse&&el.closest("[data-home-furniture]"))return false;sx=e.clientX;sy=e.clientY;moved=false;oldX=Number(el.dataset.dragX)||0;oldY=Number(el.dataset.dragY)||0;},
       move:e=>{if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add("cw-drag-ghost");document.body.append(ghost);el.style.opacity=".25";}ghost.style.left=e.clientX-12+"px";ghost.style.top=e.clientY-12+"px";},
       end:e=>{clear();if(!moved){use(activeActor);return;}if(!el.matches(".room-cat")&&scene._trashDrop?.(e,"p-"+el.dataset.sourceItem,el))return;const target=[...roomActors.values()].reverse().find(a=>hit(e.clientX,e.clientY,a.getBoundingClientRect()));if(target){activeActor=target;use(target,edibleItems.has(el.textContent)?foodTarget(scene,el.textContent,e.clientX,e.clientY)===target:!clothingOutfit(el.textContent)||clothingTarget(scene,e.clientX,e.clientY)===target);}else if(hit(e.clientX,e.clientY,scene.getBoundingClientRect())){const x=oldX+e.clientX-sx,y=oldY+e.clientY-sy;el.dataset.dragX=x;el.dataset.dragY=y;el.style.translate=x+"px "+y+"px";}},
       cancel:clear
     }));
-    el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use(activeActor);});
+    el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0&&!(isHouse&&decorating&&el.closest("[data-home-furniture]")))use(activeActor);});
     el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();use(activeActor);}});
   });
   if(isHouse){
@@ -2454,14 +2455,39 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const saveLayout=()=>{if(visiting)return;try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}if(privateHome&&currentUser&&db&&residentialPlots[Number(place.slice(3))]?.owner===currentUser.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])){const snapshot=JSON.parse(JSON.stringify(layout));set(ref(db,"users/"+currentUser.uid+"/homeLayout/"+storagePlace),snapshot).catch(e=>{console.error(e);feedback("Decoração salva neste aparelho; falha ao sincronizar.");});}};
   if(!layout||typeof layout!=="object"||Array.isArray(layout))layout={};
   if(isHouse){
-    const visitLayout=()=>onlineSession?.snapshot?.[cwVisit?.owner]?.actors?.home?.layout;
+    const visitHome=()=>onlineSession?.snapshot?.[cwVisit?.owner]?.actors?.home;
+    scene.querySelectorAll("[data-message]").forEach((node,index)=>{node.dataset.legacyFurnitureIndex=String(index);});
     movable=bindMovableFurnishings(scene,{
       dragPointer,
       canMove:()=>decorating&&!visiting&&!scene.querySelector(".cw-bathroom"),
-      read:()=>visiting?visitLayout()?.movableFurniture:layout.movableFurniture,
-      write:(key,position)=>{layout.movableFurniture={...layout.movableFurniture,[key]:position};saveLayout();},
+      read:()=>visiting?visitHome()?.layout?.movableFurniture:layout.movableFurniture,
+      readLegacy:node=>{
+        const i=node.dataset.legacyFurnitureIndex;
+        if(i===undefined||node.matches(".room-plant"))return;
+        const home=visiting?visitHome():null;
+        return home?.positions?.[i]??(home?.layout||layout)[i];
+      },
+      write:(key,position,node)=>{
+        layout.movableFurniture={...layout.movableFurniture,[key]:position};
+        if(node.dataset.legacyFurnitureIndex!==undefined&&!node.matches(".room-plant"))layout[node.dataset.legacyFurnitureIndex]=position;
+        saveLayout();
+      },
+      onDiscard:(node,event)=>node.dataset.legacyFurnitureIndex!==undefined&&!node.matches(".room-plant")&&
+        scene._trashDrop?.(event,"f-"+node.dataset.legacyFurnitureIndex,node),
       status:feedback,
-      onMove:key=>{if(key==="dining")kitchenUI?.reconcile();}
+      onMove:(key,dx,dy,node)=>{
+        if(key==="dining"){kitchenUI?.reconcile();return;}
+        if(key==="dresser")scene._syncTableLamp?.();
+        if((!dx&&!dy)||!node.classList.contains("cw-furniture-dragging"))return;
+        for(const actor of roomActors.values()){
+          if(!actor.getClientRects().length)continue;
+          const resting=key==="bed"?actor.classList.contains("room-sleeping"):
+            actor.classList.contains("room-sitting")&&(key==="sofa"?actor.dataset.sofaIndex==="0":key==="upperSofa"&&actor.dataset.upperLounge==="1");
+          if(!resting)continue;
+          actor.style.setProperty("left",(actor.offsetLeft+dx)+"px","important");
+          actor.style.setProperty("bottom",((parseFloat(getComputedStyle(actor).bottom)||0)-dy)+"px","important");
+        }
+      }
     });
     scene._syncHomeFurniture=()=>movable.restore();
   }
@@ -2516,6 +2542,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     object.style.touchAction="none";
     let pointer=null,startX=0,startY=0,x=0,y=0,baseX=0,baseY=0,moved=false,bounds=null;
     const interact=()=>{
+      if(decorating&&object.dataset.homeFurniture)return;
       if(object.matches(".room-bed"))pose(object,true);
       else if(object.matches(".room-sofa,.garden-chair"))pose(object,false);
       else if(object.matches(".toy-box")){const idx=actorIndex(activeActor);if(freeHand(idx)!==null){carriedItems.set(freeHand(idx),{id:"toy-"+(++itemSerial),text:"🧸",classes:["cw-bear"]});renderPortableHand(activeActor);feedback("Brinquedo na mão!");}return;}
@@ -2523,9 +2550,9 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       $("place-feedback").textContent=object.dataset.message;$("world-hint").textContent=object.dataset.message;
     };
     const render=()=>{object.style.translate=x+"px "+y+"px";if(object.matches(".room-nightstand"))scene._syncTableLamp?.();};
-    if(Array.isArray(layout[index])){x=Number(layout[index][0])*scene.clientWidth||0;y=Number(layout[index][1])*scene.clientHeight||0;render();}
+    if(!object.dataset.homeFurniture&&Array.isArray(layout[index])){x=Number(layout[index][0])*scene.clientWidth||0;y=Number(layout[index][1])*scene.clientHeight||0;render();}
     object.addEventListener("pointerdown",event=>{
-      if(pointer!==null || event.button!==0)return;
+      if(pointer!==null || event.button!==0 || (decorating&&object.dataset.homeFurniture))return;
       event.preventDefault();event.stopPropagation();
       pointer=event.pointerId;startX=event.clientX;startY=event.clientY;baseX=x;baseY=y;moved=false;
       const r=object.getBoundingClientRect(),b=scene.getBoundingClientRect();
@@ -2553,6 +2580,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     object.addEventListener("click",event=>{if(event.detail===0)interact();});
     object.addEventListener("keydown",event=>{if(event.target!==object)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
   });
+  scene._syncHomeFurniture?.();
   // Old saves can contain a sleeping character anchored on the former ground-floor bed.
   // Realign sleepers to the one bed after furniture offsets have been loaded.
   if(isHouse){
@@ -2615,7 +2643,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     requestAnimationFrame(()=>cwFitMarketActors(scene));
   }
   // Restaura coordenadas somente após o cenário ficar visível.
-  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&!o.matches(".room-window")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
+  scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.dataset.homeFurniture&&!o.classList.contains("room-pickable")&&!o.matches(".room-window")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
   scene._syncTableLamp?.();
   scene._syncHomeFurniture?.();
   restorePortable(scene);
@@ -3200,7 +3228,7 @@ if(own)$("place-scene")._dining?.serveGuests(cwGrants);
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
 setInterval(()=>{if(onlineSession)cwCheckVisits();},1000);
 
-function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const home=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home;if(!home)return;scene._dining?.syncVisit(home);const layout=home.positions||home.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(home.layout?.discarded?.["f-"+i]){o.hidden=true;o.style.setProperty("display","none","important");return;}const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";});scene._syncTableLamp?.();scene._syncHomeFurniture?.();scene._syncTrashPosition?.(home.layout?.trashPosition);const lamp=scene.querySelector(".luna-table-lamp");if(typeof home.lampLit==="boolean")scene.classList.toggle("cw-lights-off",!home.lampLit);if(lamp&&typeof home.lampLit==="boolean"){lamp.classList.toggle("lit",home.lampLit);lamp.setAttribute("aria-pressed",String(home.lampLit));}}
+function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const home=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home;if(!home)return;scene._dining?.syncVisit(home);const layout=home.positions||home.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(home.layout?.discarded?.["f-"+i]){o.hidden=true;o.style.setProperty("display","none","important");return;}if(o.dataset.homeFurniture)return;const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";});scene._syncTableLamp?.();scene._syncHomeFurniture?.();scene._syncTrashPosition?.(home.layout?.trashPosition);const lamp=scene.querySelector(".luna-table-lamp");if(typeof home.lampLit==="boolean")scene.classList.toggle("cw-lights-off",!home.lampLit);if(lamp&&typeof home.lampLit==="boolean"){lamp.classList.toggle("lit",home.lampLit);lamp.setAttribute("aria-pressed",String(home.lampLit));}}
 function cwApplyLampRequests(){/* Visitors cannot change the owner lighting. */}
 
 function cwVisitEndedToast(){const root=document.fullscreenElement||document.webkitFullscreenElement||$("world-screen");root.querySelector(".cw-visit-ended-toast")?.remove();const note=document.createElement("div");note.className="cw-visit-ended-toast";note.setAttribute("role","status");note.textContent="A visita terminou. Você voltou à rua.";note.style.cssText="position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff6e7;color:#665579;border:2px solid white;border-radius:18px;padding:12px 20px;box-shadow:0 4px 18px #0002;font-size:14px;text-align:center;pointer-events:none;max-width:85vw";root.append(note);setTimeout(()=>note.remove(),3500);}
