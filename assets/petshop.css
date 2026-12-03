@@ -74,6 +74,21 @@
 .ps-pet-picture .cw-pet-art {bottom:6%;scale:clamp(.54,calc(100vh / 540px),1.28);}
 #world-screen .place-scene[data-place="pets"] .ps-card,
 #world-screen .place-scene[data-place="pets"] .ps-heading {z-index:27;}
+/* Local and remote avatars use the viewer's Pet Shop scale, never a sender's pixels. */
+#world-screen .place-scene[data-place="pets"] > .room-avatar {
+  transform:translateX(-50%) scale(.78);
+}
 @media(max-height:500px){
- #world-screen .place-scene[data-place="pets"] > .room-avatar {scale:clamp(.64,calc(100vh / 420px),.96);}
+ #world-screen .place-scene[data-place="pets"] {--ps-wall-floor:65%;}
+ #world-screen .place-scene[data-place="pets"] > .room-avatar {
+   scale:clamp(.78,calc(100dvh / 355px),1.17);
+ }
+ #world-screen .place-scene[data-place="pets"] .ps-card {top:20%;}
+}
+#world-screen .place-scene[data-place="pets"] > .cw-online-actor {
+  transition:left .24s linear!important;
+}
+@media(max-height:350px){
+ #world-screen .place-scene[data-place="pets"] .ps-pet-picture .cw-pet-art {scale:.43;bottom:0;}
+ #world-screen .place-scene[data-place="pets"] .ps-owner select {min-inline-size:64px;}
 }
