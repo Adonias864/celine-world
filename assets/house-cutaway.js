@@ -1,0 +1,71 @@
+/* Original scenery. Walls are drawn in cross-section behind the playable
+   floor; nothing in this layer intercepts a character or a portable item. */
+const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
+const arch=svg("0 0 124 221",`
+<path d="M4 211V16h116v196H94v-92Q94 83 62 77 29 82 29 120v92Z" fill="#c49984" opacity=".18" transform="translate(3 3)"/>
+<path d="M5 9h114v196H92v-93q0-28-30-34-30 6-30 34v93H5Z" fill="#f4ddbf" stroke="#b38373" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M14 16h97v187H92v-92q0-28-30-34-30 6-30 34v92H14Z" fill="#ddbb9d"/>
+<path d="M23 201v-89q0-33 39-42 39 9 39 42v89" fill="none" stroke="#fff0d0" stroke-width="6"/>
+<path d="M32 201v-89q0-28 30-34 30 6 30 34v89M12 24h98" fill="none" stroke="#b48977" stroke-width="2" stroke-linecap="round"/>
+<path d="M7 192h24v13H7Zm86 0h24v13H93Z" fill="#bb8c77"/>
+`,"cut-arch-art");
+const pendant=svg("0 0 70 72",`
+<path d="M35 0v34" stroke="#a37c82" stroke-width="2.5"/>
+<path d="M10 52Q15 29 35 28q20 1 25 24Z" fill="currentColor" stroke="#a98081" stroke-width="2.5"/>
+<path d="M23 43q4-8 9-8" fill="none" stroke="#ffe9d8" stroke-width="3" stroke-linecap="round"/>
+<ellipse class="cut-lamp-glow" cx="35" cy="53" rx="22.5" ry="5.5" fill="#fff0b7"/>
+<path d="M30 62q5 6 10 0" fill="none" stroke="#f7cb88" stroke-width="2" stroke-linecap="round"/>
+`);
+const deskShelf=svg("0 0 130 65",`
+<rect x="7" y="47" width="116" height="9" rx="4.5" fill="#e2ae8a" stroke="#ad816c" stroke-width="2.5"/>
+<path d="m19 58 8 3 8-4m54 1 8 3 8-4" fill="none" stroke="#bd8a75" stroke-width="2.5"/>
+<rect x="20" y="19" width="12" height="28" rx="2" fill="#a1c5bb" stroke="#7eaa9f" stroke-width="2"/>
+<rect x="34" y="14" width="11" height="33" rx="2" fill="#e4a9ba" stroke="#b97e99" stroke-width="2"/>
+<path d="m50 23 10-2 6 24-11 2z" fill="#efd19a" stroke="#c09b72" stroke-width="2"/>
+<path d="M85 45V36a13 13 0 0 1 26 0v9Z" fill="#d0b0da" stroke="#aa88b1" stroke-width="2"/>
+<path d="M90 31v-6q0-4 4-4t5 4v2m3 1v-3q1-4 5-4t4 5v5" fill="#d0b0da" stroke="#aa88b1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="93" cy="36" r="1.3" fill="#775b7e"/><circle cx="104" cy="36" r="1.3" fill="#775b7e"/><path d="M96 39q3 3 6 0" fill="none" stroke="#775b7e" stroke-width="1.6" stroke-linecap="round"/>
+`);
+const picture=svg("0 0 74 85",`
+<rect x="10" y="9" width="54" height="65" rx="10" fill="#e8bb98" stroke="#a67b70" stroke-width="3"/>
+<rect x="17" y="16" width="40" height="51" rx="5" fill="#fff4d6"/>
+<path d="M37 59V33m0 16q-14 0-13-13 12 0 13 10m0 4q12 0 14-10-12-1-14 9" fill="none" stroke="#74a292" stroke-width="3" stroke-linecap="round"/>
+<path d="M37 40C24 34 24 25 31 25q4 0 6 5 5-10 10-3 3 6-10 13Z" fill="#dfa2b7"/>
+`);
+const sink=svg("0 0 121 117",`
+<path d="M10 49h101v58q0 5-5 5H15q-5 0-5-5z" fill="#b0cab3" stroke="#7eaa9c" stroke-width="2.7"/>
+<path d="M18 61h40v41H18zm46 0h39v41H64z" fill="#cddfc3" stroke="#93b59f" stroke-width="2"/>
+<path d="M49 77v9m24-9v9" stroke="#688f88" stroke-width="3" stroke-linecap="round"/>
+<path d="M5 44h111v11H5Z" fill="#e8bd99" stroke="#aa8273" stroke-width="2.5"/>
+<ellipse cx="58" cy="44" rx="33" ry="7" fill="#89aeb2" stroke="#ad8680" stroke-width="2.1"/>
+<path d="M53 42V23q0-8 8-8t8 8" fill="none" stroke="#779091" stroke-width="4" stroke-linecap="round"/>
+<rect x="87" y="25" width="12" height="15" rx="3" fill="#edacc2" stroke="#b1869d" stroke-width="2"/><path d="M93 25v-4h6" fill="none" stroke="#9e708d" stroke-width="2"/>
+`);
+const runner=svg("0 0 170 55",`<path d="M15 8h140q11 0 12 20-2 17-12 19H15Q5 45 3 28 4 9 15 8Z" fill="#b8c9b1" stroke="#91ab9c" stroke-width="3"/><path d="M20 15h130q9 0 10 13-1 12-10 12H20Q11 39 10 28q0-12 10-13Z" fill="#d9e4bf"/><path d="M39 28h92m-83-5v10m72-10v10" fill="none" stroke="#a7bd9b" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>`);
+const cupboards=svg("0 0 186 66",`
+<path d="M12 10h161v46q0 4-5 4H17q-5 0-5-4z" fill="#d9bd9c" stroke="#ac8876" stroke-width="2.5"/>
+<rect x="18" y="16" width="47" height="36" rx="4" fill="#f5dfb5" stroke="#bb9a7f" stroke-width="2"/>
+<rect x="70" y="16" width="45" height="36" rx="4" fill="#d6e3c6" stroke="#a5b498" stroke-width="2"/>
+<rect x="121" y="16" width="45" height="36" rx="4" fill="#f5dfb5" stroke="#bb9a7f" stroke-width="2"/>
+<path d="M57 32v8m50-8v8m50-8v8" stroke="#a57d70" stroke-width="3" stroke-linecap="round"/>
+<path d="M23 22h32m20 0h28m23 0h32" stroke="#fff2d1" stroke-width="2.3" stroke-linecap="round"/>
+`);
+const livingTable=svg("0 0 150 103",`
+<ellipse cx="75" cy="92" rx="62" ry="6" fill="#a7747333"/>
+<path d="m40 57-5 32m73-32 7 32" fill="none" stroke="#a17572" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="75" cy="57" rx="64" ry="17" fill="#e6af8c" stroke="#aa7e72" stroke-width="2.5"/>
+<ellipse cx="75" cy="53" rx="62" ry="14" fill="#f5cda2"/>
+<path d="M57 49h25l-3 6H54Z" fill="#eee2bc" stroke="#bd987d" stroke-width="1.5"/>
+<path d="M91 46q0-5 7-5h10q7 0 7 5t-7 6h-10q-7 0-7-6Z" fill="#c6a7c6" stroke="#987c9a" stroke-width="1.8"/>
+<path d="M98 45h11" stroke="#f9e8df" stroke-width="2" stroke-linecap="round"/>
+`);
+export const houseCutaway=`
+<div class="cut-shell" aria-hidden="true">
+ <div class="cut-wall"></div><div class="cut-ceiling"></div><div class="cut-floor"></div><div class="cut-baseboard"></div>
+ <div class="cut-bedroom-detail"></div><div class="cut-living-detail"></div><div class="cut-kitchen-tiles"></div>
+ <div class="cut-pendant at-bed">${pendant}</div><div class="cut-pendant at-sofa">${pendant}</div><div class="cut-pendant at-stove">${pendant}</div>
+ <div class="cut-arch at-bed">${arch}</div><div class="cut-arch at-kitchen">${arch}</div><div class="cut-end-post"></div>
+ <div class="cut-shelf">${deskShelf}</div><div class="cut-picture">${picture}</div>
+ <div class="cut-bedroom-window"></div><div class="cut-cupboards">${cupboards}</div><div class="cut-sink">${sink.replace("<svg","<svg preserveAspectRatio='xMidYMax meet'")}</div>
+ <div class="cut-runner">${runner}</div><div class="cut-coffee-table">${livingTable}</div>
+</div>`;

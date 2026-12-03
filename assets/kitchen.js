@@ -1,10 +1,5 @@
 import {marketName,marketItemArt} from "./market.js?v=204";
 const svg=(view,body)=>`<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
-const icons={
- bedroom:svg("0 0 36 28",'<path d="M5 24V5m26 19V14H5m0 7h26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M7 13V9h9v4m2 0V8h8q5 0 5 5" fill="none" stroke="currentColor" stroke-width="2"/>'),
- living:svg("0 0 36 28",'<path d="M7 13V9q0-4 4-4h14q4 0 4 4v4m-19 7v-7q0-5-5-4-3 1-3 5v8h32v-8q0-4-3-5-5-1-5 4v7m-18 2v4m20-4v4M10 16h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
- kitchen:svg("0 0 36 28",'<path d="M5 12h26v6q0 6-6 6H11q-6 0-6-6zm0 3H2m29 0h3M7 8h22m-15-1V4h8v3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>')
-};
 const fridge=svg("0 0 94 144",`
 <ellipse cx="47" cy="137" rx="43" ry="5" fill="#5e665e33"/>
 <rect x="12" y="10" width="70" height="124" rx="14" fill="#a4cbb8" stroke="#6c988c" stroke-width="3"/>
@@ -42,16 +37,10 @@ const stove=svg("0 0 110 126",`
 <g class="kitchen-steam" fill="none" stroke="#fff9e4" stroke-width="2.8" stroke-linecap="round"><path d="M30 13q5-4 0-8m11 8q5-4 0-9"/><path d="M68 24q4-5 0-10m10 10q4-5 0-10"/></g>
 `);
 export const kitchenScene=`
-<div class="home-zones" aria-hidden="true">
- <div class="home-zone home-zone-bedroom"><b>${icons.bedroom}Quarto</b></div>
- <div class="home-zone home-zone-living"><b>${icons.living}Sala</b></div>
- <div class="home-zone home-zone-kitchen"><b>${icons.kitchen}Cozinha</b></div>
- <div class="home-zone home-zone-entry"></div>
-</div>
 <div class="home-kitchen-units">
- <button type="button" data-kitchen-unit="fridge">${fridge}<b>Geladeira</b></button>
- <button type="button" data-kitchen-unit="stove" aria-pressed="false">${stove}<b>Fogão</b></button>
- <button type="button" data-kitchen-unit="pantry">${pantry}<b>Despensa</b></button>
+ <button type="button" data-kitchen-unit="fridge" aria-label="Geladeira" title="Geladeira">${fridge}</button>
+ <button type="button" data-kitchen-unit="stove" aria-label="Fogão" title="Fogão" aria-pressed="false">${stove}</button>
+ <button type="button" data-kitchen-unit="pantry" aria-label="Despensa" title="Despensa">${pantry}</button>
 </div>`;
 export const kitchenCatalog={
  apple:["🍎","fridge"],banana:["🍌","pantry"],berry:["🍓","fridge"],grape:["🍇","fridge"],

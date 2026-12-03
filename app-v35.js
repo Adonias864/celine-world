@@ -1,4 +1,5 @@
-import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=206";
+import {houseCutaway} from "./assets/house-cutaway.js?v=207";
+import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=207";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=204";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=204";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
@@ -1386,24 +1387,10 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   scene.innerHTML=roomScenes[template]||roomScenes.house1;
   if(isHouse){
     scene.classList.add("cw-home-zoned");
-    scene.insertAdjacentHTML("beforeend",kitchenScene);
+    scene.dataset.homeArt=template;
+    scene.insertAdjacentHTML("beforeend",houseCutaway+kitchenScene);
     if(!scene.querySelector(".room-bed"))scene.insertAdjacentHTML("beforeend",'<div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div>');
     if(!scene.querySelector(".room-sofa"))scene.insertAdjacentHTML("beforeend",'<div class="room-sofa sofa-green"><i></i><b></b></div>');
-  }
-  const overlay=$("place-overlay");
-  overlay.querySelector(".home-zone-nav")?.remove();
-  if(isHouse){
-    const nav=document.createElement("nav");nav.className="home-zone-nav";nav.setAttribute("aria-label","Ir até um cômodo");
-    for(const [key,title] of [["bedroom","Quarto"],["living","Sala"],["kitchen","Cozinha"]]){
-      const b=document.createElement("button");b.type="button";b.textContent=title;
-      tapSceneControl(b,()=>{
-        if(scene.querySelector(".cw-bathroom"))return;
-        const panel=scene.closest(".place-panel"),z=scene.querySelector(".home-zone-"+key).getBoundingClientRect(),v=panel.getBoundingClientRect();
-        panel.scrollLeft+=(z.left+z.width/2-v.left-v.width/2)*panel.clientWidth/Math.max(1,v.width);
-      });
-      nav.append(b);
-    }
-    overlay.append(nav);
   }
   if(isHouse)scene.insertAdjacentHTML("beforeend",'<div class="cw-hygiene-entry"><button type="button" class="cw-bath-door" aria-label="Abrir banheiro"><span></span><i></i></button><small>Banheiro</small></div>');
   scene._syncTableLamp=null;
@@ -1685,6 +1672,18 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
   const pick=object=>takePortable(object,activeActor,place);
   const extraReleases=[];
+  if(isHouse){
+    let pan=null;
+    extraReleases.push(dragPointer(scene,{
+      start:e=>{
+        if(scene.querySelector(".cw-bathroom")||e.target.closest("button,[role=button],.world-player,.room-bed,.room-sofa,.garden-chair,.portable-ground,.cw-follow-pet,.room-pickable,.luna-table-lamp,.cw-trash-bin,[data-message]"))return false;
+        const panel=scene.closest(".place-panel");
+        pan={panel,x:e.clientX,scroll:panel.scrollLeft,ratio:panel.clientWidth/Math.max(1,panel.getBoundingClientRect().width)};
+      },
+      move:e=>{if(pan)pan.panel.scrollLeft=pan.scroll+(pan.x-e.clientX)*pan.ratio;},
+      end:()=>{pan=null;},cancel:()=>{pan=null;}
+    }));
+  }
   const roomRoster=document.createElement("div");roomRoster.className="room-roster";
   const addActor=index=>{
     if(characters[index]?.location?.place&&characters[index].location.place!==place){feedback("Este personagem está em outro local.");return;}
