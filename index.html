@@ -101,6 +101,7 @@
   <link rel="stylesheet" href="assets/home-look.css?v=227">
   <link rel="stylesheet" href="assets/home-furniture-move.css?v=229">
   <link rel="stylesheet" href="assets/welcome.css?v=230">
+  <link rel="stylesheet" href="assets/studio-hub.css?v=231">
 </head>
 <body>
   <div class="app-shell">
@@ -137,18 +138,33 @@
       </section>
 
       <section id="studio-screen" class="studio-screen hidden">
-        <div class="section-heading">
-          <div><span class="eyebrow">✦ ESTÚDIO CELINE</span><h2 tabindex="-1" id="cw-roster-heading">Meus personagens</h2><p>Escolha um personagem para editar ou crie alguém novo.</p></div>
-          <div class="studio-heading-actions">
-            <button id="enter-world" class="button button-primary">🌎 Entrar no mundo</button>
-            <button id="back-home" class="button button-light">← Início</button>
+        <div class="section-heading cw-studio-hub">
+          <div class="cw-hub-intro">
+            <p class="cw-hub-kicker"><span aria-hidden="true">✦</span> Estúdio Celine</p>
+            <h2>Seu cantinho</h2>
+            <p class="cw-hub-description">Crie personagens e volte ao seu mundo.</p>
           </div>
+          <div class="studio-heading-actions">
+            <button type="button" id="enter-world" class="button button-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3Zm7 9v-6h4v6"/></svg><span>Meu mundo</span>
+            </button>
+            <button type="button" id="back-home" class="button button-light" aria-label="Voltar à tela inicial">
+              <span aria-hidden="true">←</span> Início
+            </button>
+          </div>
+          <figure class="cw-hub-art" aria-hidden="true">
+            <img src="assets/welcome-neighborhood.svg?v=230" width="640" height="464" alt="">
+          </figure>
         </div>
         <div class="studio-layout">
-          <aside class="character-list-panel">
+          <aside class="character-list-panel" aria-labelledby="cw-roster-heading">
             <p id="cw-lease-notice" role="status" hidden></p>
+            <div class="cw-roster-header">
+              <div><span class="cw-roster-kicker">♧ Seu elenco</span><h2 tabindex="-1" id="cw-roster-heading">Meus personagens</h2></div>
+              <span id="cw-roster-count" class="cw-roster-count" aria-live="polite">0 de 5</span>
+            </div>
             <div id="character-slots" class="character-slots"></div>
-            <p class="small-note">Toque na estrela para escolher o personagem que dá nome à sua casa. Você pode criar até 5 personagens.</p>
+            <p class="small-note">A estrela <span aria-hidden="true">★</span> marca o personagem principal, que dá nome à sua casa.</p>
           </aside>
           <section class="editor-panel hidden" aria-labelledby="editor-heading">
             <div class="editor-title"><div><span class="eyebrow">✦ ATELIÊ DE PERSONAGENS</span><h3 id="editor-heading" tabindex="-1">Seu personagem</h3></div><button type="button" id="cw-editor-back" class="button button-light">← Meus personagens</button></div>
@@ -175,7 +191,7 @@
                   <h4 class="field-label" id="cw-masculine-heading">Modelos masculinos</h4>
                   <p class="cw-models-hint">Escolha um visual para começar. Depois, personalize cada peça.</p>
                   <div id="cw-masculine-models" role="group" aria-labelledby="cw-masculine-heading"></div>
-                </section><div class="custom-group"><span class="field-label">Estilo dos olhos</span><div id="eye-options" class="choice-row" role="group" aria-label="Estilo dos olhos"></div></div><div class="custom-group"><span class="field-label">Modelo gráfico</span><div id="model-options" class="choice-row"></div><small>Modular: personagem experimental com arte original. Cores e roupas alternativas ainda em preparação.</small></div>
+                </section><div class="custom-group"><span class="field-label">Estilo dos olhos</span><div id="eye-options" class="choice-row" role="group" aria-label="Estilo dos olhos"></div></div><div class="custom-group"><span class="field-label">Modelo gráfico</span><div id="model-options" class="choice-row"></div><small>O modelo modular permite escolher peças e cores separadamente.</small></div>
                 <div class="custom-group"><span class="field-label">Tom de pele</span><div id="skin-options" class="swatches"></div></div>
                 </div>
                 <div id="cw-editor-hair" class="cw-editor-options hidden">
@@ -311,6 +327,6 @@
   }).observe(studio, {attributes:true,attributeFilter:["class"]});
 })();
 </script>
-  <script type="module" src="app-v35.js?v=229"></script>
+  <script type="module" src="app-v35.js?v=231"></script>
 </body>
 </html>

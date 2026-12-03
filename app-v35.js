@@ -340,13 +340,64 @@ async function cwChoosePrimary(index){
     }
   }
 }
+const cwRosterPortraits=new Map();
+function cwRosterPortrait(host,character){
+  host.setAttribute("aria-hidden","true");
+  if(character.model==="modular-v2"){
+    const portrait=document.createElement("canvas");portrait.width=128;portrait.height=144;
+    host.append(portrait);
+    const {sex,hair,hairColor,skin,eyeStyle,outfit,customV1,salonHairTint,wardrobe}=character;
+    const key=JSON.stringify([sex,hair,hairColor,skin,eyeStyle,outfit,customV1,salonHairTint,wardrobe]);
+    let thumb=cwRosterPortraits.get(key);
+    if(!thumb){
+      const canvas=document.createElement("canvas");canvas.width=portrait.width;canvas.height=portrait.height;
+      thumb=paintAtelierThumbnail(canvas,"models",{...defaults,...character}).then(()=>canvas);
+      if(cwRosterPortraits.size>=28)cwRosterPortraits.delete(cwRosterPortraits.keys().next().value);
+      cwRosterPortraits.set(key,thumb);
+      thumb.catch(()=>{if(cwRosterPortraits.get(key)===thumb)cwRosterPortraits.delete(key);});
+    }
+    thumb.then(canvas=>{
+      if(!portrait.isConnected)return;
+      portrait.getContext("2d").drawImage(canvas,0,0);portrait.dataset.painted="true";
+    }).catch(()=>{if(portrait.isConnected)cwClassicRosterPortrait(host,character);});
+  }else cwClassicRosterPortrait(host,character);
+}
+function cwClassicRosterPortrait(host,character){
+  const hex=(value,alt)=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)?value:alt;
+  const skin=hex(character.skin,defaults.skin),hair=hex(character.hairColor,defaults.hairColor);
+  const cloth=hex(palettes.outfit[character.outfit],palettes.outfit.Casual);
+  const length=character.hair==="Curto"?56:80;
+  const bun=character.hair==="Coque"?`<circle cx="57" cy="21" r="14" fill="${hair}" stroke="#635269" stroke-width="2"/>`:"";
+  host.innerHTML=`<svg aria-hidden="true" viewBox="0 0 110 138" focusable="false"><ellipse cx="55" cy="127" rx="37" ry="6" fill="#715c7c2b"/>
+  <path d="M40 106v15m29-15v15" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+  <path d="M33 121q8-6 14 0m16 0q8-6 14 0" stroke="#75648d" stroke-width="7" stroke-linecap="round"/>
+  <path d="m38 89-12 13m47-13 11 13" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+  <path d="M39 84h32l6 12-6 3 4 11H35l4-11-6-3Z" fill="${cloth}" stroke="#927691" stroke-width="2" stroke-linejoin="round"/>
+  ${bun}<path d="M17 ${length}V56q0-33 37-34 39 1 39 34v${length-56}q-28 19-76 0Z" fill="${hair}" stroke="#635269" stroke-width="2"/>
+  <path d="M23 59q15-4 29-20 14 16 35 16v10q0 24-32 24T23 65Z" fill="${skin}" stroke="#a47a78" stroke-width="1.8"/>
+  <path d="M41 63h.1m28 0h.1" stroke="#574359" stroke-width="5.7" stroke-linecap="round"/>
+  <ellipse cx="33" cy="72" rx="5" ry="2.8" fill="#e18f9a"/><ellipse cx="77" cy="72" rx="5" ry="2.8" fill="#e18f9a"/>
+  <path d="M50 73q5 6 10 0" fill="none" stroke="#9b6477" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
 function renderSlots(){
   const root=$("character-slots");root.innerHTML="";
+  const studio=$("studio-screen"),count=$("cw-roster-count"),description=studio.querySelector(".cw-hub-description");
+  studio.dataset.account=currentUser?"online":"local";
+  studio.dataset.count=String(characters.length);
+  const label=characters.length+" de 5";
+  if(count.textContent!==label)count.textContent=label;
+  description.textContent=characters.length?"Crie personagens e volte ao seu mundo.":"Crie seu primeiro personagem para explorar o mundo.";
   const primaryIndex=cwPrimaryIndex();
   characters.forEach((character,index)=>{
     const b=document.createElement("button");b.className="character-slot"+(!creating&&selected===index?" active":"");
-    b.innerHTML='<span class="slot-avatar">☺</span><span><span class="slot-name"></span><span class="slot-sub">Personagem '+(index+1)+'</span></span>';
-    b.querySelector(".slot-name").textContent=character.name||"Sem nome";b.querySelector(".slot-sub").textContent=index===primaryIndex?"Principal · Editar":"Editar personagem";
+    b.type="button";
+    b.innerHTML='<span class="slot-avatar"><span class="cw-slot-scene"></span></span><span class="cw-slot-copy"><span class="slot-name"></span><span class="slot-sub">Editar personagem</span></span>';
+    b.querySelector(".slot-name").textContent=character.name||"Sem nome";
+    cwRosterPortrait(b.querySelector(".cw-slot-scene"),character);
+    if(index===primaryIndex){
+      const badge=document.createElement("b");badge.className="cw-slot-main-badge";badge.textContent="★ Principal";
+      b.querySelector(".slot-avatar").append(badge);
+    }
     b.addEventListener("click",()=>selectCharacter(index));
     const row=document.createElement("div");row.className="cw-slot-row";row.classList.toggle("cw-primary-row",index===primaryIndex);
     const star=document.createElement("button");star.type="button";star.className="cw-primary-character";star.dataset.primaryIndex=String(index);
@@ -356,9 +407,13 @@ function renderSlots(){
     star.setAttribute("aria-label","Definir "+name+" como personagem principal");
     star.title=isPrimary?"Personagem principal: "+name:"Definir "+name+" como principal";
     star.onclick=()=>cwChoosePrimary(index);
-    const remove=document.createElement("button");remove.type="button";remove.disabled=cwPrimarySaving;remove.className="cw-delete-character";remove.title="Excluir personagem";remove.setAttribute("aria-label","Excluir "+(character.name||"personagem"));remove.textContent="🗑";remove.onclick=async()=>{if(!await new Promise(resolve=>{const dialog=document.createElement("dialog");dialog.className="cw-delete-dialog";const title=document.createElement("h3");title.textContent="Excluir personagem?";const msg=document.createElement("p");msg.textContent="Você realmente deseja excluir "+(character.name||"este personagem")+"? Seus animais também serão excluídos. Esta ação não pode ser desfeita.";const actions=document.createElement("div");actions.className="cw-delete-actions";const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancelar";const yes=document.createElement("button");yes.type="button";yes.textContent="Excluir";yes.className="cw-confirm-delete";actions.append(cancel,yes);dialog.append(title,msg,actions);document.body.append(dialog);cancel.onclick=()=>dialog.close("no");yes.onclick=()=>dialog.close("yes");dialog.addEventListener("close",()=>{const ok=dialog.returnValue==="yes";dialog.remove();resolve(ok);},{once:true});dialog.showModal();cancel.focus();}))return;remove.disabled=true;const oldPrimary=cwPrimaryName(),before=characters.slice();const prefix="cw-pet-"+(currentUser?.uid||"demo")+"-";const next=before.filter((_,i)=>i!==index).map(c=>({...c}));next.forEach((c,i)=>{const oldIndex=i>=index?i+1:i;if(!Array.isArray(c.pets)){const old=c.pet||localStorage.getItem(prefix+oldIndex);c.pets=old?[{id:"legacy-"+oldIndex,breed:petBreed(old),...(c.petStay?{stay:c.petStay}:{})}]:[];delete c.pet;delete c.petStay;}});characters=next;try{await saveCharacters(cwPrimaryName()!==oldPrimary);for(let i=0;i<before.length;i++)localStorage.removeItem(prefix+i);cityPets.forEach(p=>p.remove());cityPets.clear();if(characters.length)selectCharacter(Math.min(index,characters.length-1));else newCharacter();renderSlots();}catch(error){characters=before;remove.disabled=false;console.error(error);gameAlert("Não foi possível excluir. Tente novamente.");}};row.append(b,star,remove);root.append(row);
+    const remove=document.createElement("button");remove.type="button";remove.disabled=cwPrimarySaving;remove.className="cw-delete-character";remove.title="Excluir personagem";remove.setAttribute("aria-label","Excluir "+(character.name||"personagem"));remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14m-9 0V4h4v3M7 7l1 13h8l1-13M10 10v7m4-7v7"/></svg>';remove.onclick=async()=>{if(!await new Promise(resolve=>{const dialog=document.createElement("dialog");dialog.className="cw-delete-dialog";const title=document.createElement("h3");title.textContent="Excluir personagem?";const msg=document.createElement("p");msg.textContent="Você realmente deseja excluir "+(character.name||"este personagem")+"? Seus animais também serão excluídos. Esta ação não pode ser desfeita.";const actions=document.createElement("div");actions.className="cw-delete-actions";const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancelar";const yes=document.createElement("button");yes.type="button";yes.textContent="Excluir";yes.className="cw-confirm-delete";actions.append(cancel,yes);dialog.append(title,msg,actions);document.body.append(dialog);cancel.onclick=()=>dialog.close("no");yes.onclick=()=>dialog.close("yes");dialog.addEventListener("close",()=>{const ok=dialog.returnValue==="yes";dialog.remove();resolve(ok);},{once:true});dialog.showModal();cancel.focus();}))return;remove.disabled=true;const oldPrimary=cwPrimaryName(),before=characters.slice();const prefix="cw-pet-"+(currentUser?.uid||"demo")+"-";const next=before.filter((_,i)=>i!==index).map(c=>({...c}));next.forEach((c,i)=>{const oldIndex=i>=index?i+1:i;if(!Array.isArray(c.pets)){const old=c.pet||localStorage.getItem(prefix+oldIndex);c.pets=old?[{id:"legacy-"+oldIndex,breed:petBreed(old),...(c.petStay?{stay:c.petStay}:{})}]:[];delete c.pet;delete c.petStay;}});characters=next;try{await saveCharacters(cwPrimaryName()!==oldPrimary);for(let i=0;i<before.length;i++)localStorage.removeItem(prefix+i);cityPets.forEach(p=>p.remove());cityPets.clear();if(characters.length)selectCharacter(Math.min(index,characters.length-1));else newCharacter();renderSlots();}catch(error){characters=before;remove.disabled=false;console.error(error);gameAlert("Não foi possível excluir. Tente novamente.");}};row.append(b,star,remove);root.append(row);
   });
-  if(characters.length<5){const b=document.createElement("button");b.className="character-slot add-slot";b.innerHTML='<span class="slot-avatar">＋</span><span><span class="slot-name">Criar personagem</span><span class="slot-sub">'+characters.length+' de 5 utilizados</span></span>';b.addEventListener("click",newCharacter);root.append(b);}
+  if(characters.length<5){
+    const b=document.createElement("button");b.type="button";b.className="character-slot add-slot";
+    b.innerHTML='<span class="slot-avatar" aria-hidden="true"><span class="cw-slot-plus">+</span></span><span class="cw-slot-copy"><span class="slot-name">Criar personagem</span><span class="slot-sub">Um novo amigo para o seu mundo</span></span>';
+    b.addEventListener("click",newCharacter);root.append(b);
+  }
 }
 function openAuth(){message("");$("auth-dialog").showModal();}
 $("character-name").addEventListener("input",e=>{current.name=e.target.value;});
@@ -2842,7 +2897,9 @@ mapButton.addEventListener("click",()=>{planetGrid.classList.toggle("planet-nigh
 /* v113: isolated public street presence, authenticated players only */
 let onlineSession=null;
 const onlineActors=new Map();
-const onlineButton=document.createElement("button");onlineButton.className="button button-primary";onlineButton.textContent="🌐 Mundo online";$("enter-world").after(onlineButton);$("enter-world").textContent="🏡 Meu mundo";
+const onlineButton=document.createElement("button");onlineButton.id="enter-online-world";onlineButton.type="button";onlineButton.className="button button-primary";
+onlineButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c5 4.7 5 12.5 0 17.2-5-4.7-5-12.5 0-17.2Z"/></svg><span>Mundo online</span>';
+$("enter-world").before(onlineButton);
 const onlineStatus=document.createElement("span");onlineStatus.className="cw-online-status";onlineStatus.hidden=true;document.querySelector(".world-topline").append(onlineStatus);
 function clearOnlineActors(){for(const actor of onlineActors.values()){actor._remoteSleepEffect?.remove();actor.remove();}onlineActors.clear();}
 function stopOnline(){if(cwVisit?.entered)closePlace();cwVisit=null;cwGrants={};cwHomePlace="";const session=onlineSession;onlineSession=null;onlineStatus.hidden=true;clearOnlineActors();if(!session)return;clearInterval(session.timer);session.unsubscribe?.();session.connection?.();set(session.node,null).then(()=>session.disconnect?.cancel()).catch(console.error);}
