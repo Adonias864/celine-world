@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=185';
+import {chosenVariant} from './wardrobe.js?v=186';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -40,8 +40,12 @@ function expression(ctx,k,state,t,p){
    }
    if(e==='neutral'){const style=state.character.eyeStyle;
     if(style==='Amendoados'){
-     ctx.beginPath();ctx.moveTo(x-15,y+3);ctx.bezierCurveTo(x-7,y-12,x+9,y-12,x+15,y-3);ctx.bezierCurveTo(x+9,y+7,x-6,y+11,x-15,y+3);ctx.fillStyle='#fff9ee';ctx.fill();ctx.lineWidth=2.6;ctx.strokeStyle='#493337';ctx.stroke();
-     ellipse(x+1,y,5.5,6.5,'#493337');ellipse(x-1,y-2,1.7,1.8,'#fff');continue;
+     ctx.save();ctx.translate(x,y+1);ctx.scale(sign,1);
+     // Match the original's ink and sparkle, with a soft raised outer corner.
+     ctx.fillStyle='#423134';ctx.beginPath();ctx.moveTo(-10,1);
+     ctx.bezierCurveTo(-6,-5,1,-8,11,-5);ctx.bezierCurveTo(8,-1,8,5,2,7);
+     ctx.bezierCurveTo(-3,8,-8,5,-10,1);ctx.fill();
+     ellipse(-1,-2,2.6,2.3,'#fffaf3');ctx.restore();continue;
     }
     const rx=style==='Pequenos'?6:style==='Redondos'?12:9,ry=style==='Pequenos'?8:style==='Redondos'?12:15;ellipse(x,y,rx,ry,'#493337');ellipse(x-3,y-4,2.8,3,'#fff');continue;}
    if(e==='happy'){ellipse(x,y,10,13,'#493337');ellipse(x-3,y-5,3,3,'#fff');continue;}

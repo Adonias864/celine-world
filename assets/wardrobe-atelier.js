@@ -31,15 +31,15 @@ for(const [slug,name,front,back] of [
 }
 
 const dressBox=[157,262,206,257];
-let garden=path('M184 303 Q192 285 220 281 L231 276 Q258 306 289 276 L301 281 Q326 283 337 303 L331 337 L308 332 L304 373 Q310 407 346 488 Q307 521 260 506 Q210 520 174 490 Q205 413 216 373 L211 333 L188 337 Z','#da89b2','#71445e',6)
+let garden=path('M164 339 Q163 316 183 300 Q202 283 220 281 L231 276 Q258 306 289 276 L301 281 Q327 284 343 301 Q356 316 357 340 Q337 356 309 350 L304 373 Q310 407 346 488 Q307 521 260 506 Q210 520 174 490 Q205 413 216 373 L211 351 Q183 358 164 339 Z','#da89b2','#71445e',6)
  +path('M211 369 Q258 378 306 369 L311 384 Q261 398 207 383 Z','#f8d5a6','#71445e',4)
- +line('M183 480 Q221 503 260 492 Q303 504 337 478','#ffd9e9',5)
+ +line('M172 335 Q188 346 208 343 M312 342 Q335 347 351 335 M183 480 Q221 503 260 492 Q303 504 337 478','#ffd9e9',5)
  +line('M224 400 L210 461 M295 400 L311 465','#efb1cf',5);
 for(const [x,y] of [[222,430],[261,453],[298,433],[204,472],[319,472]]){
  garden+=dot(x-4,y,4,'#fff1c2')+dot(x+4,y,4,'#fff1c2')+dot(x,y-4,4,'#fff1c2')+dot(x,y+4,4,'#fff1c2')+dot(x,y,3,'#f19c72');
 }
 piece('jardim','vestido','Vestido jardim','Vestidos',dressBox,garden);
-const sky=path('M207 306 L224 277 L239 277 Q260 296 280 277 L297 277 L315 307 L304 333 L300 373 Q311 411 344 481 Q318 509 294 496 Q279 511 260 498 Q241 512 225 496 Q197 509 177 481 Q209 406 219 373 L214 332 Z','#80b7e6','#415b8d',6)+path('M218 365 Q261 376 303 365 L309 383 Q261 396 213 382 Z','#be9ee4','#574778',4)+line('M189 465 Q244 485 260 472 Q293 487 331 465 M224 420 Q260 433 296 420','#bdddff',5)+path('M260 372 L268 365 Q283 353 289 366 Q285 377 268 380 L286 395 L274 399 L260 385 L246 399 L233 395 L251 381 Q233 376 231 366 Q237 353 252 365 Z','#f5d0ed','#70568c',4);
+const sky=path('M166 338 Q173 303 204 289 L230 277 L239 277 Q260 296 280 277 L297 277 Q322 284 341 298 Q355 313 357 339 Q336 351 309 348 L300 373 Q311 411 344 481 Q318 509 294 496 Q279 511 260 498 Q241 512 225 496 Q197 509 177 481 Q209 406 219 373 L213 348 Q186 351 166 338 Z','#80b7e6','#415b8d',6)+path('M218 365 Q261 376 303 365 L309 383 Q261 396 213 382 Z','#be9ee4','#574778',4)+line('M172 333 Q190 342 208 342 M313 341 Q335 343 352 333 M189 465 Q244 485 260 472 Q293 487 331 465 M224 420 Q260 433 296 420','#bdddff',5)+path('M260 372 L268 365 Q283 353 289 366 Q285 377 268 380 L286 395 L274 399 L260 385 L246 399 L233 395 L251 381 Q233 376 231 366 Q237 353 252 365 Z','#f5d0ed','#70568c',4);
 piece('ceu','vestido','Vestido céu com laço','Vestidos',dressBox,sky);
 const skirtBox=[166,366,188,148];
 const pleats=path('M207 379 Q260 371 313 379 Q325 423 344 475 Q303 494 260 488 Q213 495 177 476 Q195 427 207 379 Z','#aa96e0','#564477',6)+path('M207 379 Q260 371 313 379 L317 393 Q261 405 203 393 Z','#dacafa','#564477',4)+line('M220 400 L210 473 M239 399 L235 479 M282 398 L285 478 M301 399 L313 471','#7662a4',4);
@@ -51,19 +51,38 @@ const sandal=path('M12 50 Q8 59 9 68 Q13 77 32 79 L71 76 Q81 73 81 64 L77 55 Q57
 const mary=path('M8 54 Q10 44 23 43 Q36 31 54 32 Q70 32 77 51 L81 66 Q83 78 68 79 L20 79 Q4 77 8 54 Z','#d46f88','#623b50',5)+path('M33 45 Q44 34 62 37 L70 46 Q54 53 43 55 Z','#ffd7b5','#623b50',4)+line('M40 52 L67 42','#9b4a64',8)+dot(57,46,5,'#ffe09b','#623b50',2)+line('M9 66 Q46 74 80 65','#f4bdd0',5);
 const sport=path('M8 52 Q16 43 31 42 L43 25 Q60 21 72 33 L78 51 Q85 64 79 75 Q45 84 9 77 Q3 66 8 52 Z','#79bfe3','#3c5472',5)+path('M8 64 Q43 73 80 63 L79 75 Q45 83 9 76 Z','#fff7e4','#3c5472',4)+line('M35 39 L52 45 M40 32 L58 39 M19 57 Q28 49 38 50','#e4f7ff',5);
 const shoes=[['chinelo','Chinelos menta',sandal],['boneca','Sapatos boneca',mary],['tenis','Tênis esportivos',sport]];
-const gloves=[
- ['inverno','Luvas de inverno','#bb98de','#6c518c','#f4e2ff','M-13 6 Q-23 -3 -17 -16 Q-16 -28 -7 -28 Q3 -30 6 -19 Q15 -19 17 -8 L16 5 Z'],
- ['sem_dedos','Luvas sem dedos','#57506c','#352f48','#d7a5c8','M-16 -9 Q-6 -3 14 -10 L16 5 L-15 7 Z'],
- ['esporte','Luvas esportivas','#73bac6','#3f6377','#e2f5f5','M-14 5 L-17 -10 Q-19 -23 -11 -23 L-4 -25 Q5 -27 12 -19 Q17 -16 16 -6 L15 5 Z'],
+const gloveColors=[
+ ['inverno','Luvas de inverno','#b696dc','#60497e','#e3cef9'],
+ ['sem_dedos','Luvas sem dedos','#655a78','#3e354e','#dbc4e4'],
+ ['esporte','Luvas esportivas','#78baca','#3f6473','#cdeaf1'],
 ];
-for(const [side,x,handX,handY] of [['esquerdo',183,185,413],['direito',261,336,409]]){
+// The contours follow the actual left/right sprites, including the mirrored thumbs.
+const hands={
+ esquerdo:{
+  box:[155,386,63,53],
+  mitten:'M170 392 Q188 396 203 394 L203 400 Q211 410 211 416 Q211 423 205 423 Q201 423 197 417 Q196 431 183 433 Q160 434 160 416 Q159 405 168 399 Z',
+  open:'M169 394 Q187 396 203 394 L203 400 Q207 405 208 411 Q200 418 195 412 Q183 422 160 412 Q161 405 168 399 Z',
+  cuff:'M170 390 Q187 394 203 391 L204 398 Q186 402 168 398 Z',
+  detail:'M164 415 Q176 424 187 421 M203 405 L207 411',
+ },
+ direito:{
+  box:[307,382,63,53],
+  mitten:'M315 389 Q334 391 352 387 L355 397 Q363 408 362 418 Q360 429 346 430 Q333 430 327 420 L325 415 Q321 421 316 420 Q310 417 312 407 L317 395 Z',
+  open:'M315 390 Q334 392 352 388 L355 398 Q360 403 361 409 Q338 419 328 411 Q322 415 311 410 L317 396 Z',
+  cuff:'M314 387 Q334 389 352 385 L354 394 Q334 399 316 395 Z',
+  detail:'M358 413 Q347 422 336 418 M316 403 L314 409',
+ },
+};
+for(const [side,x] of [['esquerdo',183],['direito',261]]){
  const right=side==='direito';
  for(const [slug,name,art] of shoes){
   piece(slug,'sapato_'+side,name,'Sapatos',[x,505,86,84],'<g transform="translate('+x+' 505)">'+(right?'<g transform="translate(86 0) scale(-1 1)">'+art+'</g>':art)+'</g>');
  }
- for(const [slug,name,color,stroke,accent,d] of gloves){
-  const flip=right?' scale(-1 -1)':' scale(1 -1)';
-  const art='<g transform="translate('+handX+' '+handY+')'+flip+'">'+path(d,color,stroke,4)+path('M-15 2 Q1 6 15 0 L16 10 Q0 14 -16 10 Z',accent,stroke,3)+dot(3,-7,slug==='sem_dedos'?2:4,accent)+'</g>';
-  piece(slug,'luva_'+side,name,'Luvas',[handX-28,handY-17,56,54],art);
+ const hand=hands[side];
+ for(const [slug,name,color,stroke,accent] of gloveColors){
+  const open=slug==='sem_dedos';
+  const art=path(open?hand.open:hand.mitten,color,stroke,3.5)+path(hand.cuff,accent,stroke,3)+
+    (open?'':line(hand.detail,accent,slug==='esporte'?3.6:2.5));
+  piece(slug,'luva_'+side,name,'Luvas',hand.box,art);
  }
 }
