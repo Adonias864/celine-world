@@ -57,8 +57,6 @@
 #world-screen .place-scene[data-place="camp"]>.room-avatar {z-index:10!important;scale:1.05;transform-origin:bottom center}
 #world-screen:has(#place-overlay:not(.hidden) .place-scene[data-place="park"]) .cw-speech-button{left:12px;right:auto}
 #world-screen .place-scene[data-place="park"] .cw-street-door[role="button"]{pointer-events:auto;cursor:pointer;touch-action:manipulation}
-/* Tapping the tent wakes the sleeper, even on a narrow screen. */
-#world-screen .place-scene[data-place="camp"]>.room-avatar.room-sleeping[data-camp-spot] {pointer-events:none!important}
 #world-screen .place-scene[data-place="camp"]>.room-avatar:not(.cw-online-actor) {transition:none!important}
 #world-screen .place-scene[data-place="camp"] .camp-tent:focus-within{z-index:5}
 @media(max-height:480px) and (orientation:landscape) {

@@ -20,7 +20,7 @@ export function setupCampTrail(scene,{overlay,tap,getActor,selectActor,say,stopR
  function clear(actor){
    if(!actor)return;
    halt(actor);
-   actor.classList.remove("camp-water-actor","cw-actor-bathing");
+   actor.classList.remove("camp-water-actor");
    delete actor.dataset.campTerrain;
    refresh();
  }
@@ -100,7 +100,7 @@ export function setupCampTrail(scene,{overlay,tap,getActor,selectActor,say,stopR
    walk(actor,destination,{kind:k,arrive:()=>{
      actor.dataset.campTerrain=k;
      if(k==="water"){
-       actor.classList.add("camp-water-actor","cw-actor-bathing");
+       actor.classList.add("camp-water-actor");
        set(actor,destination,.046);
      }
      say(instructions[k]);refresh();
@@ -166,7 +166,7 @@ export function setupCampTrail(scene,{overlay,tap,getActor,selectActor,say,stopR
    restore(actor,key){
      if(!Object.hasOwn(instructions,key)||!pin(key))return;
      actor.dataset.campTerrain=key;
-     if(key==="water")actor.classList.add("camp-water-actor","cw-actor-bathing");
+     if(key==="water")actor.classList.add("camp-water-actor");
      set(actor,pin(key),key==="water"?.046:0);refresh();
    },
    drop(actor,e){
