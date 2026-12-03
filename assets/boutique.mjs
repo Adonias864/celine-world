@@ -1,19 +1,10 @@
-// Original vector artwork for the Lojinha da Celine. The display props keep
-// their original game text and identities, separately from their artwork.
+// Original vector artwork and noninteractive showcases for the Lojinha da Celine.
 const svg=(box,body,extra="")=>`<svg viewBox="${box}" aria-hidden="true" focusable="false" ${extra}>${body}</svg>`;
 const outline='#865a73';
 const heart=(x,y,color='#d8789c',size=1)=>`<path transform="translate(${x} ${y}) scale(${size})" d="M0 3C-5-4-13 1-10 7c2 4 8 8 10 10 3-2 9-7 10-10 3-6-5-11-10-4Z" fill="${color}"/>`;
 const hanger=(x,y,s=1,color=outline)=>`<path d="M-4-13c0-8 11-8 11-1 0 4-7 5-7 9v3m0-1L-19 8Q-22 11-18 11h36q4 0 1-3Z" transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 const dress=(c='#ee98af')=>`<path d="M24 10 15 15 8 27l10 7 4-6 2 11L14 68q18 11 36 0L40 39l2-11 4 6 10-7-7-12-9-5q-8 12-16 0Z" fill="${c}"/><path d="M24 39h16M27 46l-5 18m10-17v22m5-23 5 18" fill="none" stroke="#b66c94" stroke-width="2"/><path d="M29 39q-10-9-9-2t9 2q13-8 14-2t-14 2Z" fill="#fff2d8" stroke-width="1.4"/><circle cx="31" cy="40" r="2" fill="#ffd592" stroke-width="1"/>`;
 const tee=(c='#79c4b3')=>`<path d="M24 16 12 20 3 35l12 8 7-8v27q10 4 20 0V35l7 8 12-8-9-15-12-4q-8 6-16 0Z" fill="${c}"/><path d="M24 16q1 13 8 13t8-13M23 57q9 4 18 0" fill="none" stroke="#fff6df" stroke-width="2.5"/><path d="M27 36h10v10q-5 3-10 0Z" fill="#f4df9e" stroke-width="1.3"/>`;
-const bow=`<path d="M31 38C10 14 1 20 7 38L4 49c13 6 18 0 27-7 11 9 17 13 29 6l-4-13c7-17-3-22-25 3Z" fill="#b798dc"/><path d="m27 40-13-4m23 4 13-4" fill="none" stroke="#916eae"/><rect x="28" y="35" width="9" height="11" rx="3" fill="#f2a9c9"/>`;
-const teddy=`<circle cx="19" cy="19" r="9" fill="#dda271"/><circle cx="45" cy="19" r="9" fill="#dda271"/><ellipse cx="32" cy="53" rx="17" ry="19" fill="#dda271"/><ellipse cx="32" cy="32" rx="21" ry="18" fill="#e9b889"/><ellipse cx="32" cy="38" rx="10" ry="7" fill="#f8d7ad" stroke="none"/><path d="M23 31h.1m17 0h.1m-9 6 2 1 2-1" stroke="#794f58" stroke-width="3" fill="none"/><path d="M24 49l8 4 8-4v10l-8-4-8 4Z" fill="#dc8595"/>`;
-const gift=`<rect x="13" y="29" width="38" height="36" rx="4" fill="#dc9db5"/><rect x="10" y="26" width="44" height="12" rx="4" fill="#f5b9c8"/><path d="M28 27h8v37h-8z" fill="#ffe3a3"/><path d="M32 27q-18 0-15-9t15 9q15-20 17-9t-17 9Z" fill="#ffe3a3"/>`;
-const doll=`<path d="M20 26a12 12 0 1 1 24 0q14 11 11 28-3 12-23 12T9 54q-3-17 11-28Z" fill="#91bdab"/><circle cx="32" cy="24" r="9" fill="#ffe5c5"/><circle cx="29" cy="24" r=".8"/><circle cx="35" cy="24" r=".8"/><path d="M32 47q-9-14-14-5-4 8 14 17 18-9 14-17-6-9-14 5Z" fill="#eaa0b3"/>`;
-const bag=`<path d="m13 28-4 39h46l-4-39Z" fill="#e8a0bb"/><path d="M23 31V21a9 9 0 0 1 18 0v10" fill="none" stroke-width="3"/>${heart(32,42,'#fff2d8',.55)}`;
-const prop=new Map([["🧸",teddy],["🎁",gift],["🪆",doll],["👗",dress()],["👕",tee()],["🎀",bow],["🛍️",bag]]);
-const labels=["Ursinho","Presente","Bonequinha","Vestido","Camiseta","Laço","Sacola","Plantinha"];
-const item=(text)=>`<i data-boutique-item><span>${text}</span>${svg('0 0 64 78',`<g stroke="${outline}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${prop.get(text)}</g>`)}</i>`;
 const plant=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="21" rx="21" ry="4" fill="#956969" opacity=".2"/><path d="M0 1q-18 0-18-16Q-4-17 0-2q-7-20 6-28Q17-19 4-2q9-14 17-8Q18 2 2 4" fill="#7eb39d" stroke="#4e827a" stroke-width="2"/><path d="m-13 1 4 18q9 5 18 0l4-18Z" fill="#daa0af" stroke="${outline}" stroke-width="2"/><path d="M-14 1H14" stroke="#f7c9c9" stroke-width="4" stroke-linecap="round"/></g>`;
 export const boutiqueFacade=svg("0 0 348 259",`
 <defs>
@@ -90,22 +81,49 @@ export const boutiqueDoor=svg("0 0 86 139",`
 <path d="M21 112h44m-44 8h44" stroke="#c484a1" stroke-width="2" stroke-linecap="round"/>
 <circle cx="65" cy="100" r="3.5" fill="#ffdc92" stroke="#8d6680" stroke-width="1.4"/>
 <path d="M8 133h70" stroke="#855e7d" stroke-width="4" stroke-linecap="round"/>`);
+
+const shoe=(color,sole='#fff1db')=>`<path d="M4 26q9-2 15-15l6 4 6 7q21 4 24 11l-1 7H7q-5 0-5-6Z" fill="${color}"/><path d="M3 34h51v7H8q-6 0-5-7Z" fill="${sole}"/><path d="m20 20 10 3m-13 1 10 2" stroke="#fff4dc" stroke-width="2.5" fill="none"/>`;
+const ballet=`<path d="M3 37q2-10 17-10l13 2 14-10q8-3 10 6l-2 16H9q-5 0-6-4Z" fill="#cc8aac"/><path d="M5 38h49m-22-9-7-8m7 8 10-8" fill="none" stroke="#97728b"/><path d="M25 23q4-5 8 2 7-7 10 0-8 5-17 0Z" fill="#ffe0bd"/>`;
+const hat=`<path d="M15 29 20 14q3-4 11-2l4 1q8-3 10 2l6 15Z" fill="#dab079"/><path d="m17 23 32 1 2 6H15Z" fill="#986b9e"/><ellipse cx="33" cy="31" rx="30" ry="6" fill="#e8c28a"/><path d="M12 31q21 4 42 0" fill="none" stroke="#aa7b70"/>`;
+const purse=`<path d="M23 27v-5a9 9 0 0 1 18 0v5" fill="none" stroke-width="3"/><rect x="12" y="25" width="40" height="26" rx="7" fill="#dba4bf"/><path d="M13 31 32 40l19-9" fill="none"/>${heart(32,35,'#fff2d8',.32)}`;
+const backpack=`<rect x="23" y="9" width="18" height="14" rx="7" fill="#d2b98b"/><rect x="15" y="15" width="34" height="39" rx="13" fill="#7ebbb0"/><rect x="20" y="34" width="24" height="14" rx="5" fill="#b4d6ba"/><path d="M25 38h14" stroke="#f9e3b1" stroke-width="3"/>`;
+const trousers=`<path d="M17 5h29l4 35-15 3-4-23-4 23-15-3Z" fill="#a8978d"/><path d="M16 11h31m-22 1v9m17-9-4 7h-4" stroke="#776275" fill="none" stroke-width="1.4"/>`;
+const blazer=`<path d="M24 14 12 19 4 35l10 5 6-8-2 34 14 1 14-1-2-34 6 8 10-5-8-16-12-5Z" fill="#729eac"/><path d="m24 14 8 10 8-10-8 40Z" fill="#fff1dc"/><path d="m23 15-3 15 12 24m8-39 4 15-12 24" fill="none"/><path d="M23 54h5m8 0h5" stroke="#f4d9a1" fill="none"/>`;
+const swatch=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}" stroke="none"/>`;
+const mount=(x,y,body,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
+const display=(sex)=>{
+ const fem=sex==="F", bg=fem?'#f9e5ef':'#e2eee7',trim=fem?'#c7a1c0':'#a3c1b1',velvet=fem?'#a476ac':'#679b91';
+ return svg("0 0 220 144",`
+ <g stroke="${outline}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="3" y="6" width="214" height="134" rx="17" fill="${trim}"/>
+ <rect x="9" y="12" width="202" height="122" rx="13" fill="${bg}" stroke="#fff4de" stroke-width="2"/>
+ <path d="M71 132V67q0-38 40-38t40 38v65Z" fill="${velvet}" opacity=".25" stroke="none"/>
+ <path d="M80 132V69q0-30 31-30t31 30v63Z" stroke="#fff0df" stroke-width="2" fill="none"/>
+ <path d="M13 111h52m92 0h52M13 79h52m92 0h52" stroke="${trim}" stroke-width="4"/>
+ <ellipse cx="110" cy="121" rx="35" ry="5" fill="#987786" opacity=".22" stroke="none"/>
+ <path d="M110 36v85m-13 0h26" stroke="#9d7a83" stroke-width="3"/>
+ <ellipse cx="110" cy="39" rx="6" ry="3" fill="#e8c7a4"/>
+ ${fem?mount(77,37,dress('#d393c2'),1.03):mount(87,78,trousers,.76)}
+ ${fem?'':mount(81,34,blazer,.92)}
+ ${mount(15,49,fem?purse:backpack,.7)}
+ ${mount(15,89,fem?ballet:shoe('#8193ba'),.75)}
+ ${mount(160,46,hat,.72)}
+ ${mount(164,87,fem?shoe('#98bdb7'):shoe('#b88a6e'),.71)}
+ <path d="M19 47 38 27h17L24 61m157-37h15l-24 26h-11Z" fill="#fffdf5" opacity=".6" stroke="none"/>
+ ${swatch(98,19,fem?'#d694b9':'#85b9ab')}${swatch(110,19,'#e9ba91')}${swatch(122,19,fem?'#b694c3':'#96a8c4')}
+ </g>`);
+};
 export const boutiqueRoom=`
 <div class="cb-wall" aria-hidden="true"></div><div class="cb-floor" aria-hidden="true"></div>
 <div class="cb-lamps">${lamps}</div><div class="cb-mat" aria-hidden="true"></div>
 <div class="cb-title">${svg('0 0 46 38',hanger(23,22,.94,'#815770'))}<span>Lojinha da Celine</span></div>
-<p class="cb-status" role="status">Toque no provador para experimentar um look.</p>
+<p class="cb-status" role="status">Veja a vitrine. Para escolher suas peças, toque no provador.</p>
 <button type="button" class="cb-cash" data-boutique-cash aria-label="Caixa da lojinha">${cashier}</button>
 <div class="cb-mirror">${mirror}</div>
-<div class="cb-cabinet cb-gifts"><strong>Presentes</strong><div class="cb-rail">${["🧸","🎁","🪆"].map(item).join("")}</div></div>
-<div class="cb-cabinet cb-clothes"><strong>Roupas e acessórios</strong><div class="cb-rail">${["👗","👕","🎀"].map(item).join("")}</div></div>
-<div class="cb-bag">${item("🛍️")}</div>
+<figure class="cb-showcase cb-female" aria-label="Exposição feminina: vestido, calçados, bolsa e chapéu"><figcaption>Feminino</figcaption>${display("F")}</figure>
+<figure class="cb-showcase cb-clothes cb-male" aria-label="Exposição masculina: conjunto, calçados, mochila e chapéu"><figcaption>Masculino</figcaption>${display("M")}</figure>
 <button type="button" class="cb-fitting" data-boutique-fitting aria-label="Abrir provador">${fitting}<span>Provador</span></button>
 <div class="cb-window" aria-hidden="true"><span></span></div>
 <div class="cb-exit-mat" aria-hidden="true">RUA <span>↓</span></div>
-<div class="cb-plant"><i data-boutique-item><span>🌿</span>${svg('0 0 55 67',plant(27,40,1.1))}</i></div>
+<div class="cb-plant" aria-hidden="true">${svg('0 0 55 67',plant(27,40,1.1))}</div>
 `;
-
-export function labelBoutiqueProps(scene){
- scene.querySelectorAll("[data-boutique-item]").forEach((node,i)=>node.setAttribute("aria-label",labels[i]));
-}

@@ -30,5 +30,8 @@ Abra o site pelo GitHub Pages. Clique em **Começar a jogar** ou em **Entrar / C
 - Priorize celular na horizontal e controles por toque. Confira entradas, áreas de interação e circulação também em telas pequenas.
 - Use Toca Life World como referência visual constante: cenários laterais de casa de bonecas, cores acolhedoras, contornos suaves e objetos bem reconhecíveis. Desenhe fachadas, móveis, personagens e interfaces originais para o CELINE WORLD.
 
-## Próxima etapa planejada: roupas compradas
-Repaginar a loja de roupas, permitir comprar peças e levar as compras em uma sacola. Ao guardar no guarda-roupa, as peças compradas deverão continuar disponíveis depois de voltar ao jogo. O provador visual atual não faz compras nem altera o acervo.
+## Lojinha da Celine
+
+As vitrines do interior são apenas de exposição. No provador, escolha a coleção masculina ou feminina, experimente a peça e coloque-a na sacola. A sacola é o carrinho do catálogo; a compra dentro do jogo é grátis e não altera o visual equipado. A opção **Vestir e salvar** continua independente da compra, para peças compatíveis com o personagem.
+
+Ao finalizar, as peças são gravadas no perfil usando a gravação existente dos personagens. No guarda-roupa de casa, **Minhas compras** mostra as peças compatíveis com o personagem selecionado. A sacola física, carregada até em casa antes de guardar as roupas, continua sendo uma etapa futura.

@@ -1,4 +1,4 @@
-import {boutiqueFacade,boutiqueRoom,boutiqueDoor,labelBoutiqueProps} from "./assets/boutique.mjs?v=239";
+import {boutiqueFacade,boutiqueRoom,boutiqueDoor} from "./assets/boutique.mjs?v=240";
 import {bindHomePetMess,petWasteBagArt} from "./assets/home-pet-mess.mjs?v=237";
 import {bindHouseFloorInput} from "./assets/house-floor-input.mjs?v=235";
 import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=229";
@@ -1276,12 +1276,18 @@ function roomWardrobeNotice(text){
 function openRoomWardrobe(actor,place){
  if(!actor?.hasAttribute("data-character-index"))return;
  const index=actorIndex(actor),character=characters[index];if(!character)return;
+ const shop=place==="shop",baseSex=character.sex==="M"?"M":"F";
+ let browseSex=baseSex,onlyPurchases=false;
+ const cart=new Map();
+ const receipt=(sex,group,value)=>JSON.stringify([sex,group,value]);
+ const receipts=()=>new Set(characters.flatMap(c=>Array.isArray(c.boutiqueItems)?c.boutiqueItems:[]));
  closeRoomWardrobe();closeEmotionMenu();
- const dialog=document.createElement("dialog");dialog.className="cw-home-look";roomWardrobeDialog=dialog;
+ const dialog=document.createElement("dialog");dialog.className=shop?"cw-home-look cw-boutique-catalog":"cw-home-look";roomWardrobeDialog=dialog;
  dialog.setAttribute("aria-labelledby","cw-home-look-title");
  dialog.innerHTML=`<header>
-   <div><small>CANTINHO DOS LOOKS</small><h2 id="cw-home-look-title"></h2></div>
-   <button type="button" class="cw-look-close" aria-label="Fechar guarda-roupa">×</button>
+   <div><small>${shop?"LOJINHA DA CELINE":"CANTINHO DOS LOOKS"}</small><h2 id="cw-home-look-title"></h2></div>
+   ${shop?'<div class="cw-cb-sex" role="group" aria-label="Coleção do provador"><button type="button" data-shop-sex="M">Masculino</button><button type="button" data-shop-sex="F">Feminino</button></div>':'<button type="button" class="cw-cb-owned" aria-pressed="false" hidden>Minhas compras</button>'}
+   <button type="button" class="cw-look-close" aria-label="${shop?"Fechar provador":"Fechar guarda-roupa"}">×</button>
  </header>
  <div class="cw-look-body">
    <div class="cw-look-preview" aria-label="Prévia do personagem"><span>Provador</span></div>
@@ -1290,27 +1296,66 @@ function openRoomWardrobe(actor,place){
      <div class="cw-look-grid" aria-label="Peças para experimentar"></div>
    </div>
  </div>
- <footer><p class="cw-look-message" role="status">Toque numa peça para experimentar.</p><button type="button" class="cw-look-save">Vestir e salvar</button></footer>`;
+ <footer><p class="cw-look-message" role="status">Toque numa peça para experimentar.</p><div class="cw-cb-actions">
+   <button type="button" class="cw-look-save">Vestir e salvar</button>
+   ${shop?'<button type="button" class="cw-cb-add">Pôr na sacola</button><button type="button" class="cw-cb-buy" aria-label="Revisar sacola">Sacola · 0</button>':''}
+ </div></footer>
+ ${shop?'<section class="cw-cb-basket" hidden aria-label="Sua sacola"><header><h3>Sua sacola</h3><button type="button" class="cw-cb-back">Voltar</button></header><div class="cw-cb-basket-list"></div><footer><span>Compra no jogo · grátis</span><button type="button" class="cw-cb-confirm">Finalizar</button></footer></section>':''}`;
  const title=dialog.querySelector("h2");
- title.textContent=(place==="shop"?"Lojinha de roupas":"Guarda-roupa")+" · "+(character.name||"Personagem");
+ title.textContent=shop?"Provador":"Guarda-roupa · "+(character.name||"Personagem");
  const preview=dialog.querySelector(".cw-look-preview"),tabs=dialog.querySelector(".cw-look-tabs"),grid=dialog.querySelector(".cw-look-grid");
  const close=dialog.querySelector(".cw-look-close"),save=dialog.querySelector(".cw-look-save"),message=dialog.querySelector(".cw-look-message");
  const model=cityPlayer.cloneNode(true);model.className="world-player cw-look-model";
  model.removeAttribute("id");for(const attr of Array.from(model.attributes))if(attr.name.startsWith("data-"))model.removeAttribute(attr.name);
  model.querySelectorAll(".room-held,.cw-modular-canvas,.world-player-name").forEach(n=>n.remove());
  model.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));model.removeAttribute("style");model.setAttribute("aria-hidden","true");preview.append(model);
- const draft={...character,wardrobe:{...character.wardrobe}};
+ const label=preview.querySelector("span");
+ const sexButtons=[...dialog.querySelectorAll("[data-shop-sex]")],owned=dialog.querySelector(".cw-cb-owned");
+ const add=dialog.querySelector(".cw-cb-add"),buy=dialog.querySelector(".cw-cb-buy"),basket=dialog.querySelector(".cw-cb-basket"),confirmBuy=basket?.querySelector(".cw-cb-confirm");
  const modular=character.model==="modular-v2",classicPieces=Object.keys(palettes.outfit).map(name=>[name,name]);
- let active=modular?"Camisas":"Conjuntos",dirty=false,busy=false;
- function paintPreview(){applyWorldCharacter(draft,model);}
- function groups(){return modular?cwAtelierGroups.filter(([title,keys])=>cwPieceOptions(draft,cwOutfitKinds[title],keys).length):[["Conjuntos",[]],["Chapéus",cwHatKeys]];}
+ const compatible=()=>!shop||browseSex===baseSex;
+ const asModel=(sex)=>sex===baseSex&&modular?{...character,wardrobe:{...character.wardrobe}}:
+   {...defaults,...(sex==="M"?masculineLooks[0]?.look:{}),name:"",sex,model:"modular-v2",customV1:true,wardrobe:{...(sex==="M"?masculineLooks[0]?.look?.wardrobe:{})}};
+ let draft=shop?asModel(baseSex):{...character,wardrobe:{...character.wardrobe}};
+ let active=shop||modular?"Camisas":"Conjuntos",dirty=false,busy=false,pendingPurchase=false,part=null;
+ function paintPreview(){
+   label.textContent=shop&&!compatible()?"Modelo de prova":shop?character.name||"Provador":"Provador";
+   applyWorldCharacter(draft,model);
+ }
+ function optionsFor(group,keys){
+   const kind=group==="Conjuntos"?"classic":cwOutfitKinds[group];
+   const list=kind==="classic"?classicPieces:cwPieceOptions(draft,kind,keys);
+   if(shop)return list.filter(([value])=>value);
+   if(!onlyPurchases)return list;
+   const saved=receipts();
+   return list.filter(([value])=>value&&saved.has(receipt(baseSex,group,value)));
+ }
+ function groups(){
+   const base=shop||modular?cwAtelierGroups:[["Conjuntos",[]],["Chapéus",cwHatKeys]];
+   return base.filter(([group,keys])=>optionsFor(group,keys).length);
+ }
+ function refreshShop(){
+   if(!shop)return;
+   const own=receipts();
+   if(part){const held=own.has(part.id),inBag=cart.has(part.id);
+     add.textContent=held?"Já no armário":inBag?"Tirar da sacola":"Pôr na sacola";
+     add.disabled=busy||held;
+   }else{add.textContent="Pôr na sacola";add.disabled=true;}
+   buy.textContent="Sacola · "+cart.size;buy.disabled=busy||!cart.size;
+   for(const button of sexButtons){button.setAttribute("aria-pressed",String(button.dataset.shopSex===browseSex));button.disabled=busy;}
+   save.disabled=busy||!dirty||!compatible()||(!modular&&part?.group!=="Chapéus");
+ }
  function changePiece(value,kind,keys,label){
    if(busy)return;
    if(kind==="classic")draft.outfit=value;
    else cwGroupPick(draft,keys,value);
    dirty=true;save.disabled=false;paintPreview();
    for(const card of grid.children)card.setAttribute("aria-pressed",String(card.dataset.lookValue===value));
-   message.textContent=label+" na prévia. Salve para vestir.";
+   if(shop){
+     part={id:receipt(browseSex,active,value),sex:browseSex,group:active,label};
+     message.textContent=compatible()?(label+" na prévia. Vista agora ou ponha na sacola."):(label+" no modelo de prova.");
+     refreshShop();
+   }else message.textContent=label+" na prévia. Salve para vestir.";
  }
  function paintPage(){
    const available=groups();
@@ -1320,15 +1365,16 @@ function openRoomWardrobe(actor,place){
      button.setAttribute("aria-pressed",String(group===active));button.disabled=busy;
      button.onclick=()=>{
        if(busy||active===group)return;
-       active=group;paintPage();grid.scrollTop=0;
+       active=group;part=null;paintPage();grid.scrollTop=0;
        for(const item of tabs.children)if(item.textContent===group)item.scrollIntoView({behavior:"instant",block:"nearest",inline:"nearest"});
      };
      return button;
    }));
    const keys=available.find(([group])=>group===active)?.[1]||[];
    const kind=active==="Conjuntos"?"classic":cwOutfitKinds[active];
-   const options=kind==="classic"?classicPieces:cwPieceOptions(draft,kind,keys);
-   const picked=kind==="classic"?draft.outfit:cwGroupValue(draft,keys);
+   const options=keys.length||kind==="classic"?optionsFor(active,keys):[];
+   const picked=kind==="classic"?draft.outfit:keys.length?cwGroupValue(draft,keys):null;
+   const saved=shop?receipts():null;
    grid.replaceChildren(...options.map(([value,label])=>{
      const card=document.createElement("button");card.type="button";card.className="cw-look-card";
      card.dataset.lookValue=value;card.setAttribute("aria-label",label);card.setAttribute("aria-pressed",String(picked===value));card.disabled=busy;
@@ -1342,29 +1388,98 @@ function openRoomWardrobe(actor,place){
        paintAtelierThumbnail(canvas,kind,look);
      }
      const name=document.createElement("span");name.textContent=label;name.className="cw-look-caption";
-     card.append(art,name);card.onclick=()=>changePiece(value,kind,keys,label);
+     card.append(art,name);
+     if(shop){
+       const id=receipt(browseSex,active,value),status=saved.has(id)?"No armário":cart.has(id)?"Na sacola":"";
+       if(status){const badge=document.createElement("span");badge.className="cw-cb-tag";badge.textContent=status;card.append(badge);}
+     }
+     card.onclick=()=>changePiece(value,kind,keys,label);
      return card;
    }));
-   if(!options.length)message.textContent="Nenhuma peça desta categoria carregou.";
+   if(!options.length)message.textContent=onlyPurchases?"Nenhuma compra compatível com este personagem ainda.":"Nenhuma peça desta categoria carregou.";
+   refreshShop();
  }
  const pendingText="Aguardando a conexão para salvar o visual. Você pode continuar jogando.";
+ for(const button of sexButtons)button.onclick=()=>{
+   const choice=button.dataset.shopSex;
+   if(busy||choice===browseSex)return;
+   browseSex=choice;draft=asModel(choice);part=null;dirty=false;dialog.dataset.collection=choice;
+   message.textContent="Escolha uma peça para experimentar.";paintPreview();paintPage();grid.scrollTop=0;
+   tabs.querySelector('[aria-pressed="true"]')?.scrollIntoView({behavior:"instant",block:"nearest",inline:"nearest"});
+ };
+ if(owned){
+   owned.hidden=!receipts().size;
+   owned.onclick=()=>{
+     if(busy)return;
+     onlyPurchases=!onlyPurchases;owned.setAttribute("aria-pressed",String(onlyPurchases));
+     message.textContent=onlyPurchases?"Peças da lojinha guardadas no armário.":"Toque numa peça para experimentar.";
+     paintPage();grid.scrollTop=0;
+   };
+ }
+ function paintBasket(){
+   if(!basket)return;
+   basket.querySelector(".cw-cb-basket-list").replaceChildren(...[...cart.values()].map(row=>{
+     const line=document.createElement("div"),name=document.createElement("span"),remove=document.createElement("button");
+     name.textContent=row.label+" · "+(row.sex==="M"?"Masculino":"Feminino");
+     remove.type="button";remove.textContent="Tirar";remove.disabled=busy;
+     remove.setAttribute("aria-label","Tirar "+row.label+" da sacola");
+     remove.onclick=()=>{cart.delete(row.id);paintBasket();paintPage();if(!cart.size)basket.hidden=true;};
+     line.append(name,remove);return line;
+   }));
+   confirmBuy.disabled=busy||!cart.size;
+ }
+ if(shop){
+   dialog.dataset.collection=browseSex;
+   add.onclick=()=>{if(!part||busy||receipts().has(part.id))return;if(cart.has(part.id))cart.delete(part.id);else cart.set(part.id,part);paintPage();};
+   buy.onclick=()=>{basket.hidden=false;paintBasket();basket.querySelector(".cw-cb-back").focus();};
+   basket.querySelector(".cw-cb-back").onclick=()=>{basket.hidden=true;buy.focus();};
+   confirmBuy.onclick=async()=>{
+     if(busy||!cart.size||!characters[index])return;
+     const previous=characters[index],uid=currentUser?.uid;
+     const already=receipts(),chosen=[...cart.keys()].filter(id=>!already.has(id));
+     if(!chosen.length){cart.clear();basket.hidden=true;paintPage();return;}
+     const next={...previous,boutiqueItems:[...new Set([...(Array.isArray(previous.boutiqueItems)?previous.boutiqueItems:[]),...chosen])]};
+     characters[index]=next;busy=true;pendingPurchase=true;paintBasket();refreshShop();
+     const wait=setTimeout(dismiss,4500);
+     let ok=false;
+     try{await saveCharacters();ok=true;}
+     catch(error){
+       console.warn("Lojinha: compra não salva",error);
+       if(currentUser?.uid===uid&&characters[index]===next){
+         if(Object.hasOwn(previous,"boutiqueItems"))next.boutiqueItems=previous.boutiqueItems;else delete next.boutiqueItems;
+       }
+     }finally{clearTimeout(wait);busy=false;pendingPurchase=false;}
+     if(currentUser?.uid!==uid)return;
+     if(ok){
+       if(characters[index]===next&&!creating&&selected===index)current={...next};
+       cart.clear();basket.hidden=true;paintPage();
+       if(roomWardrobeDialog===dialog)message.textContent="Peças guardadas! Veja Minhas compras no guarda-roupa de casa.";
+       roomWardrobeNotice("Peças guardadas no guarda-roupa! ♡");
+     }else{
+       basket.hidden=true;paintPage();
+       const notice="Não foi possível guardar as peças. Sua sacola continua aqui.";
+       if(roomWardrobeDialog===dialog)message.textContent=notice;else roomWardrobeNotice("Compra não salva. Tente novamente.");
+     }
+   };
+ }
+
  function dismiss(){
    if(roomWardrobeDialog!==dialog)return;
    closeRoomWardrobe();
-   if(busy)roomWardrobeNotice(pendingText);
+   if(busy)roomWardrobeNotice(pendingPurchase?"Aguardando conexão para guardar a compra.":pendingText);
  }
  close.onclick=dismiss;
- dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss();});
+ dialog.addEventListener("cancel",e=>{e.preventDefault();if(basket&&!basket.hidden&&!busy){basket.hidden=true;buy.focus();}else dismiss();});
  save.disabled=true;
  save.onclick=async()=>{
-   if(busy||!dirty||!characters[index])return;
+   if(busy||!dirty||!characters[index]||!compatible()||(shop&&!modular&&part?.group!=="Chapéus"))return;
    const previous=characters[index],uid=currentUser?.uid;
-   const next=modular?preserveSalonHair({...previous,wardrobe:{...draft.wardrobe}},previous):{...previous,outfit:draft.outfit};
+   const next=modular?preserveSalonHair({...previous,wardrobe:{...draft.wardrobe}},previous):{...previous,...(!shop?{outfit:draft.outfit}:{})};
    if(!modular&&draft.wardrobe.chapeu!==previous.wardrobe?.chapeu){
      next.wardrobe={...previous.wardrobe};
      if(draft.wardrobe.chapeu)next.wardrobe.chapeu=draft.wardrobe.chapeu;else delete next.wardrobe.chapeu;
    }
-   busy=true;save.disabled=true;
+   busy=true;save.disabled=true;refreshShop();
    for(const button of [...tabs.children,...grid.children])button.disabled=true;
    message.textContent="Salvando o visual…";
    characters[index]=next;
@@ -1382,7 +1497,7 @@ function openRoomWardrobe(actor,place){
      }
      const errorText="Não foi possível salvar o visual. Tente novamente.";
      if(roomWardrobeDialog===dialog){
-       save.disabled=false;message.textContent=errorText;
+       save.disabled=false;message.textContent=errorText;refreshShop();
        for(const button of [...tabs.children,...grid.children])button.disabled=false;
      }else roomWardrobeNotice(errorText);
      return;
@@ -1403,7 +1518,7 @@ function openRoomWardrobe(actor,place){
    roomWardrobeNotice("Visual salvo! ♡");
  };
  immersiveWorld.append(dialog);dialog.showModal();paintPreview();paintPage();
- if(modular)wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog&&!busy)paintPage();});
+ if(modular||shop)wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog&&!busy)paintPage();});
 }
 function openSalonLook(actor,index,onSaved){
  closeRoomWardrobe();closeEmotionMenu();
@@ -1913,7 +2028,6 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"></div><div class="room-wall-art art-flower">🌼</div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[template]||roomScenes.house1;
-  if(place==="shop")labelBoutiqueProps(scene);
   if(isHouse){
     scene.classList.add("cw-home-zoned");
     scene.dataset.homeArt=template;
@@ -1950,7 +2064,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   decor.innerHTML='<span class="decor-bunting"></span><span class="decor-baseboard"></span><span class="decor-light"></span>';
   scene.prepend(decor);
   const graphicTypes={"🧸":"bear","📚":"books","👗":"dress","👕":"shirt","🎁":"gift","🍓":"berry","🥛":"milk","🎀":"bow","🌼":"flower","🎨":"palette","🛍️":"bag"};
-  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,[data-boutique-item],.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach(el=>{
+  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b").forEach(el=>{
     const type=graphicTypes[el.textContent];if(type){el.classList.add("cw-prop","cw-"+type);if(!el.hasAttribute("aria-label"))el.setAttribute("aria-label",el.textContent);}
   });
   const residents=characters.map((c,i)=>c.location?.place===place?i:-1).filter(i=>i>=0);if(enterIndex!==null&&characters[enterIndex]&&!residents.includes(enterIndex)){characters[enterIndex].location={place,district};residents.push(enterIndex);saveCharacters().catch(console.error);}const initialIndex=residents[0]??-1;
@@ -2059,7 +2173,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       if(roomActors.get(actorIndex(activeActor))!==activeActor||!activeActor.getClientRects().length){feedback("Traga um personagem para experimentar as roupas.");return;}
       openRoomWardrobe(activeActor,place);
     };
-    scene.querySelector("[data-boutique-cash]").onclick=()=>feedback("Oi! Quer experimentar um look? O provador fica ali do lado.");
+    scene.querySelector("[data-boutique-cash]").onclick=()=>scene.querySelector("[data-boutique-fitting]").click();
   }
   if(place==="salon")exitDoor.innerHTML=salonDoor;
   if(place==="market")exitDoor.innerHTML=marketDoor;
@@ -2523,7 +2637,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     });
   });
   // Itens portáteis têm identidade própria e não duplicam entre ambientes.
-  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,[data-boutique-item],.garden-table i,.garden-table b,.friend-desk i,.shop-counter b,.room-nightstand i,.room-plant,.room-cat").forEach((el,index)=>{
+  scene.querySelectorAll(".room-shelf i,.shop-shelf i,.shop-rack i,.garden-table i,.garden-table b,.friend-desk i,.shop-counter b,.room-nightstand i,.room-plant,.room-cat").forEach((el,index)=>{
     el.classList.add("room-pickable");el.classList.remove("room-interactive");el.setAttribute("role","button");el.tabIndex=0;el.dataset.sourceItem=place+"-"+index;
     if([...carriedItems.values(),...placedItems.values()].some(i=>i.id===el.dataset.sourceItem))el.hidden=true;
     const use=(actor,apply=false)=>{
