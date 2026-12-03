@@ -104,3 +104,73 @@
 #world-screen .salon-dialog .salon-swatch[aria-pressed="true"]::after {content:"✓";position:absolute;right:5px;bottom:4px;border-radius:50%;width:14px;height:14px;display:grid;place-items:center;background:#fff7e4;color:#5d4268;font:900 10px/1 system-ui;}
 .salon-fx[data-salon-fx="wash"] em {position:absolute;top:-23px;left:calc(4px + var(--d) * 6px);width:4px;height:8px;border-radius:50% 50% 60% 60%;background:#8dcbe4;animation:salon-drip .35s calc(.11s + var(--d) * .07s) 3 ease-in both}
 @keyframes salon-drip {from{opacity:0;translate:0 -5px}30%{opacity:1}to{opacity:0;translate:-7px 19px}}
+
+/* The name next to the mirror makes the active salon client explicit. */
+.salon-client {
+ position:absolute;left:2%;top:12%;z-index:13;max-width:23%;display:flex;align-items:center;
+ gap:3px;padding:2px 6px;border:1px solid #ba93bd;border-radius:999px;
+ background:#fff6ea;color:#6b4c7a;font:800 clamp(10px,2.3vh,15px)/1 system-ui;
+}
+.salon-client[hidden] {display:none;}
+#world-screen .salon-client select {
+ background:transparent;color:inherit;font:inherit;padding:4px 0;min-height:27px;min-width:0;
+ max-width:100%;border:0;text-overflow:ellipsis;touch-action:manipulation;
+}
+#world-screen .salon-client select:focus-visible {outline:2px solid #82599c;outline-offset:2px;}
+#world-screen .place-scene[data-place="salon"] .salon-status {max-width:48%;}
+#world-screen .place-scene[data-place="salon"] .cw-salon-client:not(.cw-grabbed) .room-character-label {background:#765487;color:#fff8eb}
+#world-screen .salon-dialog .salon-picks .cw-piece-card {min-height:68px;max-height:105px;}
+#world-screen .salon-dialog .cw-piece-card .salon-hair-caption {
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#65506f;
+ font:800 clamp(8px,2.05vh,11px)/1.2 system-ui;max-width:100%;padding:0 2px 3px;
+}
+.salon-classic-portrait {position:relative;display:block;height:52px;overflow:hidden;width:100%;}
+#world-screen .salon-classic-portrait .world-player {
+ position:absolute;left:50%!important;top:0!important;bottom:auto!important;margin-left:-36px;
+ transform:scale(.68)!important;transform-origin:50% 0;scale:none!important;pointer-events:none!important;
+}
+
+/* Classic hairstyles follow the saved choice in both the mirror and the world.
+   They use the same face, color and proportions as the classic avatar. */
+.world-player[data-classic-hair="long"]::before,
+.world-player[data-classic-hair="curly"]::before,
+.world-player[data-classic-hair="bun"]::before {
+ content:"";position:absolute;z-index:0;pointer-events:none;
+}
+.world-player[data-classic-hair="long"]::before {
+ left:0;right:0;top:13px;height:76px;border-radius:42% 42% 28% 28%;
+ background:repeating-linear-gradient(96deg,#fff0 0 7px,#fff1 8px,#fff0 11px),var(--p-hair);
+ box-shadow:inset 0 -6px #2e152721;
+}
+.world-player[data-classic-hair="long"] .player-hair {
+ height:30px!important;border-radius:76% 63% 32% 22%!important;
+ clip-path:polygon(0 15%,50% 0,100% 14%,100% 83%,82% 63%,57% 48%,49% 33%,30% 69%,1% 100%);
+}
+.world-player[data-classic-hair="bun"]::before {
+ width:29px;height:26px;left:50%;top:-1px;translate:-50% 0;border-radius:53%;
+ background:linear-gradient(150deg,#fff3,transparent 58%),var(--p-hair);box-shadow:inset 0 -4px #411e2b25;
+}
+.world-player[data-classic-hair="bun"] .player-hair {height:27px!important;border-radius:60% 60% 25% 24%!important;top:11px}
+.world-player[data-classic-hair="curly"]::before {
+ left:-4px;right:-4px;top:12px;height:67px;
+ background:radial-gradient(circle at 13% 34%,var(--p-hair) 0 12px,transparent 13px),
+ radial-gradient(circle at 12% 64%,var(--p-hair) 0 12px,transparent 13px),
+ radial-gradient(circle at 26% 82%,var(--p-hair) 0 13px,transparent 14px),
+ radial-gradient(circle at 85% 34%,var(--p-hair) 0 12px,transparent 13px),
+ radial-gradient(circle at 89% 64%,var(--p-hair) 0 12px,transparent 13px),
+ radial-gradient(circle at 75% 82%,var(--p-hair) 0 13px,transparent 14px),radial-gradient(ellipse at center,var(--p-hair) 0 65%,transparent 67%);
+ border-radius:44% 44% 38% 38%;
+}
+.world-player[data-classic-hair="curly"] .player-hair {
+ height:31px!important;top:8px;border-radius:46% 50% 31% 34%!important;
+ background:radial-gradient(circle at 23% 41%,#fff3,transparent 22%),
+ radial-gradient(circle at 54% 35%,#fff2,transparent 22%),radial-gradient(circle at 82% 44%,#fff3,transparent 23%),var(--p-hair);
+}
+#world-screen .salon-look-preview .world-player:not(.cw-modular) {
+ width:var(--classic-preview-width,72px)!important;height:var(--classic-preview-height,145px)!important;
+ transform:scale(clamp(.8,calc(100dvh / 288px),1.25))!important;transform-origin:50% 100%;
+}
+#world-screen .salon-look-preview .world-player[data-age="adult"] {--classic-preview-width:78px;--classic-preview-height:175px;}
+#world-screen .salon-look-preview .world-player[data-age="teen"] {--classic-preview-height:158px;}
+#world-screen .salon-look-preview .world-player[data-age="elder"] {--classic-preview-width:76px;--classic-preview-height:166px;}
+#world-screen .salon-look-preview .world-player[data-age="baby"] {--classic-preview-width:65px;--classic-preview-height:92px;}

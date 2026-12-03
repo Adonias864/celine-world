@@ -107,6 +107,7 @@ export const salonRoom=`
 <div class="salon-furniture salon-shelf">${shelf}</div>
 <div class="salon-plant" aria-hidden="true">${art(60,75,plant(30,14,1))}</div>
 <div class="salon-lights" aria-hidden="true">${art(240,70,`<path d="M56 0v32m128-32v32" stroke="#a67b9e" stroke-width="2"/><path d="M35 43q4-20 21-20t21 20zM163 43q4-20 21-20t21 20z" fill="#c18eae" stroke="#a0759c" stroke-width="2.5"/><ellipse cx="56" cy="43" rx="21" ry="4" fill="#fff1bb"/><ellipse cx="184" cy="43" rx="21" ry="4" fill="#fff1bb"/>${star(74,56)}${star(167,56)}`)}</div>
+<label class="salon-client"><span aria-hidden="true">✦</span><select aria-label="Personagem no salão"></select></label>
 <div class="salon-actions">
 ${button("bench","Sentar","♡","salon-action--bench")}${button("wash","Lavar","♒","salon-action--wash")}${button("look","Novo visual","✦","salon-action--look")}${button("dry","Secar","≋","salon-action--dry")}
 </div><div class="salon-mat" aria-hidden="true"><svg viewBox="0 0 22 11" width="19" height="11" fill="none"><path d="m5 8 6-5 6 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Rua</b></div><b class="salon-room-title" aria-hidden="true">✦ &nbsp; SALÃO DE BELEZA &nbsp; ✦</b><p class="salon-status">Escolha um cuidado ou arraste até um móvel.</p>
