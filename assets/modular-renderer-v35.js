@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=241';
+import {chosenVariant} from './wardrobe.js?v=242';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -98,7 +98,7 @@ function legLayers(side,state){
  const suffix=side==='esquerda'?'esquerdo':'direito',shoe='sapato_'+suffix;
  const fitted=chosenVariant(state.character,pants);
  // The original and all other trousers are long. Keep bermudas separate.
- const short=fitted?.id?.startsWith('atelier_bermuda_')||fitted?.id?.startsWith('mens1_reef_');
+ const short=fitted?.short===true||fitted?.id?.startsWith('atelier_bermuda_')||fitted?.id?.startsWith('mens1_reef_');
  const x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100,sign=side==='esquerda'?-1:1;
  return {side,pants,shoe,short,x,y,sign};
 }
@@ -223,7 +223,7 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  if(thumbJobs.get(canvas)!==job)return;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const [baseX,baseY,baseW,baseH]=shot.box;
- const extended=kind==='dresses'?[geometry('vestido',{character})]:['hair','shoes','shirts','gloves'].includes(kind)
+ const extended=kind==='dresses'?[geometry('vestido',{character})]:['hair','shoes','shirts','gloves','skirts','pants','hats','accessories'].includes(kind)
   ?shot.parts.map((key,i)=>{
     const p=chosenVariant(character,key)?.geometry;
     return p&&kind==='gloves'?{...p,x:p.x+(i===0?42:-42)}:p;

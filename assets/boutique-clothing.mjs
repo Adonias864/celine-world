@@ -129,7 +129,7 @@ const dresses=[
 ];
 const topEdge=(style)=>{
  const neck='L226 284Q260 310 294 284';
- if(style==='jersey'||style==='astro')return 'M198 302Q206 286 226 282Q260 310 294 282Q314 286 322 302Q302 329 313 346L315 398Q260 413 205 398L207 346Q218 329 198 302Z';
+ if(style==='jersey'||style==='astro')return 'M165 333Q172 303 201 294L226 282Q260 308 294 282L319 294Q348 303 355 333Q341 348 314 345L315 398Q260 413 205 398L206 345Q179 348 165 333Z';
  if(style==='cape')return 'M152 378Q162 302 225 283Q258 300 295 283Q356 303 368 378Q352 391 331 384Q307 398 289 391Q260 409 231 391Q211 398 189 384Q168 391 152 378Z';
  if(style==='tail'||style==='knight')return 'M166 336Q170 310 195 295'+neck+'Q349 301 354 337Q339 351 313 347L321 422Q282 423 260 401Q236 423 199 423L207 346Q182 352 166 336Z';
  if(style==='tulip')return 'M162 333Q166 308 192 295'+neck+'Q354 300 358 333Q331 357 312 345L309 391Q260 408 211 391L208 345Q188 355 162 333Z';
@@ -153,7 +153,8 @@ function shirt(sex,[id,name,cat,pal,style,mark,texture]){
   case 'tee':detail=collar+badge(mark,260,353,1.32,trim,edge);break;
   case 'linen':detail=p('M219 286Q235 305 260 307L242 326 217 306Zm82 0Q284 306 260 307l18 19 25-20Z',trim,edge,2.6)+l('M260 307v90',edge,2.6)+buttons(269,329,cream,edge)+badge(mark,291,345,.63,trim,edge);break;
   case 'jersey': case 'astro':
-   detail=l('M203 301q13 30 9 43m104-43q-13 30-9 43M227 285q32 27 66 0',trim,6)+p(style==='astro'?'M216 329h86v49h-86Z':'M209 335h102v42h-102Z',style==='astro'?cream:b,edge,2.5)+badge(mark,260,351,1.24,style==='astro'?b:trim,edge)+(style==='astro'?l('M221 382h79m-75-55v-14m71 14v-14',trim,4)+buttons(292,337,trim,edge,2):'');break;
+   detail=p('M166 332Q172 311 196 298L209 314 205 344Q180 348 166 332Zm188 0q-6-21-30-34l-13 16 4 30q25 4 39-12Z',style==='astro'?trim:b,edge,3)
+     +l('M227 285q32 27 66 0',trim,6)+p(style==='astro'?'M216 329h86v49h-86Z':'M209 335h102v42h-102Z',style==='astro'?cream:b,edge,2.5)+badge(mark,260,351,1.24,style==='astro'?b:trim,edge)+(style==='astro'?l('M221 382h79m-75-55v-14m71 14v-14',trim,4)+buttons(292,337,trim,edge,2):'');break;
   case 'camp': case 'baseball':
    detail=p('M224 285 257 307 243 327 216 304Zm72 0-33 22 14 20 27-23Z',style==='camp'?a:trim,edge,2.9)+l('M260 310v91',edge,3.4)+buttons(265,332,trim,edge)+pocket(275,335,a,edge)+badge(mark,289,346,.65,trim,edge);break;
   case 'sport': case 'ski':
@@ -195,7 +196,18 @@ function shirt(sex,[id,name,cat,pal,style,mark,texture]){
  let art=defs+p(base,cloth,edge,5.3)+(usePattern?p(base,'url(#fabric)','none'):'')+l('M172 334q15 10 33 9m110 0q17 1 33-9',trim,3);
  if(!['trench','cape','tail','knight'].includes(style)) art+=l('M213 392q47 12 94 0',trim,3.8);
  art+=detail;
- piece(sex,id,'camisa',name,'Camisas',season[cat],[144,264,232,190],art);
+ piece(sex,id,'camisa',name,'Camisas',season[cat],[144,264,232,190],art,
+  id==='jersey'?{displayName:'Camiseta verão elétrico'}:{});
+ // Past purchases retain their names and IDs. These revised styles cover the
+ // shoulder on the bodice and use the rig's animated arm layer at the cuff.
+ if(style==='jersey'||style==='astro'){
+  const short='M183 322Q195 317 209 323L212 352Q192 365 169 355L171 342Z';
+  const clothColor=style==='astro'?trim:b;
+  const shortArm=p(short,clothColor,edge,4)+l('M172 353q17 8 36-2',style==='astro'?a:trim,4);
+  piece(sex,id,'manga_esquerda',name,'Camisas',season[cat],[158,311,60,58],shortArm);
+  piece(sex,id,'manga_direita',name,'Camisas',season[cat],[302,306,60,58],`<g transform="translate(0 -5)">${mirror(shortArm)}</g>`);
+  return;
+ }
  if(!shirtLong.has(style))return;
  const sleeve='M178 324Q191 315 208 322L209 389Q188 402 165 392L166 363Z';
  let arm=defs+p(sleeve,cloth,edge,5)+(usePattern?p(sleeve,'url(#fabric)'):'')
