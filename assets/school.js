@@ -46,18 +46,22 @@ export const schoolFacade=`<button type="button" class="cw-town-school">
  <span class="cw-school-entry" aria-hidden="true"></span>
  </button>`;
 
+// Keep the classroom glass in the same art and phase as every other room.
+const skyViewDay=new URL("./sky/view-day.svg",import.meta.url).href;
+const skyViewNight=new URL("./sky/view-night.svg",import.meta.url).href;
+function schoolSky(x,y,w,h){
+ const geometry=`x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"`;
+ return `<image class="cw-school-view-day" href="${skyViewDay}" ${geometry}/><image class="cw-school-view-night" href="${skyViewNight}" ${geometry}/>`;
+}
+
 export const schoolDoor=`<svg class="cw-school-door-art" viewBox="0 0 114 204" preserveAspectRatio="none" aria-hidden="true">
  <defs><linearGradient id="school-door-panel" x2="1" y2="1"><stop stop-color="#bde1d6"/><stop offset="1" stop-color="#82bbb5"/></linearGradient></defs>
  <path d="M5 202V41Q5 5 40 4h34q35 1 35 37v161Z" fill="#a997bc" stroke="#725a93" stroke-width="3"/>
  <path d="M12 201V43Q12 12 43 12h28q31 0 31 31v158Z" fill="#e8d9f2"/>
  <path d="M20 199V46q0-26 26-26h22q26 0 26 26v153Z" fill="url(#school-door-panel)" stroke="#679c95" stroke-width="3"/>
- <path d="M32 87V51a25 25 0 0 1 50 0v36Z" fill="#d4f3f1" stroke="#f0f7e8" stroke-width="4"/>
- <g class="cw-school-view-day"><path d="M35 74q11-13 20-4 14-22 24-7v20H35Z" fill="#b6d8ac"/></g>
- <g class="cw-school-view-night">
-  <path d="M35 85V51a22 22 0 0 1 44 0v34Z" fill="#5b709f"/>
-  <path d="M35 76q11-14 20-5 13-17 24-6v20H35Z" fill="#526d75"/>
-  <path d="M46 51h4m-2-2v4m16 4h4m-2-2v4" stroke="#fff0c1" stroke-width="1.2" stroke-linecap="round"/>
- </g>
+ <defs><clipPath id="cw-school-door-glass"><path d="M34 85V51a23 23 0 0 1 46 0v34Z"/></clipPath></defs>
+ <g clip-path="url(#cw-school-door-glass)">${schoolSky(34,27,46,59)}</g>
+ <path d="M32 87V51a25 25 0 0 1 50 0v36Z" fill="none" stroke="#f0f7e8" stroke-width="4"/>
  <path d="M57 32v54M34 64h46" stroke="#f0f7e8" stroke-width="2.5"/>
  <rect x="31" y="105" width="52" height="21" rx="5" fill="#fff2d5" stroke="#afd1c3" stroke-width="2"/>
  <text x="57" y="119" font-family="system-ui,sans-serif" text-anchor="middle" font-size="11" font-weight="850" fill="#526983">RUA</text>
@@ -71,13 +75,7 @@ const windowArt=`<svg viewBox="0 0 112 118" aria-hidden="true">
  <path d="M5 108V55a51 51 0 0 1 102 0v53Z" fill="#fcf5df" stroke="#ba957f" stroke-width="5"/>
  <defs><clipPath id="cw-school-view-clip"><path d="M13 100V55a43 43 0 0 1 86 0v45Z"/></clipPath></defs>
  <g clip-path="url(#cw-school-view-clip)">
-  <g class="cw-school-view-day"><rect x="12" y="10" width="89" height="92" fill="#a4dce7"/><circle cx="68" cy="42" r="10" fill="#ffe8a2"/><path d="M13 74q20-16 42 0 22-23 44-13v39H13Z" fill="#b6d5a4"/></g>
-  <g class="cw-school-view-night"><rect x="12" y="10" width="89" height="92" fill="#526598"/>
-   <path d="M71 33a11 11 0 1 0 9 16 10 10 0 0 1-9-16Z" fill="#fff0bb"/>
-   <path d="M40 36h6m-3-3v6m7 10h5m-2.5-2.5v5m26 6h5m-2.5-2.5v5" fill="none" stroke="#f5edff" stroke-width="1.5" stroke-linecap="round"/>
-   <circle cx="47" cy="61" r="1.1" fill="#fff4d6"/><circle cx="67" cy="66" r="1.2" fill="#fff4d6"/><circle cx="63" cy="30" r="1" fill="#fff4d6"/>
-   <path d="M13 76q20-18 42 0 22-23 44-13v39H13Z" fill="#536d79"/><path d="M12 88q24-12 45 3 26-12 43-10v24H12Z" fill="#425b6b"/>
-  </g>
+  ${schoolSky(12,11,89,91)}
  </g>
  <path d="M56 14v86M13 61h86" stroke="#fff4dc" stroke-width="4"/>
  <path d="M19 54Q27 25 42 20q-2 27-23 51Z" fill="#e4a6c4" stroke="#b981a4" stroke-width="2"/>

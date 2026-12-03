@@ -1,0 +1,143 @@
+/* Shared artwork and phase for the playable world, from horizon to window glass. */
+:root {
+  --cw-sky-panorama: url("panorama-day.svg");
+  --cw-sky-view: url("view-day.svg");
+  --cw-sky-base: #a9e0f7;
+  --cw-glass-light: #d6eff1;
+  --cw-glass-high: #effbf7;
+  --cw-glass-low: #82b9c5;
+}
+:root.cw-sky-night {
+  --cw-sky-panorama: url("panorama-night.svg");
+  --cw-sky-view: url("view-night.svg");
+  --cw-sky-base: #475d92;
+  --cw-glass-light: #829aba;
+  --cw-glass-high: #bccce6;
+  --cw-glass-low: #4f6689;
+}
+
+#world-screen #world-viewport,
+#welcome-screen .cw-home-landscape,
+body .cw-district-map .cw-art-island,
+#world-screen .place-scene[data-place="park"] .cw-exp-sky {
+  background: var(--cw-sky-base) var(--cw-sky-panorama) center top / cover no-repeat;
+}
+/* Keep the sky on the viewport so the sun and moon do not scroll with houses. */
+#world-screen .world-sky,
+#world-screen .world-sky[data-district="leisure"]:not(.cw-night) {
+  background: transparent;
+}
+body .cw-district-map .cw-art-island .cw-island-cloud,
+#welcome-screen .cw-home-landscape .cw-home-sun,
+#welcome-screen .cw-home-landscape .cw-home-cloud { display: none; }
+
+/* Fit the full composition above the grass; preserve the horizon under props. */
+#world-screen .place-scene[data-place="park"] .cw-exp-sky {
+  bottom: 35%;
+  background-size: 100% 100%;
+  background-image: none;
+}
+#world-screen .place-scene[data-place="park"] .cw-exp-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cw-sky-panorama) center 42% / cover no-repeat;
+  pointer-events: none;
+}
+#world-screen.cw-world-night .place-scene[data-place="park"]::after {
+  background: linear-gradient(transparent 31%, #2a42692e 54%, #2a42694d);
+}
+#world-screen.cw-world-night .place-scene[data-place="park"] .cw-park-hills {
+  background: radial-gradient(ellipse at 18% 100%,#789da6 0 45%,transparent 46%),
+              radial-gradient(ellipse at 82% 100%,#93adb1 0 55%,transparent 56%);
+}
+#world-screen.cw-world-night .place-scene[data-place="park"] .cw-exp-grass {
+  background: linear-gradient(#91bba1,#72a393);
+}
+#world-screen.cw-world-night .world-sky .hill-back { filter: saturate(.61) brightness(.76) hue-rotate(22deg); }
+#world-screen.cw-world-night .world-sky .hill-front,
+#world-screen.cw-world-night .world-sky .world-ground { filter: saturate(.57) brightness(.66) hue-rotate(17deg); }
+
+/* The solid reveal stays in place when the two glass leaves swing out. */
+#world-screen .place-scene .room-window {
+  background: transparent !important;
+  isolation: isolate;
+}
+#world-screen .place-scene .room-window::before,
+#world-screen .place-scene .room-window::after,
+#world-screen .place-scene .room-window > i,
+#world-screen .place-scene .room-window > b { display: none; }
+#world-screen .cw-window-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--cw-sky-view) center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px #665c8e42, inset 0 2px 3px #44346728;
+}
+#world-screen .cw-window-panes { gap: 0; border-radius: inherit; }
+#world-screen .cw-window-panes > span {
+  box-sizing: border-box;
+  border: 2px solid #fff3dc;
+  background: linear-gradient(140deg, #fff9 0%, #fff0 26%, #fff0 45%, #fffcf030 47% 50%, #fff0 52%);
+  box-shadow: 0 0 0 1px #6e64633d, inset 0 0 0 1px #fff6;
+}
+#world-screen .cw-window-panes > span:first-child { border-radius: inherit; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#world-screen .cw-window-panes > span:last-child { border-radius: inherit; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#world-screen .room-window.window-open .cw-window-panes > span { background-color: #c8edee40; }
+
+#world-screen .petshop-window {
+  background: var(--cw-sky-view) center / cover no-repeat;
+  box-shadow: 0 0 0 2px #b49c86, inset 0 0 0 1px #56557366;
+}
+#world-screen .petshop-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg,#fff7,transparent 31%,transparent 55%,#fff3 56% 60%,transparent 62%);
+  pointer-events: none;
+}
+
+/* Exterior-facing doors show the neighborhood. Bathroom glass stays frosted. */
+#world-screen .place-scene:not([data-place="park"], [data-place="school"]) .cw-street-door::before {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), #fff0d8 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(145deg, #fff8, transparent 29%, transparent 53%, #fff3 54% 57%, transparent 59%),
+    var(--cw-sky-view) 57% center / cover no-repeat;
+  box-shadow: 0 0 0 1px #799785, inset 0 0 0 1px #69628942;
+}
+#world-screen .world-town .house-door::before,
+#world-screen .cw-hygiene-entry .cw-bath-door span,
+#world-screen .cw-bath-exit::before {
+  background:
+    linear-gradient(145deg,#fff8,transparent 30%,transparent 46%,#fff4 48% 53%,transparent 55%),
+    repeating-linear-gradient(90deg,#fff3 0 1px,transparent 1px 5px),
+    linear-gradient(160deg,var(--cw-glass-high),var(--cw-glass-light) 49%,var(--cw-glass-low));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #world-screen .cw-window-panes > span { transition: none; }
+}
+
+:root.cw-sky-night #welcome-screen .cw-home-landscape > :is(.cw-home-hill,.cw-home-road,.cw-home-house,.cw-home-tree) {
+  filter: saturate(.67) brightness(.76) hue-rotate(15deg);
+}
+
+@media (orientation: portrait) {
+  #world-screen #world-viewport,
+  #welcome-screen .cw-home-landscape,
+  body .cw-district-map .cw-art-island,
+  #world-screen .place-scene[data-place="park"] .cw-exp-sky::before {
+    background-position-x: 72%;
+  }
+}
+
+/* The playground uses an open sky, not the room's bunting and baseboards. */
+#world-screen .place-scene[data-place="park"] .room-decor { display: none; }
+@media (max-height: 480px) and (orientation: landscape) {
+  #world-screen .place-scene[data-place="park"] .cw-exp-sky::before {
+    background-position-y: 12%;
+  }
+}
