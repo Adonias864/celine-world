@@ -62,7 +62,7 @@ function doorOverlap(scene,node){
      Math.max(0,Math.min(a.bottom,r.bottom-6)-Math.max(a.top,r.top+6));
  },0);
 }
-export function bindMovableFurnishings(scene,{canMove,read,readLegacy=()=>undefined,write,status,dragPointer,onMove=()=>{},onDiscard=()=>false}){
+export function bindMovableFurnishings(scene,{canMove,read,readLegacy=()=>undefined,write,status,dragPointer,onMove=()=>{},onDiscard=()=>false,extraEntries=[]}){
  for(const selector of [".cut-coffee-table",".cut-cupboards",".cut-shelf"]){
   const piece=scene.querySelector(selector);
   if(piece)scene.append(piece); // Give each piece its own stacking/hit area.
@@ -73,6 +73,13 @@ export function bindMovableFurnishings(scene,{canMove,read,readLegacy=()=>undefi
    node.dataset.furnitureName=name;
    return [{node,key,name}];
  });
+ const existing=new Set(entries.map(entry=>entry.node));
+ for(const entry of extraEntries){
+   if(!entry?.node||existing.has(entry.node)||!entry.key||!scene.contains(entry.node))continue;
+   entry.node.dataset.homeFurniture=entry.key;
+   entry.node.dataset.furnitureName=entry.name;
+   existing.add(entry.node);entries.push(entry);
+ }
  const releases=[];
  const render=(node,key,x,y)=>{
    const [oldX,oldY]=readPosition(node);

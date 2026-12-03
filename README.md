@@ -40,4 +40,6 @@ Cada coleção tem quatro pijamas combináveis: a camisa aparece em **Camisas**,
 
 ## Bemol no Centro Comercial
 
-A loja fica à direita do Supermercado Varejista. Toque na fachada para entrar e experimente as demonstrações de Som e TV, Cozinha e Quarto. Os aparelhos da exposição ligam e desligam no local; não são adicionados ao inventário. A marca «Rua» e a porta voltam ao passeio em frente à Bemol.
+A loja fica à direita do Supermercado Varejista. O catálogo tem 38 opções, entre televisores de tamanhos diferentes, eletros de cozinha, móveis e eletrônicos. Selecione um item por vez e confirme no caixa; a compra é simulada e a entrega só é anunciada quando o registro é salvo.
+
+No mundo online, a entrega vai para o terreno ativo daquela conta; no modo individual, vai para a primeira casa residencial desse perfil. Um novo modelo do mesmo tipo substitui o anterior, mantendo a posição salva. Os itens novos aparecem em casa e podem ser movidos ao ativar o pincel. A geladeira, o fogão, os assentos e o guarda-roupa continuam a usar os controles da casa.

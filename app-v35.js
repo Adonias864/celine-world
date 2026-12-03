@@ -1,11 +1,14 @@
-import {bemolRoom} from "./assets/bemol-interior.mjs?v=243";
+import {bemolRoom} from "./assets/bemol-interior.mjs?v=244";
+import {bemolProducts,bemolProduct} from "./assets/bemol-products.mjs?v=244";
+import {setupBemolStore,bemolHomeRecord,bemolDeliveries,putBemolDelivery,keepBemolDeliveries} from "./assets/bemol-sale.mjs?v=244";
+import {mountBemolHome} from "./assets/bemol-home.mjs?v=244";
 import {bemolFacade,bemolDoorPosition} from "./assets/bemol-facade.mjs?v=243";
-import {bemolExitDoor,setupBemolDemos} from "./assets/bemol-demo.mjs?v=243";
+import {bemolExitDoor} from "./assets/bemol-demo.mjs?v=243";
 import {boutiqueLimit,boutiqueKey,readBoutiqueKey,boutiqueInventory,boutiqueHas,readBoutiqueBag,toggleBoutiqueItem,placeBoutiqueBag,storeBoutiqueBag,removeBoutiquePiece,keepBoutiqueInventoryOnDelete} from "./assets/boutique-stock.mjs?v=241";
 import {boutiqueFacade,boutiqueRoom,boutiqueDoor} from "./assets/boutique.mjs?v=241";
 import {bindHomePetMess,petWasteBagArt} from "./assets/home-pet-mess.mjs?v=237";
 import {bindHouseFloorInput} from "./assets/house-floor-input.mjs?v=235";
-import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=229";
+import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=244";
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=228";
@@ -1278,7 +1281,7 @@ function openEmotionMenu(actor){
 document.addEventListener("pointerdown",e=>{if(emotionMenu&&!e.target.closest(".emotion-menu"))closeEmotionMenu();},true);
 window.addEventListener("orientationchange",closeEmotionMenu);
 const placeData={
- bemol:{title:"Bemol",description:"Conheça os eletroeletrônicos e experimente as demonstrações.",items:[]},
+ bemol:{title:"Bemol",description:"Eletrônicos, eletrodomésticos e móveis com entrega em casa.",items:[]},
  school:{title:schoolName,description:"Explore a sala de aula e o cantinho de leitura.",items:[]},
  park:{title:"Parque da Celine",description:"Brinque ao ar livre!",items:[]},
  market:{title:"Mercadinho",description:"Escolha frutas e lanches.",items:[]},
@@ -2088,6 +2091,40 @@ function setupMarket(scene,getActor){
  return {say,refresh,dispose:()=>{closeBasket();stopScan?.();}};
 }
 const bedroomFurniture='<div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div>';
+function cwReadHomeLayout(key){
+ try{return bemolHomeRecord(JSON.parse(localStorage.getItem(key)||"{}"));}catch{return {};}
+}
+const cwHomeCacheKey=(uid,place)=>"celine-layout-v1-"+(uid||"demo")+"-"+place;
+async function cwBemolDeliverToHome(product,active){
+ const uid=currentUser?.uid||null,session=onlineSession;
+ const same=()=>active()&&(currentUser?.uid||null)===uid&&onlineSession===session;
+ if(!same())return {ok:false};
+ if(!session){
+   const key=cwHomeCacheKey(uid,"house1");
+   const layout=putBemolDelivery(cwReadHomeLayout(key),product);
+   if(!layout)return {ok:false,message:"Este item não pôde ser entregue."};
+   localStorage.setItem(key,JSON.stringify(layout));
+   return {ok:true,mode:"individual"};
+ }
+ if(!uid||session.uid!==uid||!db)return {ok:false,message:"Entre no mundo online para entregar na sua casa."};
+ const plotsSnap=await get(ref(db,"residential/v1/plots"));
+ if(!same())return {ok:false};
+ const owned=Object.entries(plotsSnap.val()||{}).find(([id,plot])=>/^\d$/.test(id)&&plot?.owner===uid&&!cwIsPlotAvailable(plot));
+ if(!owned)return {ok:false,message:"Você precisa ter uma casa no Bairro Residencial para receber a entrega."};
+ const [slot,plot]=owned,storagePlace=leaseLayoutKey(plot,slot);
+ const result=await runTransaction(ref(db,"users/"+uid+"/homeLayout/"+storagePlace),old=>{
+   if(!same())return;
+   return putBemolDelivery(old,product)||undefined;
+ },{applyLocally:false});
+ if(!result.committed)return {ok:false,message:"A entrega não foi confirmada. Tente novamente."};
+ const key=cwHomeCacheKey(uid,storagePlace);
+ const saved=bemolHomeRecord(result.snapshot.val());
+ try{
+   const cached=cwReadHomeLayout(key);
+   localStorage.setItem(key,JSON.stringify({...saved,...cached,bemolDeliveries:bemolDeliveries(saved.bemolDeliveries)}));
+ }catch{/* The private cloud save is already confirmed. */}
+ return {ok:true,mode:"online"};
+}
 function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lot[0-9]$/.test(place);const visiting=privateHome&&residentialPlots[Number(place.slice(3))]?.owner!==currentUser?.uid;if(privateHome&&(!onlineSession||cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])||(visiting&&(!cwVisit||cwVisit.place!==place||!cwHostPresent(cwVisit.owner,place)||onlineSession.snapshot[cwVisit.owner]?.actors?.home?.grants?.[onlineSession.uid]!==cwVisit.token))))return;const template=privateHome?"house1":place;closeRoomWardrobe();closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
@@ -2268,7 +2305,15 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const cash=scene.querySelector("[data-boutique-cash]");
     tapSceneControl(cash,()=>cwBoutiqueCheckout(activeActor,cash));
   }
-  if(place==="bemol"){exitDoor.innerHTML=bemolExitDoor;bemolStop=setupBemolDemos(scene,tapSceneControl,feedback);}
+  if(place==="bemol"){
+    exitDoor.innerHTML=bemolExitDoor;
+    bemolStop=setupBemolStore(scene,{
+      products:bemolProducts,
+      confirm:item=>gameConfirm("Comprar "+item.name+"? A entrega vai para a sua casa. Se já houver um item desse tipo, ele será substituído."),
+      deliver:cwBemolDeliverToHome,status:feedback,
+      success:item=>gameAlert(item.name+" já foi entregue em casa! Ative o pincel para mover.")
+    });
+  }
   if(place==="salon")exitDoor.innerHTML=salonDoor;
   if(place==="market")exitDoor.innerHTML=marketDoor;
   if(roomExitMat){
@@ -2779,13 +2824,36 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     if(visiting)kitchenUI.syncVisit(onlineSession.snapshot[cwVisit.owner]?.actors?.home);
   }
   let layout={};try{layout=visiting?JSON.parse(JSON.stringify(onlineSession.snapshot[cwVisit.owner]?.actors?.home?.layout||{})):JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
-  const saveLayout=()=>{if(visiting)return;try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}if(privateHome&&currentUser&&db&&residentialPlots[Number(place.slice(3))]?.owner===currentUser.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])){const snapshot=JSON.parse(JSON.stringify(layout));set(ref(db,"users/"+currentUser.uid+"/homeLayout/"+storagePlace),snapshot).catch(e=>{console.error(e);feedback("Decoração salva neste aparelho; falha ao sincronizar.");});}};
+  const saveLocalLayout=()=>{
+    const snapshot=keepBemolDeliveries(cwReadHomeLayout(layoutKey),JSON.parse(JSON.stringify(layout)));
+    try{localStorage.setItem(layoutKey,JSON.stringify(snapshot));}catch(_){}
+    return snapshot;
+  };
+  const saveLayout=()=>{
+    if(visiting)return;
+    const snapshot=saveLocalLayout(),uid=currentUser?.uid,slot=Number(place.slice(3));
+    const ownsHome=()=>privateHome&&!!uid&&currentUser?.uid===uid&&residentialPlots[slot]?.owner===uid&&!cwIsPlotAvailable(residentialPlots[slot]);
+    if(!db||!ownsHome())return;
+    const node=ref(db,"users/"+uid+"/homeLayout/"+storagePlace);
+    runTransaction(node,old=>ownsHome()?keepBemolDeliveries(old,snapshot):undefined,{applyLocally:false})
+      .then(result=>{
+        if(!result.committed||!ownsHome())return;
+        try{
+          const cached=cwReadHomeLayout(layoutKey),latest=result.snapshot.val();
+          localStorage.setItem(layoutKey,JSON.stringify(keepBemolDeliveries(latest,cached)));
+        }catch(_){}
+      })
+      .catch(error=>{
+        console.error(error);feedback("Decoração salva neste aparelho; falha ao sincronizar.");
+      });
+  };
   if(!layout||typeof layout!=="object"||Array.isArray(layout))layout={};
   if(isHouse){
     const visitHome=()=>onlineSession?.snapshot?.[cwVisit?.owner]?.actors?.home;
     scene.querySelectorAll("[data-message]").forEach((node,index)=>{node.dataset.legacyFurnitureIndex=String(index);});
+    const extraEntries=mountBemolHome(scene,bemolDeliveries(layout.bemolDeliveries),bemolProduct,{upper:hasUpperBedroom});
     movable=bindMovableFurnishings(scene,{
-      dragPointer,
+      dragPointer,extraEntries,
       canMove:()=>decorating&&!visiting&&!scene.querySelector(".cw-bathroom"),
       read:()=>visiting?visitHome()?.layout?.movableFurniture:layout.movableFurniture,
       readLegacy:node=>{
@@ -2851,7 +2919,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       initial:layout.petMess,readRemote:homeRead,roomLevel,petLevels:getPetLevels,canRun:canUsePetMess,
       save:(state,cloud)=>{
         layout.petMess=JSON.parse(JSON.stringify(state));
-        if(cloud)saveLayout();else try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}
+        if(cloud)saveLayout();else saveLocalLayout();
       },
       carry:row=>{
         if(!canUsePetMess()||decorating)return null;

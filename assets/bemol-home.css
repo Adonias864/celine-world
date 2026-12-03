@@ -1,0 +1,47 @@
+/* Installed furniture keeps the house's logical anchors and touch controls. */
+#world-screen .cw-home-zoned .cw-bemol-home-art {
+ position:absolute;inset:0;z-index:1;display:block;
+ width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;padding:0;overflow:visible;
+ pointer-events:none;
+}
+#world-screen .cw-home-zoned .cw-bemol-home-art > :is(svg,img) {
+ display:block;width:100%;height:100%;max-width:none;max-height:none;
+ object-fit:fill;overflow:visible;pointer-events:none;
+}
+#world-screen .cw-home-zoned .cw-bemol-original-art {opacity:0!important;}
+#world-screen .place-scene.cw-home-zoned > :is(.room-bed,.room-sofa,.room-nightstand,.room-cabinet,.friend-desk,.room-rug,.luna-table-lamp)[data-bemol-replacement] {
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+#world-screen .place-scene.cw-home-zoned > :is(.room-bed,.room-sofa,.room-nightstand,.room-cabinet,.friend-desk,.room-rug,.luna-table-lamp)[data-bemol-replacement]::before,
+#world-screen .place-scene.cw-home-zoned > :is(.room-bed,.room-sofa,.room-nightstand,.room-cabinet,.friend-desk,.room-rug,.luna-table-lamp)[data-bemol-replacement]::after {
+ opacity:0!important;
+}
+#world-screen .cw-home-zoned [data-bemol-replacement="diningTable"] > .cw-bemol-home-art {
+ inset:29% 0 -3%;z-index:12;
+}
+#world-screen .cw-home-zoned [data-bemol-replacement="stove"][aria-pressed="true"] > .cw-bemol-home-art::after {
+ content:"";position:absolute;left:44%;top:10%;width:21%;height:17%;border-radius:50%;
+ background:#ffe8b2;opacity:.86;filter:blur(4px);pointer-events:none;
+}
+#world-screen .cw-home-zoned [data-bemol-replacement="lamp"]:not(.lit) > .cw-bemol-home-art {filter:brightness(.69) saturate(.76);}
+#world-screen .place-scene.cw-home-zoned > .cw-bemol-home-new {
+ position:absolute;z-index:3;left:var(--bemol-home-x);top:var(--bemol-home-y);
+ width:min(var(--bemol-home-w),var(--bemol-home-vw));
+ height:min(var(--bemol-home-h),var(--bemol-home-vh));
+ margin:0;padding:0;border:0;background:none;box-shadow:none;
+ translate:none;transform:translate(-50%,-50%);box-sizing:border-box;
+ pointer-events:none;user-select:none;touch-action:none;
+ filter:drop-shadow(0 3px 1px #6c455027);
+}
+#world-screen .place-scene.cw-home-zoned > button.cw-bemol-home-new {
+ pointer-events:auto;cursor:pointer;touch-action:manipulation;
+}
+#world-screen .cw-home-zoned.cw-decorating > .cw-bemol-home-new {
+ pointer-events:auto;cursor:grab;touch-action:none;
+}
+#world-screen .cw-home-zoned.cw-decorating > .cw-bemol-home-new.cw-furniture-dragging {z-index:29;cursor:grabbing;}
+#world-screen .cw-home-zoned > .cw-bemol-home-new:focus-visible {outline:2px solid #765487;outline-offset:2px;border-radius:6px;}
+#world-screen .cw-home-zoned > .cw-bemol-home-new[aria-pressed=true] > .cw-bemol-home-art {
+ filter:drop-shadow(0 0 4px #fff0a2) brightness(1.1);
+}
+#world-screen .cw-home-zoned:has(> .cw-bathroom) .cw-bemol-home-new {display:none!important;}

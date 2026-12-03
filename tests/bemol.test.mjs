@@ -11,10 +11,12 @@ test('Bemol storefront has an aligned entrance inside the art and night accents'
  assert.match(bemolFacade,/bm-facade-lamp/);
  assert.match(bemolFacade,/bm-facade-glass/);
 });
-test('every illustration is wired to a clear on/off demo',()=>{
- const ids=[...bemolRoom.matchAll(/data-bemol-product="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(ids.length,9);
- assert.deepEqual(new Set(ids),new Set(Object.keys(bemolDemos)));
+test('showroom contains the four departments and one physical checkout',()=>{
+ const ids=[...bemolRoom.matchAll(/data-bemol-category="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(new Set(ids),new Set(['tv','kitchen','furniture','extras']));
+ assert.equal([...bemolRoom.matchAll(/data-bemol-checkout/g)].length,1);
+});
+test('appliance preview supports a clear on/off demo',()=>{
  const button={dataset:{bemolProduct:'lamp'},attrs:{},setAttribute(k,v){this.attrs[k]=v;}};
  const messages=[];let press;
  const dispose=setupBemolDemos({querySelectorAll:()=>[button]},(_,fn)=>{press=fn;},m=>messages.push(m));
