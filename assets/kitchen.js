@@ -37,6 +37,24 @@ const stove=svg("5 6 100 120",`
 <g class="kitchen-pot" stroke="#a47891" stroke-width="2"><path d="M20 19h30l-4 13H24z" fill="#ecadc4"/><path d="M18 18h35m-25-2q8-8 14 0" fill="none" stroke-linecap="round"/></g>
 <g class="kitchen-steam" fill="none" stroke="#fff9e4" stroke-width="2.8" stroke-linecap="round"><path d="M30 13q5-4 0-8m11 8q5-4 0-9"/><path d="M68 24q4-5 0-10m10 10q4-5 0-10"/></g>
 `);
+const diningArt=svg("0 0 224 124",`
+<ellipse cx="112" cy="112" rx="105" ry="10" fill="#83575d25"/>
+<g stroke="#a47c78" stroke-width="5" stroke-linecap="round"><path d="M20 69v35m25-34v37m134-36v36m26-36v34"/></g>
+<path d="M8 68h47v21q0 8-8 8H16q-8 0-8-8Zm161 0h47v21q0 8-8 8h-31q-8 0-8-8Z" fill="#cfc1df" stroke="#9e82aa" stroke-width="3"/>
+<path d="M10 55q0-8 8-8h23q8 0 8 8v17H10Zm165 0q0-8 8-8h23q8 0 8 8v17h-39Z" fill="#e5d4e9" stroke="#ab91b3" stroke-width="2.5"/>
+<path d="M41 69v38m142-38v38" stroke="#a97766" stroke-width="11" stroke-linecap="round"/>
+<path d="M36 68h152v12q0 7-10 7H46q-10 0-10-7Z" fill="#d39e7e" stroke="#aa7c6d" stroke-width="3"/>
+<path d="M55 14h114q14 0 19 9l23 42q5 10-13 10H26q-18 0-13-10l23-42q5-9 19-9Z" fill="#f1c7a1" stroke="#ac8075" stroke-width="3.1"/>
+<path d="M56 20h112q10 0 16 9l21 38q1 3-7 3H26q-8 0-7-3l21-38q6-9 16-9Z" fill="#fadab4"/>
+<path d="M63 23h98l21 43H42Z" fill="#d7b5ce"/>
+<path d="M64 27h96l18 35H46Z" fill="#ead2dd"/>
+<path d="M65 28h93m-108 31h124" stroke="#c598b4" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+<path d="M29 79h166" stroke="#ebb799" stroke-width="2.5" stroke-linecap="round"/>
+`,"home-dining-art");
+
+export const diningScene=`<div class="home-dining" role="group" aria-label="Mesa de jantar">
+${diningArt}<div class="home-dining-places"></div>
+</div>`;
 export const kitchenScene=`
 <div class="home-kitchen-units">
  <button type="button" data-kitchen-unit="fridge" aria-label="Geladeira" title="Geladeira">${fridge}</button>
@@ -67,12 +85,43 @@ export function changeKitchenStock(current,delta){
  }
  return next;
 }
+// Slots share the same private stock record: serving atomically moves a
+// unit rather than turning it into an unsaved prop or consuming it early.
+export const kitchenTableSlots=Object.freeze(["s0","s1","s2","s3","s4","s5"]);
+export function readKitchenState(value){
+ const state=readKitchenStock(value),table={};
+ for(const slot of kitchenTableSlots){
+  const id=value?.table?.[slot];
+  if(typeof id==="string"&&Object.hasOwn(kitchenCatalog,id))table[slot]=id;
+ }
+ if(Object.keys(table).length)state.table=table;
+ return state;
+}
+export function updatePantryWithTable(value,delta){
+ const next=changeKitchenStock(value,delta),table=readKitchenState(value).table;
+ if(next&&table)next.table=table;
+ return next;
+}
+export function serveKitchenUnit(value,id){
+ const state=readKitchenState(value),table=state.table||{};
+ const slot=kitchenTableSlots.find(k=>!table[k]);
+ if(!slot||!Object.hasOwn(kitchenCatalog,id)||!state[id])return null;
+ if(--state[id]===0)delete state[id];
+ state.table={...table,[slot]:id};
+ return state;
+}
+export function finishKitchenServing(value,slot,id){
+ const state=readKitchenState(value);
+ if(!kitchenTableSlots.includes(slot)||state.table?.[slot]!==id||!id)return null;
+ delete state.table[slot];if(!Object.keys(state.table).length)delete state.table;
+ return state;
+}
 export function paintStockList(container,stock,section,onUse,bind){
  const list=Object.entries(kitchenCatalog).filter(([key,[,where]])=>where===section&&stock[key]>0);
  if(!list.length){const empty=document.createElement("p");empty.className="kitchen-empty";empty.textContent="Vazio por enquanto. Traga compras do Mercadinho.";container.replaceChildren(empty);return;}
  container.replaceChildren(...list.map(([key,[token]])=>{
    const button=document.createElement("button");button.type="button";button.className="kitchen-food";
-   const drink=key==="milk"||key==="juice",count=stock[key];button.setAttribute("aria-label",(drink?"Beber ":"Comer ")+marketName(token)+", "+count+" "+(count===1?"porção":"porções"));
+   const count=stock[key];button.setAttribute("aria-label","Colocar "+marketName(token)+" na mesa. "+count+" "+(count===1?"porção no estoque":"porções no estoque"));
    button.innerHTML=marketItemArt(token)+`<b>${marketName(token)}</b><span>× ${count}</span>`;
    bind(button,()=>onUse(key,token));return button;
  }));

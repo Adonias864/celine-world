@@ -21,3 +21,28 @@ test("rejects unavailable portions, corrupted amounts, and unsupported keys",()=
  assert.equal(changeKitchenStock({},JSON.parse('{"__proto__":1}')),null);
  assert.deepEqual(readKitchenStock({apple:3,bogus:9,bread:-1,milk:0,orange:1.5}),{apple:3});
 });
+
+import {serveKitchenUnit,finishKitchenServing,readKitchenState,updatePantryWithTable} from "../assets/kitchen.js";
+
+test("one press moves exactly one portion from stock to the first slot",()=>{
+ const previous=Object.freeze({banana:2,juice:1});
+ const one=serveKitchenUnit(previous,"banana");
+ assert.deepEqual(one,{banana:1,juice:1,table:{s0:"banana"}});
+ assert.deepEqual(serveKitchenUnit(one,"banana"),{juice:1,table:{s0:"banana",s1:"banana"}});
+ assert.deepEqual(previous,{banana:2,juice:1});
+});
+test("full table keeps the remaining food in its stock compartment",()=>{
+ let state={banana:7};
+ for(let i=0;i<6;i++)state=serveKitchenUnit(state,"banana");
+ assert.equal(state.banana,1);
+ assert.equal(serveKitchenUnit(state,"banana"),null);
+ const withJuice=updatePantryWithTable(state,{juice:1});
+ assert.deepEqual(withJuice.table,state.table);
+});
+test("eating from the table removes only its serving, not pantry stock",()=>{
+ const input={banana:2,table:{s0:"banana",s2:"juice",s20:"apple",s4:"unknown"}};
+ assert.deepEqual(readKitchenState(input),{banana:2,table:{s0:"banana",s2:"juice"}});
+ assert.equal(finishKitchenServing(input,"s2","banana"),null);
+ assert.deepEqual(finishKitchenServing(input,"s2","juice"),{banana:2,table:{s0:"banana"}});
+ assert.deepEqual(finishKitchenServing({table:{s0:"juice"}},"s0","juice"),{});
+});

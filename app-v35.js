@@ -1,5 +1,6 @@
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=209";
-import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=209";
+import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,paintStockList} from "./assets/kitchen.js?v=210";
+import {renderFoodEffect} from "./assets/food-effects.js?v=210";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=204";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=204";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
@@ -950,28 +951,10 @@ function consumeFood(actor,text,id){
  if(!edibleItems.has(text)||actor.matches(".room-sleeping,.cw-eating,.cw-drinking"))return false;
  const drink=edibleItems.get(text)==="drink",cls=drink?"cw-drinking":"cw-eating";
  actor.classList.add(cls);
- const p=mouthPoint(actor),effect=document.createElement("span");
- effect.className="cw-food-effect";effect.textContent=text;if(!drink)effect.classList.add("cw-berry-effect");effect.setAttribute("aria-hidden","true");
- immersiveWorld.append(effect);
- if(p){effect.style.left=p.x+"px";effect.style.top=p.y+"px";}
- if(drink){
-  effect.textContent="";
-  effect.classList.add("cw-drink-glass");
-  effect.innerHTML='<span class="cw-drink-liquid"></span>';
-  if(p){effect.style.left=(p.x+12)+"px";effect.style.top=(p.y+9)+"px";}
-  effect.animate?.([
-   {transform:"translate(-50%,-50%) rotate(0deg)",offset:0},
-   {transform:"translate(-65%,-72%) rotate(-48deg)",offset:.20},
-   {transform:"translate(-65%,-72%) rotate(-65deg)",offset:.78},
-   {transform:"translate(-50%,-30%) rotate(0deg)",offset:1}
-  ],{duration:1150,fill:"forwards"});
-  effect.querySelector(".cw-drink-liquid").animate?.([{height:"82%"},{height:"82%",offset:.2},{height:"0%",offset:.78},{height:"0%"}],{duration:1150,fill:"forwards"});
- }else{
-  effect.animate?.([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) scale(.55)",opacity:1,offset:.65},{transform:"translate(-50%,-50%) scale(.1)",opacity:0}],{duration:1150,fill:"forwards"});
- }
- portableFeedback(drink?"Glup, glup! 🥛":"Nhac, nhac! 🍓");
+ const effect=renderFoodEffect(immersiveWorld,text,mouthPoint(actor),{drink});
+ portableFeedback(drink?"Glup, glup! "+text:"Nhac, nhac! "+text);
  setTimeout(()=>{
-  effect.remove();actor.classList.remove(cls);
+  effect?.remove();actor.classList.remove(cls);
   if(actor.isConnected)portableFeedback(drink?"Que refrescante!":"Hummm, que delícia!");
   // A new serving becomes available only after this one has been consumed.
   const source=[...document.querySelectorAll("[data-source-item]")].find(el=>el.dataset.sourceItem===id);
@@ -1170,29 +1153,31 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,feedback}){
  const memoryKey="cw-kitchen-v1-"+uid+"-"+storagePlace;
  // Pantry counts are private, separate from the shared home layout for visitors.
  const cloudPath=database?ref(database,"users/"+uid+"/kitchenStock/"+storagePlace):null;
- let stock={},section="fridge",dialog=null,busy=false,disposed=false,stoveTimer;
- const localRead=()=>{try{return readKitchenStock(JSON.parse(localStorage.getItem(memoryKey)||"{}"));}catch(_){return {};}};
+ let stock={},section="fridge",dialog=null,busy=false,disposed=false,stoveTimer,tableSignature="";
+ const table=scene.querySelector(".home-dining"),tablePlaces=table.querySelector(".home-dining-places");
+ const tableReleases=[];
+ const localRead=()=>{try{return readKitchenState(JSON.parse(localStorage.getItem(memoryKey)||"{}"));}catch(_){return {};}};
  const allowed=()=>!disposed&&canAccess()&&(currentUser?.uid||"demo")===uid;
  const live=()=>!disposed&&scene.dataset.place&& !$("place-overlay").classList.contains("hidden");
  const notice=text=>{if(live())feedback(text);};
  const read=async()=>{
    if(!allowed())throw Error("Cozinha indisponível");
-   return cloudPath?readKitchenStock((await get(cloudPath)).val()):localRead();
+   return cloudPath?readKitchenState((await get(cloudPath)).val()):localRead();
  };
- const updateStock=async delta=>{
+ const updateStock=async change=>{
    if(!allowed())throw Error("Cozinha indisponível");
    if(cloudPath){
      // Prime the transaction from Firebase before trying to take the last portion.
      await get(cloudPath);if(!allowed())throw Error("Cozinha indisponível");
      const result=await runTransaction(cloudPath,current=>{
        if(!allowed())return undefined;
-       const next=changeKitchenStock(current,delta);
+       const next=change(current);
        return next===null?undefined:Object.keys(next).length?next:null;
      });
-     stock=readKitchenStock(result.snapshot.val());
+     stock=readKitchenState(result.snapshot.val());
      return result.committed;
    }
-   const next=changeKitchenStock(localRead(),delta);
+   const next=change(localRead());
    if(next===null)return false;
    if(Object.keys(next).length)localStorage.setItem(memoryKey,JSON.stringify(next));
    else localStorage.removeItem(memoryKey);
@@ -1221,7 +1206,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,feedback}){
    entries.forEach(({item})=>pendingKitchenItems.add(item));
    busy=true;syncControls();tell("Guardando as compras…");
    try{
-     if(!await updateStock(delta)){tell("O estoque atingiu o limite para um dos produtos.");return;}
+     if(!await updateStock(value=>updatePantryWithTable(value,delta))){tell("O estoque atingiu o limite para um dos produtos.");return;}
      entries.forEach(({remove})=>remove());
      const total=Object.values(delta).reduce((a,b)=>a+b,0);
      tell(total===1?"Uma porção guardada.":"Compras guardadas na geladeira e na despensa!");
@@ -1229,30 +1214,83 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,feedback}){
    }catch(error){tell("Não foi possível guardar. As compras continuam com você.");}
    finally{busy=false;entries.forEach(({item})=>pendingKitchenItems.delete(item));syncControls();}
  };
- const consume=async (id,token)=>{
+ const serve=async (id,token)=>{
    if(busy||!allowed())return;
-   const actor=getActor();
-   if(!actor||actor.matches(".room-sleeping,.cw-eating,.cw-drinking")){tell("Escolha um personagem e espere ele ficar livre.");return;}
    busy=true;syncControls();
    try{
-     if(!await updateStock({[id]:-1})){paint();tell("Acabou! Compre mais no Mercadinho.");return;}
-     close();
-     if(actor.isConnected)consumeFood(actor,token,"kitchen-"+id);
-     notice(stock[id]?marketName(token)+": "+stock[id]+(stock[id]===1?" porção restante.":" porções restantes."):marketName(token)+" acabou. Compre mais no Mercadinho.");
-   }catch(error){tell("Não foi possível usar esta porção. Tente de novo.");}
+     if(!await updateStock(value=>serveKitchenUnit(value,id))){
+       paint();
+       tell(kitchenTableSlots.every(slot=>stock.table?.[slot])?
+         "A mesa está cheia. Consuma um item antes de servir mais.":
+         "Esse produto acabou. Compre mais no Mercadinho.");
+       return;
+     }
+     paint();tell(marketName(token)+" na mesa. Mais "+(stock[id]||0)+" no estoque.");
+   }catch(error){tell("Não foi possível colocar na mesa. Tente de novo.");}
    finally{busy=false;syncControls();}
+ };
+ const eatFromTable=async(slot,id,actor=getActor())=>{
+   if(busy||!allowed())return;
+   if(!actor||!actor.hasAttribute("data-character-index")||!scene.contains(actor)||actor.matches(".room-sleeping,.cw-eating,.cw-drinking")){tell("Escolha um personagem e espere ele ficar livre.");return;}
+   busy=true;syncControls();
+   try{
+     if(!await updateStock(value=>finishKitchenServing(value,slot,id))){paint();return;}
+     paint();
+     const [token]=kitchenCatalog[id];
+     if(actor.isConnected)consumeFood(actor,token,"table-"+slot);
+   }catch(error){tell("Não foi possível consumir. O produto continua na mesa.");}
+   finally{busy=false;syncControls();}
+ };
+ function paintTable(){
+   const signature=JSON.stringify(stock.table||{});
+   if(signature===tableSignature)return;
+   tableSignature=signature;
+   tableReleases.splice(0).forEach(release=>release());
+   tablePlaces.replaceChildren(...kitchenTableSlots.map(slot=>{
+     const cell=document.createElement("div");cell.className="home-dining-slot";
+     const id=stock.table?.[slot];if(!id)return cell;
+     const [token]=kitchenCatalog[id],label=marketName(token);
+     const button=document.createElement("button");button.type="button";button.className="home-dining-food";button.dataset.serving=slot;
+     button.setAttribute("aria-label",(edibleItems.get(token)==="drink"?"Beber ":"Comer ")+label+" da mesa");
+     button.innerHTML=marketItemArt(token);cell.append(button);
+     let start=null,ghost=null;
+     const clear=()=>{ghost?.remove();ghost=null;button.style.opacity="";};
+     tableReleases.push(dragPointer(button,{
+       start:e=>{if(busy||!allowed())return false;start={x:e.clientX,y:e.clientY};},
+       move:e=>{
+         if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<5&&!ghost)return;
+         if(!ghost){ghost=document.createElement("div");ghost.className="home-dining-ghost";ghost.innerHTML=marketItemArt(token);immersiveWorld.append(ghost);button.style.opacity=".35";}
+         ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";
+       },
+       end:e=>{
+         const moved=Math.hypot(e.clientX-start.x,e.clientY-start.y)>=5;clear();
+         if(!moved){eatFromTable(slot,id);return;}
+         const actor=foodTarget(scene,token,e.clientX,e.clientY);
+         if(actor?.hasAttribute("data-character-index"))eatFromTable(slot,id,actor);
+       },
+       cancel:clear
+     }));
+     button.addEventListener("click",e=>{if(e.detail===0)eatFromTable(slot,id);});
+     return cell;
+   }));
+ }
+ const showTable=()=>{
+   close();
+   const panel=scene.closest(".place-panel"),d=table.getBoundingClientRect(),p=panel.getBoundingClientRect();
+   panel.scrollLeft+=(d.left+d.width*.5-p.left-p.width*.5)*panel.clientWidth/Math.max(1,p.width);
  };
  function syncControls(){
    if(!dialog)return;
-   dialog.querySelectorAll("button").forEach(b=>{b.disabled=busy;});
+   dialog.querySelectorAll("button").forEach(b=>{b.disabled=busy&&!b.classList.contains("kitchen-close");});
    const store=dialog.querySelector(".kitchen-store");
    store.disabled=busy||carried(getActor()).length===0;
  }
  function paint(){
+   paintTable();
    if(!dialog)return;
    dialog.querySelector("h2").textContent=section==="fridge"?"Geladeira":"Despensa";
    dialog.querySelectorAll("[data-kitchen-section]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kitchenSection===section)));
-   paintStockList(dialog.querySelector(".kitchen-stock-list"),stock,section,consume,tapSceneControl);
+   paintStockList(dialog.querySelector(".kitchen-stock-list"),stock,section,serve,tapSceneControl);
    syncControls();
  }
  function close(){dialog?.remove();dialog=null;}
@@ -1262,10 +1300,11 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,feedback}){
    close();closeRoomWardrobe();closeEmotionMenu();
    section=sectionName;
    const d=document.createElement("dialog");d.className="kitchen-dialog";d.setAttribute("aria-labelledby","kitchen-heading");dialog=d;
-   d.innerHTML='<header><h2 id="kitchen-heading"></h2><button type="button" class="kitchen-close">Fechar</button></header><div class="kitchen-nav" role="group" aria-label="Onde guardar"><button type="button" data-kitchen-section="fridge">Geladeira</button><button type="button" data-kitchen-section="pantry">Despensa</button></div><p class="kitchen-hint">Guarde a sacola inteira ou arraste os produtos até os móveis. Toque nos itens guardados para comer ou beber.</p><div class="kitchen-stock-list"></div><p class="kitchen-status" role="status"></p><div class="kitchen-actions"><button type="button" class="kitchen-store">Guardar compras da mão</button></div>';
+   d.innerHTML='<header><h2 id="kitchen-heading"></h2><button type="button" class="kitchen-close">Fechar</button></header><div class="kitchen-nav" role="group" aria-label="Onde guardar"><button type="button" data-kitchen-section="fridge">Geladeira</button><button type="button" data-kitchen-section="pantry">Despensa</button></div><p class="kitchen-hint">Toque num produto para servir uma unidade na mesa.</p><div class="kitchen-stock-list"></div><p class="kitchen-status" role="status"></p><div class="kitchen-actions"><button type="button" class="kitchen-see-table">Ver mesa</button><button type="button" class="kitchen-store">Guardar compras da mão</button></div>';
    d.querySelectorAll("[data-kitchen-section]").forEach(b=>tapSceneControl(b,()=>{section=b.dataset.kitchenSection;paint();}));
-   tapSceneControl(d.querySelector(".kitchen-close"),()=>{if(!busy)close();});
-   d.addEventListener("cancel",e=>{e.preventDefault();if(!busy)close();});
+   tapSceneControl(d.querySelector(".kitchen-close"),close);
+   tapSceneControl(d.querySelector(".kitchen-see-table"),()=>{if(!busy)showTable();});
+   d.addEventListener("cancel",e=>{e.preventDefault();close();});
    tapSceneControl(d.querySelector(".kitchen-store"),()=>deposit(carried(getActor())));
    immersiveWorld.append(d);d.showModal();busy=true;paint();tell("Carregando estoque…");
    try{stock=await read();if(dialog===d)tell("");}
@@ -1281,13 +1320,15 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,feedback}){
    stove.setAttribute("aria-pressed",String(on));notice(on?"A panelinha está quentinha!":"Fogão desligado.");
    if(on)stoveTimer=setTimeout(()=>stove.setAttribute("aria-pressed","false"),4000);
  }));
+ paintTable();
+ if(allowed())read().then(value=>{if(allowed()&&!busy){stock=value;paint();}}).catch(()=>{});
  return {
    drop(e,item,remove){
      if(!buttons.some(b=>b!==stove&&hit(e.clientX,e.clientY,b.getBoundingClientRect())))return false;
      if(!supplies(item).length){tell("Guarde aqui os alimentos comprados no Mercadinho.");return false;}
      deposit([{item,remove}]);return true;
    },
-   dispose(){disposed=true;close();clearTimeout(stoveTimer);}
+   dispose(){disposed=true;close();tableReleases.splice(0).forEach(release=>release());clearTimeout(stoveTimer);}
  };
 }
 function setupMarket(scene,getActor){
@@ -1382,13 +1423,13 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div>`,
     shop:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"></div><div class="shop-sign">♡ LOJINHA DA CELINE ♡</div><div class="shop-shelf"><i>🧸</i><i>🎁</i><i>🪆</i></div><div class="shop-rack"><i>👗</i><i>👕</i><i>🎀</i></div><div class="shop-counter"><span>CAIXA</span><b>🛍️</b></div><div class="shop-stool"></div><div class="room-rug rug-yellow"></div><div class="room-plant">🌿</div>`,
     house2:`<div class="room-wall wall-blue"></div><div class="room-floor floor-wood"></div><div class="room-window"></div><div class="room-wall-art art-rainbow">🌈</div><div class="room-shelf"><i>📚</i><i>📚</i><i>🏆</i></div><div class="friend-desk"><i>🎨</i><b></b></div><div class="room-sofa sofa-blue"><i></i><b></b></div><div class="room-rug rug-blue"></div><div class="toy-box">🧸</div><div class="room-plant">🪴</div>`,
-    house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"></div><div class="room-wall-art art-flower">🌼</div><div class="garden-table"><i>🍓</i><b>🥛</b></div><div class="garden-chair"></div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
+    house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"></div><div class="room-wall-art art-flower">🌼</div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
   };
   scene.innerHTML=roomScenes[template]||roomScenes.house1;
   if(isHouse){
     scene.classList.add("cw-home-zoned");
     scene.dataset.homeArt=template;
-    scene.insertAdjacentHTML("beforeend",houseCutaway+kitchenScene);
+    scene.insertAdjacentHTML("beforeend",houseCutaway+kitchenScene+diningScene);
     if(!scene.querySelector(".room-bed"))scene.insertAdjacentHTML("beforeend",'<div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div>');
     if(!scene.querySelector(".room-sofa"))scene.insertAdjacentHTML("beforeend",'<div class="room-sofa sofa-green"><i></i><b></b></div>');
   }
