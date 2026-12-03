@@ -1,5 +1,5 @@
-import {marketItemArt} from "./market.js?v=204";
-import {mealDuration,mealMotion,mix} from "./meal-motion.mjs?v=218";
+import {marketItemArt} from "./market.js?v=219";
+import {mealDuration,mealMotion,mix} from "./meal-motion.mjs?v=219";
 export {mealDuration};
 const xy=(a,b,p)=>({x:mix(a.x,b.x,p),y:mix(a.y,b.y,p)});
 const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -19,15 +19,15 @@ function poseAnchors(actor,mouth){
 
 export function renderFoodEffect(host,token,actor,getMouth,{drink=false,source=null,elapsed=0}={}){
   if(!host||!actor||!getMouth())return null;
-  const kind=token==="🧃"?"carton":drink?"glass":"bite";
+  const kind=token==="🧃"?"carton":drink?"spout":"bite";
   const start=performance.now()-Math.max(0,elapsed),mediaReduce=reduced();
   const stage=document.createElement("span");stage.className="cw-meal-stage";stage.setAttribute("aria-hidden","true");
   stage.innerHTML='<svg class="cw-meal-arm" xmlns="http://www.w3.org/2000/svg"><path class="cw-meal-arm-outline"/><path class="cw-meal-arm-skin"/><circle class="cw-meal-fingers"/></svg><span class="cw-meal-prop"></span><span class="cw-meal-crumbs"><i></i><i></i><i></i></span>';
   const prop=stage.querySelector(".cw-meal-prop");prop.dataset.foodKind=kind;prop.dataset.foodToken=token;
   const arm=stage.querySelector(".cw-meal-arm"),paths=arm.querySelectorAll("path"),fingers=arm.querySelector("circle");
   const crumbs=stage.querySelector(".cw-meal-crumbs");
-  prop.innerHTML=kind==="glass"?'<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M13 6h22l-3 31q-1 3-5 3h-6q-4 0-5-3Z" fill="#e2f3fa" stroke="#90a8ba" stroke-width="2"/><path class="cw-meal-milk" d="M15 15h18l-2 21q0 2-4 2h-6q-3 0-3-2Z" fill="#fff6d9"/><path d="M14 7h20m-16 4 2 23" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>':marketItemArt(token);
-  const liquid=prop.querySelector(".cw-meal-milk");
+  // Exactly the same SVG used in the market, fridge and table; never substitute a glass.
+  prop.innerHTML=marketItemArt(token);
   const color=cssVar(actor,"--p-skin","#dfaa84");
   paths[1].style.stroke=color;fingers.style.fill=color;
   host.append(stage);
@@ -45,9 +45,9 @@ export function renderFoodEffect(host,token,actor,getMouth,{drink=false,source=n
     if(t>=mealDuration||!actor.isConnected||!stage.isConnected){remove();return;}
     const mouth=getMouth();
     if(!mouth||!actor.getClientRects().length){remove();return;}
-    const {shoulder,rest,stroke}=poseAnchors(actor,mouth),scale=Math.max(.39,Math.min(.74,stroke*.069));
+    const {shoulder,rest,stroke}=poseAnchors(actor,mouth),scale=Math.max(kind==="bite" ? .39 : .54,Math.min(kind==="bite" ? .74 : .83,stroke*.075));
     const data=mealMotion(kind,t,mediaReduce);actor.dataset.mealMouth=data.mouth;
-    const grip=kind==="carton"?[26,32]:kind==="glass"?[25,29]:[22,34],tip=kind==="carton"?[35,3]:kind==="glass"?[13,6]:[28,12];
+    const grip=kind==="carton"?[26,32]:kind==="spout"?[25,29]:[22,34],tip=kind==="carton"?[35,3]:kind==="spout"?[37,10]:[28,12];
     const angle=mediaReduce?0:data.tilt,radians=angle*Math.PI/180,dx=(tip[0]-grip[0])*scale,dy=(tip[1]-grip[1])*scale;
     const liftTo=at(mouth.x-(dx*Math.cos(radians)-dy*Math.sin(radians)),mouth.y-(dx*Math.sin(radians)+dy*Math.cos(radians)));
     const origin=typeof source==="function"?source():source;
@@ -63,7 +63,6 @@ export function renderFoodEffect(host,token,actor,getMouth,{drink=false,source=n
     prop.style.transform=`translate(${-grip[0]/48*100}%,${-grip[1]/44*100}%) rotate(${angle}deg) scale(${scale})`;
     prop.style.opacity=data.alpha;
     prop.style.clipPath=kind==="bite"&&data.portion<1?`inset(${Math.round((1-data.portion)*74)}% 0 0 0)`:"none";
-    if(liquid)liquid.style.transform=`scaleY(${data.drip})`;
     crumbs.style.left=mouth.x+"px";crumbs.style.top=mouth.y+"px";
     crumbs.style.opacity=mediaReduce?0:data.crumb;
     crumbs.style.transform=`translateY(${-4-(1-data.crumb)*6}px)`;

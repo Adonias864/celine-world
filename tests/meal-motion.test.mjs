@@ -9,13 +9,12 @@ test("the food is picked up before the first bite and shrinks only by bites",()=
  assert.ok(mealMotion("bite",940).portion<mealMotion("bite",734).portion);
  assert.equal(mealMotion("bite",mealDuration).portion,0);
 });
-test("only the glass tilts, and drinks lower the container after sipping",()=>{
- const glass=mealMotion("glass",900),carton=mealMotion("carton",900);
- assert.ok(glass.tilt<-30);
- assert.equal(glass.mouth,"sip");
+test("the milk carton tilts, the juice drinks through a straw, and both lower after sipping",()=>{
+ const milk=mealMotion("spout",900),carton=mealMotion("carton",900);
+ assert.ok(milk.tilt<-30);
+ assert.equal(milk.mouth,"sip");
  assert.equal(carton.tilt,0);
- assert.ok(glass.drip<1);
- assert.equal(mealMotion("glass",1700).mouth,"idle");
- assert.equal(mealMotion("glass",mealDuration).alpha,0);
+ assert.equal(mealMotion("spout",1700).mouth,"idle");
+ assert.equal(mealMotion("spout",mealDuration).alpha,0);
  assert.equal(mealMotion("carton",900,true).grip,1);
 });

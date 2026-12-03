@@ -1,5 +1,5 @@
 import {cutSink} from "./house-cutaway.js?v=209";
-import {marketName,marketItemArt} from "./market.js?v=204";
+import {marketName,marketItemArt} from "./market.js?v=219";
 const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
 const fridge=svg("8 6 78 137",`
 <ellipse cx="47" cy="137" rx="43" ry="5" fill="#5e665e33"/>
@@ -50,18 +50,17 @@ const diningArt=svg("0 0 224 124",`
 `,"home-dining-art");
 
 export const diningSeats=Object.freeze(["1","2","3"]);
-const diningChair=svg("0 0 55 52",`
+const diningChair=middle=>svg("0 0 55 52",`
 <ellipse cx="27" cy="49" rx="24" ry="3" fill="#85667b35"/>
 <path d="M9 31v16m36-16v16" stroke="#8b645e" stroke-width="5" stroke-linecap="round"/>
-<path d="M8 30V11q0-8 8-8h22q8 0 8 8v19Z" fill="#c7a8dd" stroke="#8f749d" stroke-width="2.6"/>
-<path d="M17 13h21m-19 7h16" stroke="#e8d0ed" stroke-width="3" stroke-linecap="round"/>
+${middle?'<path class="cw-middle-chair-back" d="M7 30V-11Q7-22 18-22H37Q48-22 48-11v41Z" fill="#c7a8dd" stroke="#8f749d" stroke-width="2.6"/><path d="M18-11h19m-19 8h19M18 5h19" stroke="#f2dff6" stroke-width="3" stroke-linecap="round"/>':'<path d="M8 30V11q0-8 8-8h22q8 0 8 8v19Z" fill="#c7a8dd" stroke="#8f749d" stroke-width="2.6"/><path d="M17 13h21m-19 7h16" stroke="#e8d0ed" stroke-width="3" stroke-linecap="round"/>'}
 <rect x="2" y="25" width="51" height="15" rx="7" fill="#efd4ea" stroke="#977aa0" stroke-width="2.6"/>
 <path d="M12 30h31" stroke="#fff1f7" stroke-width="2" stroke-linecap="round"/>
 <circle cx="27.5" cy="30.5" r="0.5" class="cw-dining-pin" opacity="0"/>
 `);
 export const diningScene=`<div class="home-dining" role="group" aria-label="Mesa de jantar">
 ${diningArt}<div class="home-dining-places"></div>
-<div class="home-dining-chairs">${diningSeats.map(seat=>`<button type="button" class="home-dining-chair" data-dining-seat="${seat}" aria-label="Sentar no lugar ${seat} da mesa">${diningChair}<span aria-hidden="true">${seat}</span></button>`).join("")}</div>
+<div class="home-dining-chairs">${diningSeats.map(seat=>`<button type="button" class="home-dining-chair" data-dining-seat="${seat}" aria-label="Sentar no lugar ${seat} da mesa">${diningChair(seat==="2")}<span aria-hidden="true">${seat}</span></button>`).join("")}</div>
 </div>`;
 export const kitchenScene=`
 <div class="home-kitchen-units">

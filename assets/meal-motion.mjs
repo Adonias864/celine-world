@@ -16,8 +16,7 @@ export function mealMotion(kind,t,reduced=false){
   reach:reduced?1:ease(between(t,10,245)),
   mouth:contact?(drink?"sip":(attack>.22?"bite":"closed")):"idle",
   portion:Math.max(0,1-bites/3),
-  drip:1-between(t,665,1200),
-  tilt:kind==="glass"?-39*raise:kind==="bite"?9*raise:0,
+  tilt:kind==="spout"?-39*raise:kind==="bite"?9*raise:0,
   alpha:drink?1-ease(between(t,1640,1850)):1-ease(between(t,1040,1230)),
   crumb:kind==="bite"&&contact?attack:0
  };

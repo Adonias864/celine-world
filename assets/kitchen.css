@@ -229,3 +229,9 @@
 #world-screen .world-player[data-dining-seat].room-sitting:not(.cw-modular) .player-leg {
  height:16px;bottom:4px;transform:rotateX(17deg)!important;
 }
+
+/* Show the middle chair's padded backrest above the tabletop. */
+.home-dining-chair[data-dining-seat="2"] svg {overflow:visible;}
+.home-dining-chair[data-dining-seat="2"]::before {
+ content:"";position:absolute;left:8%;right:8%;top:-64%;height:64%;background:none;
+}
