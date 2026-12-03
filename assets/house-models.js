@@ -1,4 +1,4 @@
-import {extraHomeModels,extraHomePalettes,extraHomeFacade} from "./house-expansion.mjs?v=214";
+import {extraHomeModels,extraHomePalettes,extraHomeFacade} from "./house-expansion.mjs?v=215";
 // Original modular illustrations. All models share a ground-level entry anchor;
 // use homeArtIndex to translate a persisted house model ID.
 const entry=Object.freeze({left:43.4,top:65,width:13.2,height:27.5});
