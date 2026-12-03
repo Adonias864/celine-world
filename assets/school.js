@@ -46,27 +46,78 @@ export const schoolFacade=`<button type="button" class="cw-town-school">
  <span class="cw-school-entry" aria-hidden="true"></span>
  </button>`;
 
-const windowArt=`<svg viewBox="0 0 100 104" aria-hidden="true"><path d="M3 101V48A47 47 0 0 1 97 48v53Z" fill="#fcf5df" stroke="#c79d8b" stroke-width="5"/><path d="M10 93V48a40 40 0 1 1 80 0v45Z" fill="#9dd9e6"/><circle cx="66" cy="41" r="10" fill="#ffe7a5"/><path d="M10 73q18-23 39-4 18-16 41-11v35H10Z" fill="#abce9d"/><path d="M50 10v84M10 55h80" stroke="#fff6de" stroke-width="5"/><rect y="94" width="100" height="9" rx="4" fill="#dfb998"/></svg>`;
-const desk=`<svg viewBox="0 0 135 98" aria-hidden="true">
- <rect x="45" y="6" width="48" height="39" rx="10" fill="#a39bd7" stroke="#7b70aa" stroke-width="4"/>
- <rect x="52" y="36" width="34" height="32" rx="5" fill="#c6b1e8"/><path d="m56 66-4 20m29-20 4 20" stroke="#927eae" stroke-width="5" stroke-linecap="round"/>
- <path d="M19 47v43m96-43v43" stroke="#a98173" stroke-width="8" stroke-linecap="round"/>
- <path d="M13 34h109l8 15H5Z" fill="#ffe7aa" stroke="#c39070" stroke-width="4" stroke-linejoin="round"/>
- <rect x="6" y="48" width="123" height="9" rx="4" fill="#dca97b"/>
- <path d="M43 37q10-5 23 0 12-5 25 0v8q-13-4-25 1-13-5-23-1Z" fill="#fff8e2" stroke="#b97e9c" stroke-width="2"/>
- <path d="M66 37v8" stroke="#b97e9c" stroke-width="2"/>
+export const schoolDoor=`<svg class="cw-school-door-art" viewBox="0 0 114 204" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="school-door-panel" x2="1" y2="1"><stop stop-color="#bde1d6"/><stop offset="1" stop-color="#82bbb5"/></linearGradient></defs>
+ <path d="M5 202V41Q5 5 40 4h34q35 1 35 37v161Z" fill="#a997bc" stroke="#725a93" stroke-width="3"/>
+ <path d="M12 201V43Q12 12 43 12h28q31 0 31 31v158Z" fill="#e8d9f2"/>
+ <path d="M20 199V46q0-26 26-26h22q26 0 26 26v153Z" fill="url(#school-door-panel)" stroke="#679c95" stroke-width="3"/>
+ <path d="M32 87V51a25 25 0 0 1 50 0v36Z" fill="#d4f3f1" stroke="#f0f7e8" stroke-width="4"/>
+ <path d="M35 74q11-13 20-4 14-22 24-7v20H35Z" fill="#b6d8ac"/>
+ <path d="M57 32v54M34 64h46" stroke="#f0f7e8" stroke-width="2.5"/>
+ <rect x="31" y="105" width="52" height="21" rx="5" fill="#fff2d5" stroke="#afd1c3" stroke-width="2"/>
+ <text x="57" y="119" font-family="system-ui,sans-serif" text-anchor="middle" font-size="11" font-weight="850" fill="#526983">RUA</text>
+ <rect x="31" y="142" width="46" height="45" rx="7" fill="#a2d2c4" stroke="#6ea89c" stroke-width="2"/>
+ <rect x="80" y="135" width="8" height="15" rx="4" fill="#659e99"/>
+ <circle cx="84" cy="140" r="4.6" fill="#f3ca75" stroke="#cda661" stroke-width="1.4"/>
+ <path d="M7 201h100" stroke="#825d8c" stroke-width="4" stroke-linecap="round"/>
  </svg>`;
-const shelf=`<svg viewBox="0 0 123 136" aria-hidden="true"><rect x="6" y="7" width="111" height="119" rx="10" fill="#e6b28a" stroke="#a77c6a" stroke-width="5"/><rect x="15" y="17" width="93" height="99" rx="4" fill="#bc8d76"/><path d="M15 58h93m-93 37h93" stroke="#f3c894" stroke-width="6"/><g stroke="#805b73" stroke-width="1.5"><rect x="21" y="28" width="13" height="27" rx="3" fill="#e9a3b4"/><rect x="35" y="21" width="12" height="34" rx="3" fill="#b4a0e3"/><rect x="53" y="28" width="12" height="26" rx="3" fill="#f9d880" transform="rotate(-12 59 42)"/><rect x="75" y="67" width="12" height="24" rx="3" fill="#94c7b0"/><rect x="88" y="63" width="13" height="28" rx="3" fill="#b3cfeb"/></g><path d="M30 82q-8-11 0-14 5-1 7 4 5-6 10-1 7 6-10 17Z" fill="#e7a2b6"/><path d="M18 126v7m89-7v7" stroke="#a77c6a" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+const windowArt=`<svg viewBox="0 0 112 118" aria-hidden="true">
+ <path d="M5 108V55a51 51 0 0 1 102 0v53Z" fill="#fcf5df" stroke="#ba957f" stroke-width="5"/>
+ <path d="M13 100V55a43 43 0 0 1 86 0v45Z" fill="#a4dce7"/>
+ <circle cx="68" cy="42" r="10" fill="#ffe8a2"/><path d="M13 74q20-16 42 0 22-23 44-13v39H13Z" fill="#b6d5a4"/>
+ <path d="M56 14v86M13 61h86" stroke="#fff4dc" stroke-width="4"/>
+ <path d="M19 54Q27 25 42 20q-2 27-23 51Z" fill="#e4a6c4" stroke="#b981a4" stroke-width="2"/>
+ <path d="M93 54Q85 25 70 20q2 27 23 51Z" fill="#e4a6c4" stroke="#b981a4" stroke-width="2"/>
+ <path d="M18 63l11 3m65-3-11 3" stroke="#f9e1a8" stroke-width="3" stroke-linecap="round"/>
+ <rect x="2" y="101" width="108" height="12" rx="5" fill="#deba91" stroke="#c19c83" stroke-width="2"/>
+ </svg>`;
+
+const desk=(chair,edge,bag,notebook)=>`<svg viewBox="0 0 182 133" aria-hidden="true">
+ <ellipse cx="90" cy="119" rx="76" ry="8" fill="#875b6c" opacity=".16"/>
+ <path d="M62 36V19q0-9 10-9h36q10 0 10 9v31H62Z" fill="${chair}" stroke="${edge}" stroke-width="4"/>
+ <rect x="69" y="15" width="42" height="24" rx="7" fill="#fff" opacity=".22"/>
+ <path d="M79 27h22" stroke="${edge}" opacity=".55" stroke-width="3" stroke-linecap="round"/>
+ <path d="m70 69-6 43m45-43 5 44" stroke="${edge}" stroke-width="5" stroke-linecap="round"/>
+ <rect x="67" y="62" width="46" height="15" rx="7" fill="${chair}" stroke="${edge}" stroke-width="3"/>
+ <path d="M25 65 20 113m139-48 5 48" stroke="#a88175" stroke-width="8" stroke-linecap="round"/>
+ <path d="M21 109v9m143-9v9" stroke="#837195" stroke-width="8" stroke-linecap="round"/>
+ <path d="M37 62h110v12q0 10-10 10H46q-9 0-9-10Z" fill="#d8a981" stroke="#ac806e" stroke-width="3"/>
+ <path d="M55 73h70" stroke="#f4d5ab" stroke-width="3" stroke-linecap="round"/>
+ <path d="M29 39h124l18 19q3 5-4 8H14q-7-2-3-8Z" fill="#f5d6a0" stroke="#ad866e" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M14 58h153v7q0 7-6 7H20q-6 0-6-7Z" fill="#dfaa7f" stroke="#ad866e" stroke-width="3"/>
+ <path d="M21 62h138" stroke="#fae5ba" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M49 45q13-4 25 1 12-5 25-1l3 10q-15-4-28 1-13-5-27-1Z" fill="#fff8e5" stroke="${notebook}" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M74 46v9m-21-6 15 1m13 0 13-1" stroke="${notebook}" stroke-width="1.4" opacity=".75"/>
+ <path d="m112 53 14-7" stroke="#af82a5" stroke-width="4" stroke-linecap="round"/><path d="m125 47 4-2" stroke="#fef0be" stroke-width="2" stroke-linecap="round"/>
+ <path d="M122 87q0-10 10-10h12q11 0 11 10v20q0 5-5 5h-23q-5 0-5-5Z" fill="${bag}" stroke="#8c6c97" stroke-width="3"/>
+ <path d="M132 78v-3q5-7 12 0v3m-15 17h19v8h-19Z" stroke="#fff0d6" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+ </svg>`;
+
+const shelf=`<svg viewBox="0 0 130 133" aria-hidden="true">
+ <ellipse cx="65" cy="127" rx="58" ry="5" fill="#765c54" opacity=".2"/>
+ <rect x="8" y="21" width="114" height="101" rx="10" fill="#edc69d" stroke="#ac866f" stroke-width="4"/>
+ <rect x="15" y="30" width="100" height="84" rx="6" fill="#c69b80"/>
+ <path d="M15 68h100m-100 33h100" stroke="#f8d9a7" stroke-width="5"/>
+ <g stroke="#947692" stroke-width="1.5">
+  <rect x="22" y="43" width="12" height="22" rx="3" fill="#f3abbe"/><rect x="35" y="37" width="11" height="28" rx="3" fill="#bbabea"/><rect x="50" y="42" width="11" height="22" rx="3" fill="#ffe196" transform="rotate(-9 56 51)"/>
+  <rect x="85" y="78" width="11" height="20" rx="3" fill="#98ccbe"/><rect x="98" y="74" width="11" height="24" rx="3" fill="#a9caea"/>
+ </g>
+ <path d="M73 55q8-13 18 0v9H73Z" fill="#eaadc0"/><path d="M72 19h25m-13-2V9" stroke="#a897b7" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="84" cy="9" r="8" fill="#a9dbea" stroke="#88a7c0" stroke-width="2"/><path d="m78 9 4-3 4 2-1 4-4 4" fill="#9bc89f"/>
+ <rect x="23" y="82" width="37" height="14" rx="5" fill="#e8c0d9" stroke="#ad86a8" stroke-width="2"/><path d="M36 87h11" stroke="#fbecd1" stroke-width="2" stroke-linecap="round"/>
+ </svg>`;
 
 export const schoolRoom=`
  <div class="room-wall"></div><div class="room-floor"></div>
  <div class="cw-school-class-banner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
  <div class="cw-school-room-window">${windowArt}</div>
  <button class="cw-school-board" type="button" data-school-activity="board" aria-label="Mudar a atividade no quadro">
-  <span>Hoje na escola</span><strong>ABC</strong><small>✦ &nbsp; 1 + 2 = 3 &nbsp; ✦</small>
+  <i class="school-chalk-stars" aria-hidden="true">✧</i><span>Hoje na escola</span><strong>ABC</strong><small>✦ &nbsp; 1 + 2 = 3 &nbsp; ✦</small>
+  <i class="school-chalk-tray" aria-hidden="true"><b></b><b></b><em></em></i>
  </button>
  <button class="cw-school-books" type="button" data-school-activity="books" aria-label="Explorar a estante de livros">${shelf}</button>
  <p class="cw-school-message" role="status">Toque no quadro ou na estante.</p>
  <div class="cw-school-rug" aria-hidden="true"></div>
- <div class="cw-school-desk desk-left">${desk}</div>
- <div class="cw-school-desk desk-right">${desk}</div>`;
+ <div class="cw-school-desk desk-left">${desk("#b7a9e7","#8875b1","#e7b2cb","#bb83a3")}</div>
+ <div class="cw-school-desk desk-right">${desk("#9ecfc3","#6f9fa3","#c0b5ed","#8c8abe")}</div>`;
