@@ -3012,9 +3012,19 @@ const onlineActors=new Map();
 const onlineButton=document.createElement("button");onlineButton.id="enter-online-world";onlineButton.type="button";onlineButton.className="button button-primary";
 onlineButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c5 4.7 5 12.5 0 17.2-5-4.7-5-12.5 0-17.2Z"/></svg><span>Mundo online</span>';
 $("enter-world").before(onlineButton);
-const onlineStatus=document.createElement("span");onlineStatus.className="cw-online-status";onlineStatus.hidden=true;document.querySelector(".world-topline").append(onlineStatus);
+const onlineStatus=document.createElement("span");onlineStatus.className="cw-online-status";onlineStatus.hidden=true;onlineStatus.setAttribute("role","status");document.querySelector(".world-topline").append(onlineStatus);
+const reconnectNotice=document.createElement("div");
+reconnectNotice.className="cw-online-reconnect";reconnectNotice.hidden=true;reconnectNotice.setAttribute("role","status");
+reconnectNotice.textContent="Reconectando ao mundo online…";
+$("world-screen").append(reconnectNotice);
+function cwShowOnlineStatus(session,count){
+ const active=session.connected&&session.reading&&session.published;
+ const label=active?"🌐 "+count+" online":session.hadConnection?"🌐 Reconectando…":"🌐 Conectando…";
+ if(onlineStatus.textContent!==label)onlineStatus.textContent=label;
+ reconnectNotice.hidden=active||!session.hadConnection;
+}
 function clearOnlineActors(){for(const actor of onlineActors.values()){actor._remoteSleepEffect?.remove();actor.remove();}onlineActors.clear();}
-function stopOnline(){if(cwVisit?.entered)closePlace();cwVisit=null;cwGrants={};cwHomePlace="";const session=onlineSession;onlineSession=null;onlineStatus.hidden=true;clearOnlineActors();if(!session)return;clearInterval(session.timer);session.unsubscribe?.();session.connection?.();set(session.node,null).then(()=>session.disconnect?.cancel()).catch(console.error);}
+function stopOnline(){if(cwVisit?.entered)closePlace();cwVisit=null;cwGrants={};cwHomePlace="";const session=onlineSession;onlineSession=null;onlineStatus.hidden=true;reconnectNotice.hidden=true;clearOnlineActors();if(!session)return;clearInterval(session.timer);session.unsubscribe?.();session.connection?.();if(session.disconnect||session.published)set(session.node,null).then(()=>session.disconnect?.cancel()).catch(console.error);}
 function publicAppearance(c){const out={};for(const key of ["name","age","skin","hair","hairColor","outfit","model","sex","eyeStyle"])if(typeof c[key]==="string")out[key]=c[key].slice(0,40);if(c.customV1)out.customV1=true;if(c.salonHairTint===true)out.salonHairTint=true;if(c.wardrobe&&typeof c.wardrobe==="object")out.wardrobe=Object.fromEntries(Object.entries(c.wardrobe).filter(([k,v])=>typeof v==="string").slice(0,30));return out;}
 function cwAlignSofa(actor,sofa,slot,host){
  const b=host.getBoundingClientRect(),r=sofa.getBoundingClientRect(),sx=b.width/Math.max(1,host.clientWidth),sy=b.height/Math.max(1,host.clientHeight);
@@ -3106,7 +3116,7 @@ renderRemoteBags(actor,c.shoppingBags);
 if(snapPosition){void actor.offsetWidth;if(c.pose!=="sleep"&&!(!inside&&c.pose==="sit"&&c.bench)&&!(inside&&c.pose==="sit"&&Number.isInteger(c.sofaIndex)&&c.sofaIndex>=0))actor.style.removeProperty("transition");}}
 for(const [i,p] of Object.entries(record.actors?.pets?.list||{}).slice(0,25)){if(!p||!Number.isFinite(p.x)||(p.place||"street")!==place||bathView||inside&&((p.houseLevel==="upper")!==(room.dataset.houseLevel==="upper")))continue;const key=uid+":pet:"+i;seen.add(key);let pet=onlineActors.get(key);if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet cw-online-pet";onlineActors.set(key,pet);}if(pet.parentElement!==host)host.append(pet);const breed=petBreed(p.breed);if(pet.dataset.breed!==breed){pet.innerHTML=petArt(breed);pet.dataset.breed=breed;pet.dataset.kind=breed.startsWith("cat")?"cat":"dog";}pet.style.left=Math.max(0,Math.min(host.clientWidth-48,p.x*host.clientWidth))+"px";pet.style.bottom=Math.max(0,Math.min(host.clientHeight-20,(Number(p.y)||0)*host.clientHeight))+"px";pet.dataset.facing=p.facing==="left"?"left":"right";pet.classList.toggle("pet-in-arms",!!p.holding);pet.dataset.carrierKey=uid+":"+String(p.owner??0);if(!inside&&!p.holding&&Number.isFinite(p.groundY))pet.style.bottom=(streetGroundBottom()+p.groundY)+"px";if(p.holding){const carrier=onlineActors.get(pet.dataset.carrierKey);if(carrier?.parentElement===host)cwAnchorLapPet(pet,carrier,host);}pet.classList.toggle("pet-moving",!!p.moving);}
 }
-for(const [key,actor] of onlineActors)if(!seen.has(key)){actor._remoteSleepEffect?.remove();actor.remove();onlineActors.delete(key);}onlineStatus.textContent="🌐 "+count+" online";}
+for(const [key,actor] of onlineActors)if(!seen.has(key)){actor._remoteSleepEffect?.remove();actor.remove();onlineActors.delete(key);}cwShowOnlineStatus(session,count);}
 function collectPublicActors(room,inside){
  const actors={};
  const sources=inside?[[sky,false],[room,true]]:[[sky,false]];
@@ -3121,11 +3131,78 @@ function collectPublicActors(room,inside){
  }
  return actors;
 }
-async function startOnline(){if(!currentUser||!db||!onValue){gameAlert("Entre na sua conta para jogar online.");return;}stopOnline();const uid=currentUser.uid,node=ref(db,"publicWorld/v1/"+uid),session={uid,node,snapshot:{},ready:false,busy:false,last:"",sent:0};onlineSession=session;onlineStatus.hidden=false;onlineStatus.textContent="🌐 Conectando…";
-const fail=error=>{if(onlineSession!==session)return;console.error(error);stopOnline();gameAlert("Não foi possível conectar ao mundo online. Confira as regras do Firebase. O modo individual continua disponível.");};
-session.unsubscribe=onValue(ref(db,"publicWorld/v1"),snap=>{session.snapshot=snap.val()||{};renderOnline();$("place-scene")._dining?.reconcile();cwCheckVisits();cwSyncVisitLayout();cwApplyLampRequests();},fail);
-session.connection=onValue(ref(db,".info/connected"),async snap=>{session.ready=false;if(!snap.val()||onlineSession!==session)return;try{session.disconnect=onDisconnect(node);await session.disconnect.remove();if(onlineSession!==session)return;session.ready=true;session.last="";}catch(e){fail(e);}},fail);
-session.timer=setInterval(async()=>{if(onlineSession!==session)return;if(!currentUser||currentUser.uid!==uid||$("world-screen").classList.contains("hidden")){stopOnline();return;}renderOnline();if(!session.ready||session.busy)return;const inside=!$("place-overlay").classList.contains("hidden"),room=$("place-scene"),host=inside?room:sky,place=inside?room.dataset.place:"street";const actors=collectPublicActors(room,inside);const pets={};let pi=0;for(const pet of cityPets.values()){if(pet.parentElement!==host||!pet.getClientRects().length)continue;const breed=pet.querySelector(".cw-pet-art")?.dataset.breed;if(!breed)continue;pets[pi++]={breed,place,...(inside&&room.dataset.houseLevel==="upper"?{houseLevel:"upper"}:{}),owner:Number(pet.dataset.owner)||0,groundY:(parseFloat(pet.style.bottom)||0)-streetGroundBottom(),x:(parseFloat(pet.style.left)||0)/Math.max(1,host.clientWidth),y:(parseFloat(pet.style.bottom)||0)/Math.max(1,host.clientHeight),facing:pet.dataset.facing||"right",holding:pet.classList.contains("pet-in-arms"),moving:pet.classList.contains("pet-moving")};}if(pi)actors.pets={list:pets};cwVisitPayload(actors,place,inside);const payload={district,actors};const hash=JSON.stringify(payload);if(hash===session.last&&Date.now()-session.sent<10000)return;session.busy=true;try{await set(node,{...payload,updated:serverTimestamp()});session.last=hash;session.sent=Date.now();}catch(e){fail(e);}finally{session.busy=false;}},100);}
+function startOnline(){
+ if(!currentUser||!db||!onValue){gameAlert("Entre na sua conta para jogar online.");return;}
+ stopOnline();
+ const uid=currentUser.uid,node=ref(db,"publicWorld/v1/"+uid);
+ const session={uid,node,snapshot:{},connected:false,ready:false,reading:false,published:false,hadConnection:false,last:"",sent:0,readAt:0,writeAt:0,readDelay:1000,writeDelay:1000,epoch:0};
+ onlineSession=session;onlineStatus.hidden=false;cwShowOnlineStatus(session,0);
+ const live=()=>onlineSession===session&&currentUser?.uid===uid;
+ // Transport errors must never switch the player to the individual map or dispose the open home.
+ const delay=(channel,error)=>{
+   const key=channel+"Delay";session[channel+"At"]=Date.now()+session[key];
+   session[key]=Math.min(15000,session[key]*2);
+   session.hadConnection=true;cwShowOnlineStatus(session,0);
+   console.warn("Mundo online ("+channel+"):",error);
+ };
+ function watchPresence(){
+   let failed=false;
+   const unsubscribe=onValue(ref(db,"publicWorld/v1"),snap=>{
+     if(!live())return;
+     session.reading=true;session.readDelay=1000;session.snapshot=snap.val()||{};
+     renderOnline();if(!session.connected)return;
+     $("place-scene")._dining?.reconcile();cwCheckVisits();cwSyncVisitLayout();cwApplyLampRequests();
+   },error=>{
+     if(!live())return;
+     failed=true;session.unsubscribe=null;session.reading=false;delay("read",error);
+   });
+   if(!failed)session.unsubscribe=unsubscribe;
+ }
+ function watchConnection(){
+   session.connection=onValue(ref(db,".info/connected"),snap=>{
+     if(!live())return;
+     const connected=!!snap.val();
+     if(session.connected===connected)return;
+     session.connected=connected;session.epoch++;
+     session.ready=false;session.published=false;session.hadConnection=true;
+     session.writeAt=0;session.writeDelay=1000;
+     cwShowOnlineStatus(session,0);
+   },error=>{
+     if(!live())return;
+     session.connection=null;session.connected=false;session.epoch++;
+     session.ready=false;session.published=false;
+     session.connectAt=Date.now()+5000;
+     session.hadConnection=true;cwShowOnlineStatus(session,0);
+     console.warn("Conexão com o mundo online:",error);
+   });
+ }
+ watchConnection();watchPresence();
+ session.timer=setInterval(async()=>{
+   if(onlineSession!==session)return;
+   if(!live()||$("world-screen").classList.contains("hidden")){stopOnline();return;}
+   if(!session.connection&&Date.now()>=(session.connectAt||0))watchConnection();
+   if(!session.unsubscribe&&Date.now()>=session.readAt)watchPresence();
+   renderOnline();
+   if(!session.connected||session.busy||Date.now()<session.writeAt)return;
+   const epoch=session.epoch;
+   session.busy=true;
+   try{
+     if(!session.ready){
+       const disconnect=onDisconnect(node);
+       session.disconnect=disconnect;
+       await disconnect.remove();
+       if(!live()||session.epoch!==epoch)return;
+       session.ready=true;session.last="";
+     }
+     const inside=!$("place-overlay").classList.contains("hidden"),room=$("place-scene"),host=inside?room:sky,place=inside?room.dataset.place:"street";const actors=collectPublicActors(room,inside);const pets={};let pi=0;for(const pet of cityPets.values()){if(pet.parentElement!==host||!pet.getClientRects().length)continue;const breed=pet.querySelector(".cw-pet-art")?.dataset.breed;if(!breed)continue;pets[pi++]={breed,place,...(inside&&room.dataset.houseLevel==="upper"?{houseLevel:"upper"}:{}),owner:Number(pet.dataset.owner)||0,groundY:(parseFloat(pet.style.bottom)||0)-streetGroundBottom(),x:(parseFloat(pet.style.left)||0)/Math.max(1,host.clientWidth),y:(parseFloat(pet.style.bottom)||0)/Math.max(1,host.clientHeight),facing:pet.dataset.facing||"right",holding:pet.classList.contains("pet-in-arms"),moving:pet.classList.contains("pet-moving")};}if(pi)actors.pets={list:pets};cwVisitPayload(actors,place,inside);const payload={district,actors};const hash=JSON.stringify(payload);if(hash===session.last&&Date.now()-session.sent<10000)return;
+     await set(node,{...payload,updated:serverTimestamp()});
+     if(!live()||session.epoch!==epoch)return;
+     session.last=hash;session.sent=Date.now();session.published=true;session.writeDelay=1000;
+   }catch(error){
+     if(live()&&session.epoch===epoch){session.published=false;delay("write",error);}
+   }finally{session.busy=false;}
+ },100);
+}
 onlineButton.addEventListener("click",()=>{if(!currentUser){gameAlert("Entre na sua conta para jogar online.");return;}if(!characters.length){gameAlert("Crie um personagem primeiro.");return;}enterWorld();startImmersive();startOnline();cwLoadLeaseSettings(currentUser.uid).catch(console.error);});
 $("enter-world").addEventListener("click",stopOnline);$("leave-world").addEventListener("click",stopOnline);
 
@@ -3407,9 +3484,9 @@ let cwVisit=null,cwGrants={},cwHomePlace="",cwDoorBusy=false;
 const cwSeenRequests=new Set();
 function cwHostPresent(uid,place){const rec=onlineSession?.snapshot?.[uid];return !!rec&&Date.now()-Number(rec.updated)<30000&&rec.district==="home"&&Object.entries(rec.actors||{}).some(([k,v])=>/^\d+$/.test(k)&&v?.place===place);}
 function cwOwnHome(){const place=$("place-scene").dataset.place;return onlineSession&&!$("place-overlay").classList.contains("hidden")&&/^lot[0-9]$/.test(place)&&residentialPlots[Number(place.slice(3))]?.owner===onlineSession.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])&&$("place-scene").querySelector('.world-player[data-character-index]:not([style*="display: none"])')?place:"";}
-function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};const storagePlace=leaseLayoutKey(residentialPlots[Number(own.slice(3))],own.slice(3));try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+storagePlace)||"{}");}catch(_){}if(layout?.petMess)layout.petMess={messes:layout.petMess.messes};const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false,...(scene._dining?{dining:scene._dining.shareTable()}:{} )};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...($("place-scene")._dining?.mealRequest()?{meal:$("place-scene")._dining.mealRequest()}:{}),...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
-async function cwRingDoor(i,rec){const place="lot"+i;if(!cwHostPresent(rec.owner,place)){gameAlert("O morador não está em casa.");return;}if(cwVisit){gameAlert("Você já tem uma visita em andamento.");return;}if(!await gameConfirm("Tocar a campainha de "+(rec.name||"Morador")+"?"))return;if(!onlineSession||!cwHostPresent(rec.owner,place))return;cwVisit={owner:rec.owner,place,token:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:Date.now(),entered:false};gameAlert("Campainha tocada! Aguarde a resposta.");}
-async function cwCheckVisits(){const session=onlineSession;if(!session)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){cwVisit=null;try{if(!$("place-overlay").classList.contains("hidden")&&$("place-scene").dataset.place===v.place)closePlace();}finally{for(const c of characters)if(c.location?.place===v.place)delete c.location;saveCharacters().catch(console.error);refreshStreetActors();cwVisitEndedToast();}}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:cwPlotTitle(residentialPlots[Number(v.place.slice(3))])};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
+function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};const storagePlace=leaseLayoutKey(residentialPlots[Number(own.slice(3))],own.slice(3));try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+storagePlace)||"{}");}catch(_){}if(layout?.petMess){const messes=layout.petMess.messes;delete layout.petMess;if(Array.isArray(messes)&&messes.length)layout.petMess={messes};}const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false,...(scene._dining?{dining:scene._dining.shareTable()}:{} )};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...($("place-scene")._dining?.mealRequest()?{meal:$("place-scene")._dining.mealRequest()}:{}),...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
+async function cwRingDoor(i,rec){if(onlineSession?.connected===false||onlineSession?.reading===false){gameAlert("Ainda estamos reconectando. Tente tocar a campainha daqui a pouco.");return;}const place="lot"+i;if(!cwHostPresent(rec.owner,place)){gameAlert("O morador não está em casa.");return;}if(cwVisit){gameAlert("Você já tem uma visita em andamento.");return;}if(!await gameConfirm("Tocar a campainha de "+(rec.name||"Morador")+"?"))return;if(!onlineSession||!cwHostPresent(rec.owner,place))return;cwVisit={owner:rec.owner,place,token:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:Date.now(),entered:false};gameAlert("Campainha tocada! Aguarde a resposta.");}
+async function cwCheckVisits(){const session=onlineSession;if(!session||session.connected===false||session.reading===false)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){cwVisit=null;try{if(!$("place-overlay").classList.contains("hidden")&&$("place-scene").dataset.place===v.place)closePlace();}finally{for(const c of characters)if(c.location?.place===v.place)delete c.location;saveCharacters().catch(console.error);refreshStreetActors();cwVisitEndedToast();}}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:cwPlotTitle(residentialPlots[Number(v.place.slice(3))])};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
 if(own)$("place-scene")._dining?.serveGuests(cwGrants);
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
 setInterval(()=>{if(onlineSession)cwCheckVisits();},1000);
