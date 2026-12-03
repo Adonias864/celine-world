@@ -92,3 +92,100 @@ for(const [side,x] of [['esquerdo',183],['direito',261]]){
   piece(slug,'luva_'+side,name,'Luvas',hand.box,art);
  }
 }
+
+// Coleção Passeio: separate moving sleeve layers use the arm pivots in the renderer.
+const topBox=[151,267,218,157];
+const hoodie=path('M163 332 Q167 305 186 295 L217 283 Q229 267 242 278 Q259 296 280 278 Q292 266 305 283 L335 294 Q355 303 358 331 L344 345 L314 341 L313 399 Q261 415 208 400 L206 341 L179 344 Z','#e9a295','#724957',6)
+ +path('M221 286 Q240 292 260 309 Q279 290 302 285 L293 310 Q279 324 259 320 Q239 324 227 307 Z','#f5beac','#724957',4)
+ +path('M232 357 L286 357 L297 385 Q258 392 222 385 Z','#f1b3a3','#a6676c',3.5)
+ +line('M244 319 L239 345 M277 320 L280 343 M213 393 Q261 403 309 393','#ffe0cd',4)
+ +dot(239,345,3,'#fff1d4')+dot(280,343,3,'#fff1d4');
+piece('moletom_goiaba','camisa','Moletom goiaba','Camisas',topBox,hoodie);
+const cardigan=path('M163 332 Q167 307 186 293 L215 281 L229 284 Q250 312 260 316 Q271 313 291 284 L303 281 L333 295 Q353 307 358 332 L347 345 L314 341 L314 398 Q260 413 207 398 L207 341 L177 347 Z','#a797d9','#584776',6)
+ +path('M219 286 L233 283 Q246 311 260 316 Q273 312 287 283 L301 286 L283 335 L237 335 Z','#fff1dd','#655582',4)
+ +line('M260 321 L260 405 M211 390 Q238 399 259 396 Q287 399 309 390','#ddcff2',5)
+ +path('M216 352 L242 355 L242 373 Q228 380 217 370 Z','#b8a8e8','#766399',3)
+ +path('M277 355 L304 351 L303 371 Q290 381 277 373 Z','#b8a8e8','#766399',3)
+ +dot(267,345,3.5,'#fff2cf')+dot(267,365,3.5,'#fff2cf')+dot(267,385,3.5,'#fff2cf');
+piece('cardiga_lavanda','camisa','Cardigã lavanda','Camisas',topBox,cardigan);
+const polo=path('M165 337 Q171 311 187 299 L218 283 L236 279 Q260 292 284 278 L301 283 L333 296 Q350 311 357 337 Q339 350 310 346 L310 398 Q260 412 209 399 L210 346 Q183 353 165 337 Z','#597eac','#374b6d',6)
+ +path('M229 280 Q259 292 291 280 L289 304 L273 312 L261 303 L248 313 L230 306 Z','#e8f0ee','#374b6d',4)
+ +path('M254 301 L267 306 L267 329 L253 328 Z','#a2b8d0','#374b6d',3)
+ +dot(260,316,2.4,'#fff3d8')
+ +line('M171 332 Q187 341 205 341 M314 340 Q335 342 350 332 M212 390 Q262 403 307 390','#a8c5df',4);
+piece('polo_azul','camisa','Polo azul com gola','Camisas',topBox,polo);
+
+const sleeves={
+ esquerda:{box:[149,315,72,90],d:'M176 333 Q185 314 204 320 Q213 324 214 336 L209 391 Q189 401 164 392 L166 377 Z',cuff:'M164 385 Q184 394 209 383 L209 394 Q185 403 163 394 Z'},
+ direita:{box:[296,309,74,90],d:'M306 327 Q316 308 334 319 Q342 324 345 336 L357 385 Q339 395 312 386 L307 360 Z',cuff:'M310 380 Q334 389 355 378 L358 388 Q339 399 311 390 Z'},
+};
+for(const [slug,name,color,edge,trim] of [
+ ['moletom_goiaba','Moletom goiaba','#e9a295','#724957','#fbc9b9'],
+ ['cardiga_lavanda','Cardigã lavanda','#a797d9','#584776','#c7b8ee'],
+]){
+ for(const [side,fit] of Object.entries(sleeves)){
+  piece(slug,'manga_'+side,name,'Camisas',fit.box,path(fit.d,color,edge,5)+path(fit.cuff,trim,edge,4));
+ }
+}
+
+let berryDress=path('M163 336 Q163 306 184 295 L219 281 Q224 304 236 312 Q248 319 260 319 Q278 317 289 306 L300 282 L331 296 Q354 308 358 337 Q338 353 309 346 L303 375 Q310 412 347 482 Q315 512 260 504 Q206 514 172 482 Q208 410 216 375 L210 346 Q184 356 163 336 Z','#df819d','#784353',6)
+ +line('M223 290 Q230 316 260 324 Q286 320 296 291 M169 332 Q186 347 205 341 M314 340 Q337 347 352 332','#ffd8e0',4)
+ +path('M213 369 Q258 378 305 369 L310 382 Q259 396 209 382 Z','#fae3ba','#965469',4)
+ +line('M181 477 Q210 495 260 490 Q312 497 338 476','#f5afc5',5);
+for(const [x,y] of [[216,434],[260,455],[303,431],[235,475],[293,472]]){
+ berryDress+=path('M'+(x-6)+' '+(y-4)+' Q'+x+' '+(y-8)+' '+(x+6)+' '+(y-4)+' Q'+(x+5)+' '+(y+4)+' '+x+' '+(y+7)+' Q'+(x-5)+' '+(y+3)+' '+(x-6)+' '+(y-4)+' Z','#ffc0bd','#ad536b',1.8)
+ +line('M'+(x-4)+' '+(y-6)+' L'+x+' '+(y-4)+' L'+(x+4)+' '+(y-7),'#6f997e',2.5);
+}
+piece('vestido_morango','vestido','Vestido moranguinho','Vestidos',dressBox,berryDress);
+const denimDress=path('M167 335 Q171 307 192 295 L218 282 L235 281 Q245 305 260 307 Q275 304 285 281 L302 282 L328 292 Q352 308 355 335 Q332 351 309 347 L304 375 Q310 418 337 486 Q273 506 183 486 Q210 425 216 375 L211 347 Q185 352 167 335 Z','#f4d7b4','#53516b',6)
+ +path('M215 286 L236 285 L239 324 Q258 327 281 324 L284 285 L304 286 L306 367 Q312 421 337 485 Q262 506 183 485 Q206 428 214 366 Z','#6d8db9','#414f73',5)
+ +path('M237 339 Q259 343 282 338 L281 363 Q260 378 238 362 Z','#94b0d0','#4d6285',4)
+ +line('M218 373 Q260 382 302 373 M191 475 Q258 490 329 475 M259 382 L259 487','#c5d4e5',4)
+ +dot(229,322,4,'#ffdf9d','#596884',2)+dot(291,322,4,'#ffdf9d','#596884',2);
+piece('jardineira_jeans','vestido','Vestido jardineira jeans','Vestidos',dressBox,denimDress);
+const plaid=path('M206 381 Q258 372 314 381 Q324 422 344 471 Q305 494 260 488 Q215 495 176 471 Q196 421 206 381 Z','#90b7a5','#455e60',5)
+ +line('M183 454 Q217 467 260 461 Q306 468 337 454 M191 435 Q216 445 260 441 Q306 448 330 434 M200 415 Q258 429 319 414','#dce3bc',5)
+ +line('M222 387 L202 476 M244 384 L235 483 M278 384 L286 483 M301 387 L319 477','#5e8477',4)
+ +path('M206 381 Q260 371 314 381 L317 395 Q259 405 203 395 Z','#b6ceae','#455e60',4)+dot(260,388,4,'#f6dfaa');
+piece('saia_xadrez','saia','Saia xadrez sálvia','Saias',skirtBox,plaid);
+
+for(const [slug,name,color,shade,trim,pockets] of [
+ ['cargo_caramelo','Calça cargo caramelo','#c4986f','#645363','#ead0a8',true],
+ ['jogger_lilas','Jogger lilás','#9a86c9','#564873','#d8cbf2',false],
+]){
+ piece(slug,'calca_cintura',name,'Calças',[190,378,140,59],path('M204 387 Q260 380 315 387 L318 430 Q260 438 202 430 Z',color,shade,5)+line('M207 400 Q260 394 313 400',trim,4)+dot(261,389,3.8,trim,shade,2));
+ const left=path(pockets?'M207 422 L260 423 L258 515 Q233 527 205 515 L199 471 Z':'M204 422 L260 424 Q259 478 250 514 Q228 525 209 512 L200 464 Z',color,shade,5)
+ +line('M208 506 Q231 513 254 505',trim,4)
+ +(pockets?path('M208 445 L238 445 L239 473 L212 477 Z',trim,shade,3)+line('M208 452 L238 452',shade,2.5):line('M208 435 Q219 442 223 457',trim,4));
+ piece(slug,'calca_perna_esquerda',name,'Calças',[190,420,72,112],left);
+ piece(slug,'calca_perna_direita',name,'Calças',[258,420,72,112],'<g transform="translate(520 0) scale(-1 1)">'+left+'</g>');
+}
+
+const wellies=path('M33 10 Q52 6 70 11 L68 67 Q81 87 80 99 Q80 113 67 114 L21 114 Q4 114 5 101 Q5 90 17 84 L29 78 Z','#e5b75f','#69523f',5)
+ +path('M6 103 Q39 111 80 100 L78 111 Q43 119 8 112 Z','#f6dfaa','#69523f',4)
+ +line('M35 17 Q49 13 68 17 M37 26 L34 66 M17 96 Q22 91 29 91','#ffdf89',5)
+ +path('M46 40 L49 48 L57 49 L51 54 L53 62 L46 58 L39 62 L41 54 L35 49 L43 48 Z','#fff1ba','#aa773b',2.5);
+const oxfords=path('M7 54 Q11 46 24 43 L37 36 Q52 26 65 33 Q73 34 78 49 L81 64 Q86 80 67 82 L20 82 Q3 80 7 54 Z','#a67961','#5b4448',5)
+ +path('M6 66 Q35 78 81 66 L79 78 Q42 87 8 79 Z','#e4c2a0','#5b4448',4)
+ +path('M11 55 Q27 44 40 48 Q51 54 47 65 Q27 72 10 63 Z','#d39976','#6f514e',3)
+ +line('M42 43 L57 47 M46 37 L61 42','#f4d7b5',3.5)+dot(22,56,1.9,'#895d54')+dot(29,54,1.9,'#895d54')+dot(35,55,1.9,'#895d54');
+const sandalFlower=path('M9 55 Q10 44 25 41 L43 38 Q60 36 72 43 Q83 49 79 65 Q76 79 57 82 L20 81 Q7 79 9 55 Z','#ffd0aa','#79594f',4)
+ +path('M9 64 Q37 74 80 64 L78 77 Q48 87 13 79 Z','#b6a7db','#5e5078',4)
+ +line('M14 49 Q28 54 37 64 M29 43 Q46 49 52 62 M50 39 Q57 40 70 47','#a386ca',7)
+ +dot(29,53,4,'#ffe2ee','#815e9b',1.5)+dot(35,51,4,'#ffe2ee','#815e9b',1.5)+dot(32,57,4,'#ffe2ee','#815e9b',1.5)+dot(32,53,2.6,'#f8ce74');
+const canvasHigh=path('M7 58 Q14 47 32 46 L35 15 Q51 10 72 15 L73 48 L81 59 Q86 70 78 80 Q40 89 10 82 Q2 71 7 58 Z','#708ab8','#3f506d',5)
+ +path('M7 63 Q20 57 31 63 Q37 67 37 73 Q16 79 6 73 Z','#f5f0e5','#3f506d',4)
+ +path('M7 73 Q39 81 81 68 L79 80 Q42 91 9 82 Z','#fff6df','#3f506d',4)
+ +line('M36 49 L62 49 M38 41 L62 41 M39 32 L63 33','#f8ebd6',4)
+ +dot(63,22,4,'#f1d5b5','#3f506d',2);
+for(const [slug,name,y,h,art] of [
+ ['galocha_mel','Galochas cor de mel',473,120,wellies],
+ ['oxford_canela','Oxfords canela',503,89,oxfords],
+ ['sandalia_flor','Sandálias com flor',503,89,sandalFlower],
+ ['tenis_cano_azul','Tênis azul de cano alto',503,89,canvasHigh],
+]){
+ for(const [side,x] of [['esquerdo',183],['direito',261]]){
+  const mirror=side==='direito';
+  piece(slug,'sapato_'+side,name,'Sapatos',[x,y,86,h],'<g transform="translate('+x+' '+y+')">'+(mirror?'<g transform="translate(86 0) scale(-1 1)">'+art+'</g>':art)+'</g>');
+ }
+}

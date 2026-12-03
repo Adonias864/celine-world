@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=187';
+import {chosenVariant} from './wardrobe.js?v=188';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -107,7 +107,9 @@ function leg(ctx,side,state,t){
 function drawDressedArm(ctx,side,state,t){
  const k='braco_'+side,p=geometry(k,state),x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
  ctx.save();ctx.translate(x,y);ctx.rotate(-state.stride*(side==='esquerdo'?1:-1)*.18);ctx.translate(-x,-y);
- draw(ctx,k,state,t,true);draw(ctx,'luva_'+side,state,t,true);ctx.restore();
+ draw(ctx,k,state,t,true);
+ if(!state.dress&&!state.swim)draw(ctx,side==='esquerdo'?'manga_esquerda':'manga_direita',state,t,true);
+ draw(ctx,'luva_'+side,state,t,true);ctx.restore();
 }
 function frame(t){
  for(const [host,record] of sprites){
@@ -157,7 +159,7 @@ export function mountModular(host,character){
 const thumbnails={
  eyes:{box:[172,155,176,96],parts:['cabeca','sobrancelhas','olhos']},
  hair:{box:[80,0,360,365],parts:['cabelo_tras','cabeca','sobrancelhas','olhos','boca','cabelo_frente']},
- shirts:{box:[157,265,206,156],parts:['camisa']},
+ shirts:{box:[149,261,224,160],parts:['manga_esquerda','manga_direita','camisa']},
  pants:{box:[180,375,160,152],parts:['calca_perna_esquerda','calca_perna_direita','calca_cintura']},
  shoes:{box:[177,510,181,94],parts:['sapato_esquerdo','sapato_direito']},
  dresses:{box:[157,265,206,252],parts:['vestido']},
@@ -174,7 +176,9 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  await Promise.all([ready,...pending]);
  if(thumbJobs.get(canvas)!==job)return;
  ctx.clearRect(0,0,canvas.width,canvas.height);
- const [x,y,w,h]=shot.box,scale=Math.min((canvas.width-12)/w,(canvas.height-12)/h);
+ const [x,baseY,w,baseH]=shot.box;
+ const y=kind==='shoes'?Math.min(baseY,...shot.parts.map(key=>geometry(key,{character})?.y??baseY)):baseY;
+ const h=baseH+baseY-y,scale=Math.min((canvas.width-12)/w,(canvas.height-12)/h);
  ctx.save();
  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-x-w/2,-y-h/2);
  const state={character,hair:character.hair,emotion:'neutral',stride:0,sit:0,blink:false};
