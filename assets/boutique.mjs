@@ -124,6 +124,7 @@ export const boutiqueRoom=`
 <figure class="cb-showcase cb-clothes cb-male" aria-label="Exposição masculina: conjunto, calçados, mochila e chapéu"><figcaption>Masculino</figcaption>${display("M")}</figure>
 <button type="button" class="cb-fitting" data-boutique-fitting aria-label="Abrir provador">${fitting}<span>Provador</span></button>
 <div class="cb-window" aria-hidden="true"><span></span></div>
+<div class="cb-cash-mat" aria-hidden="true">CAIXA</div>
 <div class="cb-exit-mat" aria-hidden="true">RUA <span>↓</span></div>
 <div class="cb-plant" aria-hidden="true">${svg('0 0 55 67',plant(27,40,1.1))}</div>
 `;

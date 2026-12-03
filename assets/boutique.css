@@ -90,3 +90,11 @@ dialog.cw-boutique-catalog[data-collection="M"]{background:linear-gradient(140de
 .cw-cb-basket span{font:780 clamp(9px,2.7dvh,15px)/1.15 system-ui}
 @media(max-width:560px){.cw-cb-sex{flex-basis:50%}.cw-cb-actions{gap:3px}.cw-cb-actions button{padding-inline:5px}.cw-boutique-catalog .cw-look-message{font-size:9px}}
 @media(max-height:320px){.cw-cb-sex button,.cw-cb-actions button,.cw-cb-basket button{min-height:31px}.cw-boutique-catalog .cw-look-piece{height:37px}}
+.cw-boutique-catalog .cw-look-close{padding:0 7px;width:auto;min-width:42px;font:900 clamp(10px,3dvh,15px)/1 system-ui}
+.cw-boutique-catalog .cw-cb-tag:empty{display:none}
+.cw-closet-stock .cw-cb-store{background:#cce4d7;border-color:#8ab3a1;color:#31574c}
+.cw-closet-stock .cw-cb-remove{background:#f8dce3;border-color:#d1a2b1;color:#803d61}
+.cw-closet-stock :is(.cw-cb-remove,.cw-cb-store)[hidden]{display:none}
+#world-screen .room-held.cw-boutique-hand{pointer-events:none;cursor:inherit}
+.cw-boutique-catalog .cw-cb-done{background:#567e73;color:#fffaf0;border-color:#4b7268}
+.cb-cash-mat{position:absolute;z-index:3;left:6%;width:16%;top:65%;height:12%;display:grid;place-items:center;box-sizing:border-box;pointer-events:none;border:2px dashed #b685a0;border-radius:5px 5px 12px 12px;background:#f0ccd9;color:#694a63;font:900 clamp(8px,2.45cqh,14px)/1 system-ui}

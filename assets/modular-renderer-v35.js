@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=233';
+import {chosenVariant} from './wardrobe.js?v=241';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -223,8 +223,11 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  if(thumbJobs.get(canvas)!==job)return;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const [baseX,baseY,baseW,baseH]=shot.box;
- const extended=kind==='dresses'?[geometry('vestido',{character})]:kind==='hair'||kind==='shoes'
-  ?shot.parts.map(key=>chosenVariant(character,key)?.geometry):[];
+ const extended=kind==='dresses'?[geometry('vestido',{character})]:['hair','shoes','shirts','gloves'].includes(kind)
+  ?shot.parts.map((key,i)=>{
+    const p=chosenVariant(character,key)?.geometry;
+    return p&&kind==='gloves'?{...p,x:p.x+(i===0?42:-42)}:p;
+  }):[];
  const boxes=extended.filter(Boolean);
  const x=Math.min(baseX,...boxes.map(p=>p.x));
  const y=Math.min(baseY,...boxes.map(p=>p.y));

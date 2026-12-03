@@ -32,6 +32,6 @@ Abra o site pelo GitHub Pages. Clique em **Começar a jogar** ou em **Entrar / C
 
 ## Lojinha da Celine
 
-As vitrines do interior são apenas de exposição. No provador, escolha a coleção masculina ou feminina, experimente a peça e coloque-a na sacola. A sacola é o carrinho do catálogo; a compra dentro do jogo é grátis e não altera o visual equipado. A opção **Vestir e salvar** continua independente da compra, para peças compatíveis com o personagem.
+No provador, toque numa peça para colocar ou tirar da sacola. Cada personagem leva até cinco peças de cada vez. Saia do provador, aproxime o personagem do caixa e toque para pagar; o caixa é simulado, sem dinheiro real. Leve a sacola na mão até em casa e abra seu guarda-roupa. **Guardar sacola** disponibiliza as peças e libera a próxima compra.
 
-Ao finalizar, as peças são gravadas no perfil usando a gravação existente dos personagens. No guarda-roupa de casa, **Minhas compras** mostra as peças compatíveis com o personagem selecionado. A sacola física, carregada até em casa antes de guardar as roupas, continua sendo uma etapa futura.
+Cada conta tem seu próprio acervo, começando pelo catálogo que já existia. As coleções novas só ficam disponíveis no guarda-roupa depois de compradas e guardadas. Ao excluir uma peça do guarda-roupa ela volta a ficar disponível para aquela conta na loja. O guarda-roupa não tem o limite de cinco da sacola. O mundo online mostra a aparência da sacola, mas não envia o conteúdo nem o inventário para outros jogadores.
