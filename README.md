@@ -37,3 +37,7 @@ No provador, toque numa peça para colocar ou tirar da sacola. Cada personagem l
 Cada conta tem seu próprio acervo, começando pelo catálogo que já existia. As coleções novas só ficam disponíveis no guarda-roupa depois de compradas e guardadas. Ao excluir uma peça do guarda-roupa ela volta a ficar disponível para aquela conta na loja. O guarda-roupa não tem o limite de cinco da sacola. O mundo online mostra a aparência da sacola, mas não envia o conteúdo nem o inventário para outros jogadores.
 
 Cada coleção tem quatro pijamas combináveis: a camisa aparece em **Camisas**, e a parte de baixo em **Calças**, sendo contadas separadamente na sacola. Também foram acrescentados 30 modelos em cada coleção nas categorias de acessórios, chapéus e partes de baixo. Camisetas masculinas anteriormente sem mangas mantêm sua identidade no guarda-roupa, com a arte atualizada para cobrir os ombros.
+
+## Bemol no Centro Comercial
+
+A loja fica à direita do Supermercado Varejista. Toque na fachada para entrar e experimente as demonstrações de Som e TV, Cozinha e Quarto. Os aparelhos da exposição ligam e desligam no local; não são adicionados ao inventário. A marca «Rua» e a porta voltam ao passeio em frente à Bemol.

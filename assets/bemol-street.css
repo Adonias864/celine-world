@@ -1,0 +1,31 @@
+/* The electronics store shares the market sidewalk, without moving any old venue. */
+#world-screen .world-town .cw-town-bemol {
+ position:absolute;left:1564px;bottom:-2px;width:422px;height:239px;
+ z-index:4;transform-origin:bottom left;scale:1.12;cursor:pointer;pointer-events:auto;
+ touch-action:pan-x;-webkit-tap-highlight-color:transparent;
+}
+#world-screen .world-town .cw-town-bemol > svg {
+ width:100%;height:100%;display:block;overflow:visible;pointer-events:none;
+ filter:drop-shadow(0 3px 3px #453c463b);
+}
+#world-screen .world-town .cw-town-bemol .extra-door{
+ position:absolute;left:var(--bm-door-left);top:var(--bm-door-top);width:var(--bm-door-width);
+ height:var(--bm-door-height);bottom:auto;right:auto;pointer-events:none;background:none;border:0;box-shadow:none;
+}
+#world-screen .world-town .cw-town-bemol .extra-door::before,
+#world-screen .world-town .cw-town-bemol .extra-door::after{content:none}
+#world-screen .world-town .cw-town-bemol:focus-visible{outline:3px solid #fff4e5;outline-offset:4px;border-radius:16px}
+#world-screen.cw-world-night .cw-town-bemol > svg {filter:brightness(.89) saturate(.92) drop-shadow(0 3px 3px #33293844)}
+#world-screen.cw-world-night .cw-town-bemol .bm-facade-glass{fill:#c99672}
+#world-screen.cw-world-night .cw-town-bemol .bm-facade-lamp{fill:#ffebae;filter:drop-shadow(0 1px 4px #ffc680)}
+#world-screen .place-scene[data-place="bemol"] > .room-avatar{z-index:10!important;scale:var(--cb-avatar-fit,.85)}
+#world-screen .place-scene[data-place="bemol"] > .room-avatar:not(.cw-online-actor){transition:none!important}
+#world-screen:has(#place-overlay:not(.hidden) .place-scene[data-place="bemol"]) .cw-speech-button{left:12px;right:auto}
+#world-screen .place-scene[data-place="bemol"] .cw-street-door svg {width:100%;height:100%;display:block;pointer-events:none}
+#world-screen .place-scene[data-place="bemol"] .cw-street-door::before,
+#world-screen .place-scene[data-place="bemol"] .cw-street-door::after{content:none}
+#world-screen .place-scene[data-place="bemol"] .cw-street-door{pointer-events:auto;-webkit-tap-highlight-color:transparent}
+@media(max-height:480px) and (orientation:landscape){
+ #world-screen .world-town .cw-town-bemol{left:1328px;scale:.65}
+ #world-screen .world-sky[data-district="commerce"]{width:1702px!important}
+}
