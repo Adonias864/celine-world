@@ -134,3 +134,13 @@
  #studio-screen .cw-roster-kicker {font-size:9px;}
  #studio-screen .cw-roster-header h2 {font-size:20px;}
 }
+
+/* The same mark, served in a compact copy, only on the post-login top bar. */
+.app-shell:has(#studio-screen:not(.hidden)) > .topbar .brand {min-width:0;gap:6px;}
+.app-shell:has(#studio-screen:not(.hidden)) > .topbar .brand-star {display:none;}
+.app-shell:has(#studio-screen:not(.hidden)) > .topbar .cw-brand-logo {
+ display:block;width:auto;height:clamp(31px,6.2svh,56px);object-fit:contain;flex:none;
+}
+@media (max-width:370px) {
+ .app-shell:has(#studio-screen:not(.hidden)) > .topbar .brand {font-size:11px;}
+}

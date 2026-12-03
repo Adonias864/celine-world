@@ -34,37 +34,24 @@
  font:900 clamp(10px,1.5vw,15px)/1.2 Nunito,system-ui,sans-serif;
 }
 #welcome-screen .cw-lobby-label svg {width:1em;height:1em;fill:#a267b9;flex:none;}
-#welcome-screen #cw-lobby-title {
- margin:0;font:1000 clamp(55px,8.45vw,123px)/.82 Nunito,system-ui,sans-serif;
- letter-spacing:-.082em;color:#7144a1;-webkit-text-stroke:.032em #fffaf4;
- paint-order:stroke fill;filter:drop-shadow(0 .037em 0 #cfacd9);
+#welcome-screen .cw-lobby-headline {
+ margin:0;color:#7144a1;font:1000 clamp(33px,5.8vw,76px)/.94 Nunito,system-ui,sans-serif;
+ letter-spacing:-.055em;text-shadow:0 2px #efdaeb;
 }
-#welcome-screen #cw-lobby-title :is(span,b) {display:block;font-weight:inherit;padding-right:.1em;}
-#welcome-screen #cw-lobby-title b {color:#aa416f;}
 #welcome-screen .cw-lobby-tagline {
  color:var(--lobby-soft);max-width:26ch;margin:clamp(13px,2.4vw,25px) 0 0;
  font:800 clamp(13px,1.9vw,21px)/1.34 Nunito,system-ui,sans-serif;text-wrap:pretty;
 }
 #welcome-screen .cw-lobby-art {
- grid-area:art;position:relative;margin:0;min-width:0;aspect-ratio:640/464;
- background:#e6d5f9;border:clamp(4px,1.15vw,11px) solid #fff9f2;
- border-radius:clamp(21px,4vw,39px);box-shadow:0 0 0 1px #e8cfdf,0 8px 0 #d5adcb65,0 17px 30px #80557d24;
+ grid-area:art;position:relative;display:grid;place-items:center;min-width:0;
+ width:min(100%,524px);justify-self:center;margin:0;aspect-ratio:816/665;
+ background:radial-gradient(ellipse at 50% 47%,#ffe8ca 0,#f8daed 53%,transparent 73%);
 }
 #welcome-screen .cw-lobby-art img {
- display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;
+ display:block;width:100%;height:auto;object-fit:contain;
+ filter:drop-shadow(0 7px 2px #9a6b8c38);pointer-events:none;
 }
-#welcome-screen .cw-lobby-postcard {
- position:absolute;bottom:7%;left:5%;display:inline-flex;align-items:center;gap:.35em;
- padding:.37em .7em;border-radius:999px;border:1px solid #ead1ba;background:#fff2d9;color:#6f5256;
- box-shadow:0 3px #825d7350;font:900 clamp(9px,1.55vw,14px)/1.1 Nunito,system-ui,sans-serif;
-}
-#welcome-screen .cw-lobby-postcard svg {width:1.25em;height:1.25em;fill:none;stroke:#b57379;stroke-width:1.8;}
-#welcome-screen .cw-lobby-sticker {
- position:absolute;top:7%;right:-3%;width:clamp(35px,7.8vw,82px);aspect-ratio:1;
- display:grid;place-items:center;border:3px solid #fff6e7;border-radius:29%;background:#f8c1d9;
- box-shadow:0 4px #91688a48;transform:rotate(12deg);
-}
-#welcome-screen .cw-lobby-sticker svg {width:68%;height:68%;fill:#da789f;stroke:#fff2dc;stroke-width:1.5;}
+.topbar .cw-brand-logo {display:none;}
 #welcome-screen .cw-lobby-controls {
  grid-area:controls;align-self:start;display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,263px);gap:10px;
 }
@@ -83,14 +70,14 @@
 #welcome-screen :is(#start-button,#welcome-login):focus-visible {outline:3px solid #a65b99;outline-offset:4px;}
 @media (orientation:portrait) and (max-width:700px) {
  #welcome-screen:not(.hidden) {
-  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"intro" "art" "controls";
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"art" "intro" "controls";
   justify-items:center;gap:clamp(13px,2.35svh,23px);padding:clamp(17px,3.35svh,32px) clamp(13px,5vw,32px);
  }
  #welcome-screen .cw-lobby-intro {text-align:center;}
- #welcome-screen #cw-lobby-title {font-size:clamp(43px,9.5vw,73px);white-space:nowrap;}
- #welcome-screen #cw-lobby-title :is(span,b) {display:inline;padding:0;}
+ #welcome-screen .cw-lobby-headline {font-size:clamp(21px,6vw,40px);}
+ #welcome-screen .cw-lobby-headline br {display:none;}
  #welcome-screen .cw-lobby-tagline {margin:11px auto 0;max-width:30ch;text-wrap:balance;}
- #welcome-screen .cw-lobby-art {width:min(100%,clamp(218px,51svh,432px));}
+ #welcome-screen .cw-lobby-art {width:min(100%,clamp(192px,48svh,414px));}
  #welcome-screen .cw-lobby-controls {width:min(100%,375px);gap:8px;}
  #welcome-screen :is(#start-button,#welcome-login) {min-height:49px;}
 }
@@ -101,20 +88,21 @@
   padding:clamp(10px,3.5vh,21px) clamp(14px,4vw,33px);column-gap:clamp(13px,4vw,36px);row-gap:10px;
  }
  #welcome-screen .cw-lobby-label {margin-bottom:7px;font-size:clamp(9px,2.8svh,13px);}
- #welcome-screen #cw-lobby-title {font-size:clamp(36px,14.8svh,68px);}
+ #welcome-screen .cw-lobby-headline {font-size:clamp(26px,9.8svh,45px);}
  #welcome-screen .cw-lobby-tagline {margin-top:9px;font-size:clamp(11px,4svh,15px);}
  #welcome-screen .cw-lobby-controls {gap:7px;}
  #welcome-screen :is(#start-button,#welcome-login) {min-height:42px;font-size:clamp(12px,4svh,16px);}
- #welcome-screen .cw-lobby-art {width:min(100%,calc(76svh * 1.38));justify-self:center;}
+ #welcome-screen .cw-lobby-art {width:min(100%,calc(72svh * 816 / 665));justify-self:center;}
 }
 @media (prefers-reduced-motion:reduce) {
  #welcome-screen :is(#start-button,#welcome-login) {transition:none;}
 }
-@media (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:330px) {
- #welcome-screen #cw-lobby-title b {margin-inline-start:.08em;}
-}
 @media (orientation:landscape) and (max-height:330px) {
- #welcome-screen #cw-lobby-title {font-size:clamp(26px,6.3vw,37px);letter-spacing:-.065em;white-space:nowrap;}
- #welcome-screen #cw-lobby-title :is(span,b) {display:inline;padding:0;}
- #welcome-screen .cw-lobby-tagline {max-width:none;}
+ #welcome-screen:not(.hidden) {row-gap:7px;padding-block:8px;}
+ #welcome-screen .cw-lobby-headline {font-size:clamp(22px,5.1vw,32px);}
+ #welcome-screen .cw-lobby-tagline {max-width:none;margin-top:7px;}
+}
+@media (orientation:portrait) and (max-height:600px) {
+ #welcome-screen .cw-lobby-art {width:min(100%,clamp(173px,41svh,249px));}
+ #welcome-screen:not(.hidden) {gap:10px;padding-block:15px;}
 }

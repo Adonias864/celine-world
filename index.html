@@ -100,14 +100,16 @@
   <link rel="stylesheet" href="assets/house-models.css?v=228">
   <link rel="stylesheet" href="assets/home-look.css?v=227">
   <link rel="stylesheet" href="assets/home-furniture-move.css?v=229">
-  <link rel="stylesheet" href="assets/welcome.css?v=230">
-  <link rel="stylesheet" href="assets/studio-hub.css?v=231">
+  <link rel="stylesheet" href="assets/welcome.css?v=232">
+  <link rel="stylesheet" href="assets/studio-hub.css?v=232">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Celine World início">
-        <span class="brand-star">✦</span><span>CELINE <b>WORLD</b></span>
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <img class="cw-brand-logo" src="assets/celine-logo-small.webp?v=232" width="188" height="153" alt="" decoding="async">
+        <span aria-hidden="true">CELINE <b>WORLD</b></span>
       </a>
       <div class="top-actions">
         <span id="save-status" class="save-status">● Salvamento local</span>
@@ -118,15 +120,13 @@
     <main>
       <section id="welcome-screen" class="welcome-screen" aria-labelledby="cw-lobby-title">
         <div class="cw-lobby-intro">
-          <p class="cw-lobby-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.4 4.6 9.8 11 11-6.4 1.2-9.8 4.6-11 11C10.8 16.6 7.4 13.2 1 12 7.4 10.8 10.8 7.4 12 1Z"/></svg> Seu mundo, do seu jeito</p>
-          <h1 id="cw-lobby-title"><span>Celine</span> <b>World</b></h1>
+          <p class="cw-lobby-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.4 4.6 9.8 11 11-6.4 1.2-9.8 4.6-11 11C10.8 16.6 7.4 13.2 1 12 7.4 10.8 10.8 7.4 12 1Z"/></svg> Boas-vindas!</p>
+          <p class="cw-lobby-headline" aria-hidden="true">Seu mundo,<br> do seu jeito</p>
           <p class="cw-lobby-tagline">Crie seu personagem, decore sua casa e descubra novos cantinhos.</p>
         </div>
-        <figure class="cw-lobby-art" aria-hidden="true">
-          <img src="assets/welcome-neighborhood.svg?v=230" width="640" height="464" alt="" fetchpriority="high">
-          <span class="cw-lobby-postcard"><svg viewBox="0 0 20 20"><path d="M10 17s-6-4.1-6-8.2a6 6 0 0 1 12 0c0 4.1-6 8.2-6 8.2Z"/><circle cx="10" cy="8.6" r="2.1"/></svg> Bairro residencial</span>
-          <span class="cw-lobby-sticker"><svg viewBox="0 0 32 32"><path d="M16 27S3 19.7 3 11.4C3 5.4 11 3 16 10c5-7 13-4.6 13 1.4C29 19.7 16 27 16 27Z"/></svg></span>
-        </figure>
+        <h1 id="cw-lobby-title" class="cw-lobby-art">
+          <img src="assets/celine-logo.webp?v=232" width="816" height="665" alt="Celine World" fetchpriority="high">
+        </h1>
         <div class="cw-lobby-controls">
           <button id="start-button" class="button button-primary" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg><span>Jogar</span>
