@@ -36,7 +36,7 @@ function position(node,x,y){
 }
 function overlapsDoor(scene,node){
  const a=node.getBoundingClientRect();
- return [...scene.querySelectorAll(":scope > .cw-street-door,:scope > .cw-hygiene-entry,:scope > .hm-stair")].some(door=>{
+ return [...scene.querySelectorAll(":scope > .cw-street-door,:scope > .cw-hygiene-entry,:scope > .hm-stairway > .hm-stair")].some(door=>{
    const r=door.getBoundingClientRect();
    return r.width>0&&r.height>0&&a.left<r.right-7&&a.right>r.left+7&&a.top<r.bottom-7&&a.bottom>r.top+7;
  });

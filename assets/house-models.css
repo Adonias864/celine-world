@@ -52,28 +52,42 @@ dialog.hm-house-dialog > div:not(.cw-house-models) > svg {width:min(190px,56vw);
  background:repeating-linear-gradient(90deg,#b8a78d51 0 2px,#fff3d681 2px 4px,transparent 4px 51px),linear-gradient(#b18f6340,transparent 33%),var(--cut-floor);
 }
 .hm-signature {position:absolute;left:42.6%;top:26%;width:clamp(44px,17dvh,83px);height:19%;z-index:2;pointer-events:none;}
-.hm-signature svg,.hm-upper svg,.hm-stair svg {width:100%;height:100%;display:block;pointer-events:none;}
+.hm-signature svg,.hm-upper svg {width:100%;height:100%;display:block;pointer-events:none;}
 .hm-signature--forest,.hm-signature--coral,.hm-signature--beach,.hm-signature--breeze {left:43.7%;top:auto;bottom:calc(var(--cut-contact) - 1%);height:30%}
 .cw-home-zoned .cut-picture {display:none}
 .cw-home-zoned[data-home-theme="aurora"]>.room-window {border-radius:6px;}
 .cw-home-zoned[data-home-theme="forest"]>.room-window {border-color:#f4d5a4;}
+/* The landing stays tappable without making the entire stairwell an invisible hit area. */
+.hm-stairway {
+ position:absolute;left:16%;top:-2px;bottom:calc(var(--cut-contact) - 10%);
+ width:clamp(128px,19%,230px);z-index:4;pointer-events:none;
+}
+.hm-stair-art {position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.hm-stair-art svg {display:block;width:100%;height:100%;overflow:hidden;}
+.hm-stair-descent {display:none;}
 .hm-stair {
- position:absolute;left:43%;top:auto;bottom:calc(var(--cut-contact) - 5%);width:clamp(55px,24dvh,100px);
- height:clamp(65px,25dvh,106px);background:none;border:0;padding:0;margin:0;z-index:13;
- cursor:pointer;touch-action:manipulation;outline-offset:3px;
+ position:absolute;left:0;bottom:-5px;min-width:67px;min-height:45px;
+ padding:5px 7px 0;border:0;background:none;box-shadow:none;
+ cursor:pointer;pointer-events:auto;touch-action:manipulation;outline-offset:2px;
+ display:grid;place-items:end center;
 }
 .hm-stair span {
- position:absolute;top:76%;left:50%;translate:-50% 0;min-width:70%;
- padding:3px 7px;border:1px solid #b28f9d;border-radius:999px;background:#fff2da;color:#6c4d68;
- font:850 clamp(9px,2.6dvh,15px)/1.1 system-ui;white-space:nowrap;pointer-events:none;
+ padding:4px 10px;border:1px solid #af8397;border-radius:999px;
+ background:#fff2da;color:#6c4d68;box-shadow:0 3px #906c773b;
+ font:850 clamp(10px,2.8dvh,15px)/1.1 system-ui;white-space:nowrap;pointer-events:none;
 }
 .hm-stair:focus-visible,.hm-upper-seat:focus-visible{outline:3px solid #866494;border-radius:8px}
 .cw-home-zoned:not([data-house-level="upper"])>.hm-upper {display:none}
-.cw-home-zoned[data-house-level="upper"] > :not(.hm-upper,.hm-stair,[data-bedroom-floor="upper"],.room-avatar,.cw-follow-pet,.portable-ground,.cw-pet-menu,.cw-sleep-zzz) {display:none!important}
+.cw-home-zoned[data-house-level="upper"] > :not(.hm-upper,.hm-stairway,[data-bedroom-floor="upper"],.room-avatar,.cw-follow-pet,.portable-ground,.cw-pet-menu,.cw-sleep-zzz) {display:none!important}
 .cw-home-zoned[data-house-level="upper"]>.room-avatar:not([data-house-level="upper"]),
 .cw-home-zoned:not([data-house-level="upper"])>.room-avatar[data-house-level="upper"] {display:none!important}
-.cw-home-zoned[data-house-level="upper"]>.hm-stair {left:69.5%;bottom:calc(var(--cut-contact) - 6%);transform:scaleX(-1);}
-.cw-home-zoned[data-house-level="upper"]>.hm-stair span {transform:scaleX(-1)}
+.cw-home-zoned[data-house-level="upper"]>.hm-stairway {
+ left:66.5%;top:calc(var(--cut-seam) - 6%);bottom:-9%;
+ width:clamp(115px,17%,215px);
+}
+.cw-home-zoned[data-house-level="upper"] .hm-stair-rise {display:none;}
+.cw-home-zoned[data-house-level="upper"] .hm-stair-descent {display:block;}
+.cw-home-zoned[data-house-level="upper"] .hm-stair {top:0;bottom:auto;}
 .hm-upper {position:absolute;inset:0;z-index:2;pointer-events:none;}
 .hm-upper>div,.hm-upper-seat {position:absolute;}
 .hm-upper-wall {inset:0 0 calc(100% - var(--cut-seam));background:radial-gradient(ellipse at 46% 40%,#fff5df,transparent 51%),repeating-linear-gradient(90deg,#d5b0c152 0 2px,transparent 3px 25px),var(--cut-wall);border-bottom:6px solid #c29585;box-shadow:inset 0 15px #89547b18;}
@@ -96,7 +110,7 @@ dialog.hm-house-dialog > div:not(.cw-house-models) > svg {width:min(190px,56vw);
 
 .hm-upper-books {left:56.3%;width:clamp(81px,30dvh,153px);height:28%;bottom:30%;}
 .hm-upper-wall::before {content:"";position:absolute;top:13%;left:0;right:0;height:9px;border-block:2px solid #b98d86;background:#f1cfb7;box-shadow:0 3px #8a648132;}
-#world-screen .hm-stair {filter:drop-shadow(0 4px 2px #6e4d552e);}
+
 [data-home-theme="breeze"] .hm-upper-floor {background:repeating-linear-gradient(90deg,#a2aaa14c 0 2px,transparent 3px 62px),linear-gradient(#98b6bb4a,transparent 34%),#e6dac0;}
 [data-home-theme="breeze"] .hm-signature--breeze {left:46.5%;bottom:calc(var(--cut-contact) + 1%);height:20%;}
 dialog.hm-house-dialog>button,dialog.hm-house-dialog .cw-home-actions button {
@@ -223,7 +237,7 @@ dialog.hm-house-dialog .cw-house-models .hm-style-current {margin-left:4px;color
 #world-screen .cw-home-zoned[data-upper-bedroom]:not([data-house-level="upper"]) > [data-bedroom-floor="upper"],
 #world-screen .cw-home-zoned[data-upper-bedroom] .cut-shell > :is(.cut-bedroom-detail,.cut-bedroom-window,.cut-pendant.at-bed,.cut-shelf) {display:none!important;}
 #world-screen .place-scene.cw-home-zoned[data-upper-bedroom]:not([data-house-level="upper"]).cw-lights-off::after {opacity:0;}
-.cw-home-zoned[data-upper-bedroom]:not([data-house-level="upper"])>.hm-stair {left:17%;bottom:calc(var(--cut-contact) - 6%);}
+
 .hm-ground-hall {position:absolute;z-index:3;pointer-events:none;left:4.2%;bottom:calc(var(--cut-contact) - 13%);width:clamp(91px,12.5%,180px);height:42%;}
 .hm-ground-hall svg {width:100%;height:100%;}
 #world-screen .place-scene.cw-home-zoned[data-upper-bedroom]>.room-bed {left:var(--hm-bed-x);width:var(--hm-bed-w);}

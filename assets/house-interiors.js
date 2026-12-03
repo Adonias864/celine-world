@@ -14,7 +14,32 @@ export function homeSignature(theme){
  }
  return `<div class="hm-signature hm-signature--${theme}" aria-hidden="true">${art[theme]||floral}</div>`;
 }
-const stair=svg("0 0 136 134",`<path d="M7 123h121V25h-23v20H82v20H59v20H36v20H7Z" fill="#cf9e83" stroke="#9a716b" stroke-width="3" stroke-linejoin="round"/><path d="M8 103h27m0-20h24m0-20h24m0-20h23m0-20h22" fill="none" stroke="#f9d7ac" stroke-width="6" stroke-linecap="round"/><path d="M12 87 121 7M17 83v28m24-47v25m24-43v21m24-40v20m26-38v22" fill="none" stroke="#9d7782" stroke-width="3.5" stroke-linecap="round"/><path d="M12 87 121 7" fill="none" stroke="#e9bec3" stroke-width="6" stroke-linecap="round"/>`);
+// Rise beyond the top crop so neither the steps nor the rail have a visible end.
+const stepX=12,stepY=21;
+const steps=Array.from({length:15},(_,i)=>`h${stepX}v-${stepY}`).join("");
+const ascendingStair=(svg("0 0 210 274",`
+<ellipse cx="49" cy="270" rx="47" ry="7" fill="#7e57693b"/>
+<path d="M8 263h12v-13${steps}h19v24L53 272H8Z" fill="#bf8c76" stroke="#966d69" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M8 263h12v-13${steps}" fill="none" stroke="#ffe4b7" stroke-width="5" stroke-linejoin="round"/>
+<path d="M22 250l152-266h30L46 266H23Z" fill="#e7b59b" opacity=".38"/>
+<path d="m18 267 30-4 155-267" fill="none" stroke="#a27771" stroke-width="2.5" opacity=".7"/>
+<g stroke="#9e757f" stroke-width="4.2" stroke-linecap="round">
+${Array.from({length:7},(_,i)=>`<path d="M${16+i*24} ${222-i*42}v33"/>`).join("")}
+</g>
+<path d="M10 231 162-35" fill="none" stroke="#9c727e" stroke-width="10" stroke-linecap="round"/>
+<path d="M10 229 162-37" fill="none" stroke="#f2c4c4" stroke-width="6" stroke-linecap="round"/>
+<path d="M5 265h29" stroke="#fbe1b7" stroke-width="4.5" stroke-linecap="round"/>
+`).replace("<svg ","<svg preserveAspectRatio=\"none\" "));
+const descendingStair=svg("0 0 210 160",`
+<path d="M4 35h83l118 100v28H99L4 57Z" fill="#91656d" stroke="#946f6a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M12 41h67l114 104H102L12 56Z" fill="#78575d"/>
+<path d="M9 38h33v13h13v13h13v13h13v13h13v13h13v13h13v13h13v13h13v13h13v12h34V146L65 38Z" fill="#c38d77" stroke="#9c6e62" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M9 38h33v13h13v13h13v13h13v13h13v13h13v13h13v13h13v13h13v13h13v12" fill="none" stroke="#f9d6aa" stroke-width="4" stroke-linejoin="round"/>
+<path d="M59 10v26m23-3v24m23-1v24m23-1v24m23-1v24m23-1v24" stroke="#9d7580" stroke-width="4" stroke-linecap="round"/>
+<path d="M54 6l143 143" stroke="#a87986" stroke-width="9" stroke-linecap="round"/>
+<path d="M53 4l143 143" stroke="#edbfc4" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M7 34h75" stroke="#fff0cb" stroke-width="6" stroke-linecap="round"/>
+`);
 const reading=svg("0 0 172 125",`<ellipse cx="87" cy="112" rx="80" ry="9" fill="#856e8527"/><path d="M20 73V39q0-18 20-18h91q20 0 20 18v34" fill="#c2a7d3" stroke="#8e759f" stroke-width="3.5"/><rect x="10" y="59" width="152" height="42" rx="18" fill="#d8bbdf" stroke="#9f7baa" stroke-width="3.5"/><path d="M25 101v10m122-10v10" stroke="#8c6c7b" stroke-width="6" stroke-linecap="round"/><rect x="33" y="64" width="107" height="23" rx="8" fill="#edcee8"/><path d="M104 45q14-6 25 0l-3 20h-20z" fill="#f4d89f" stroke="#b99786" stroke-width="2"/><path d="M51 65l20-11 16 8-16 13z" fill="#91b9b7" stroke="#709a9d" stroke-width="2.3"/>`);
 const loftBooks=svg("0 0 170 107",`
 <ellipse cx="86" cy="99" rx="79" ry="6" fill="#895d7526"/>
@@ -43,4 +68,8 @@ export const upperHouse=`<div class="hm-ground-hall" aria-hidden="true">${hall}<
  <button type="button" class="hm-upper-seat" aria-label="Sentar no sofá do andar de cima">${reading}</button>
  <div class="hm-upper-rail" aria-hidden="true"></div>
 </div>
-<button type="button" class="hm-stair" aria-label="Subir para o segundo andar">${stair}<span>Subir</span></button>`;
+<div class="hm-stairway">
+ <div class="hm-stair-art hm-stair-rise" aria-hidden="true">${ascendingStair}</div>
+ <div class="hm-stair-art hm-stair-descent" aria-hidden="true">${descendingStair}</div>
+ <button type="button" class="hm-stair" aria-label="Subir para o segundo andar"><span>Subir</span></button>
+</div>`;
