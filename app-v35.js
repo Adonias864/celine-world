@@ -1,3 +1,4 @@
+import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=223";
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
@@ -119,6 +120,30 @@ function cwGroupValue(c,keys){
 }
 const cwEyeStyles=["Original","Redondos","Ovais","Pequenos","Amendoados"];
 const cwHairKeys=cwClothingGroups[3][1];
+// Keep the live hairstyle and dye when saving a look outside the salon.
+function preserveSalonHair(target,original){
+  if(!original)return target;
+  for(const key of ["hair","hairColor","salonHairTint"]){
+    if(Object.hasOwn(original,key))target[key]=original[key];else delete target[key];
+  }
+  if(target.wardrobe||original.wardrobe){
+    target.wardrobe={...target.wardrobe};
+    for(const part of cwHairKeys){
+      if(Object.hasOwn(original.wardrobe||{},part))target.wardrobe[part]=original.wardrobe[part];
+      else delete target.wardrobe[part];
+    }
+  }
+  return target;
+}
+function preserveStudioHair(target){
+  if(creating||!characters[selected])return target;
+  const original=characters[selected];
+  preserveSalonHair(target,original);
+  for(const key of ["model","customV1"]){
+    if(Object.hasOwn(original,key))target[key]=original[key];else delete target[key];
+  }
+  return target;
+}
 const cwOutfitKinds={Camisas:"shirts",Vestidos:"dresses",Saias:"skirts",Calças:"pants",Sapatos:"shoes",Luvas:"gloves",Acessórios:"accessories"};
 const cwAtelierGroups=Object.keys(cwOutfitKinds).map(title=>cwClothingGroups.find(([name])=>name===title));
 const cwEmptyPiece={dresses:"Sem vestido",skirts:"Sem saia",gloves:"Sem luvas",accessories:"Flor original"};
@@ -172,6 +197,7 @@ function cwGuessMaleLook(c){
     &&Object.entries(look.wardrobe).every(([part,id])=>c.wardrobe?.[part]===id))?.key;
 }
 function cwApplyMaleLook(key){
+  if(!creating)return;
   const preset=masculineLooks.find(p=>p.key===key);
   if(preset){current={...current,...preset.look,wardrobe:{...preset.look.wardrobe}};fillEditor();}
 }
@@ -211,28 +237,45 @@ function cwRenderSex(){
         ?masculineLooks[0].look
         :{hair:value==="M"?"Curto":"Longo",wardrobe:{},customV1:true};
       const look=cwFitCatalog(saved||{model,...fallback},value);
-      current={...current,...look,sex:value};
+      current=preserveStudioHair({...current,...look,sex:value});
       fillEditor();
     };
     return b;
   }));
 }
+const cwStudioHairTab=document.querySelector('.cw-editor-tabs [aria-controls="cw-editor-hair"]');
+const cwStudioHairNote=document.createElement("small");
+cwStudioHairNote.className="custom-group";
+cwStudioHairNote.textContent="Para mudar penteado ou cor do cabelo, vá ao Salão de beleza.";
+cwStudioHairNote.hidden=true;
+cwStudioHairTab.parentElement.after(cwStudioHairNote);
+function cwSyncStudioHair(){
+  if(!creating&&cwStudioHairTab.getAttribute("aria-pressed")==="true"){
+    cwStudioHairTab.parentElement.querySelector('[aria-controls="cw-editor-look"]').click();
+  }
+  cwStudioHairTab.hidden=!creating;cwStudioHairTab.disabled=!creating;
+  cwStudioHairNote.hidden=creating;
+  cwStudioHairTab.parentElement.style.gridTemplateColumns=creating?"":"repeat(2,minmax(0,1fr))";
+  if(!creating)$("cw-editor-hair").classList.add("hidden");
+}
 function cwRenderAtelier(){
+  cwSyncStudioHair();
   const modular=current.model==="modular-v2";
   wardrobePanel.hidden=!modular;$("outfit-options").parentElement.hidden=modular;
-  const models=$("cw-masculine-models"),showModels=modular&&current.sex==="M";
+  const models=$("cw-masculine-models"),showModels=creating&&modular&&current.sex==="M";
   models.parentElement.hidden=!showModels;
   if(showModels)cwVisualPicker(models,"models",masculineLooks.map(({key,label})=>[key,label]),cwGuessMaleLook(current),
     key=>masculineLooks.find(p=>p.key===key).look,cwApplyMaleLook);
   const eyes=$("eye-options"),hair=$("hair-options");
+  if(!creating){visualPickers.delete(hair);hair.classList.remove("cw-piece-grid");hair.replaceChildren();}
   if(!modular){
     for(const root of [eyes,hair]){visualPickers.delete(root);root.classList.remove("cw-piece-grid");}
-    renderChoices("eye-options",cwEyeStyles,current.eyeStyle||"Original",v=>{current.eyeStyle=v;current.customV1=true;updatePreview();});
-    renderChoices("hair-options",cwClassicHair(current),current.hair,v=>{current.hair=v;updatePreview();});
+    renderChoices("eye-options",cwEyeStyles,current.eyeStyle||"Original",v=>{current.eyeStyle=v;if(creating)current.customV1=true;updatePreview();});
+    if(creating)renderChoices("hair-options",cwClassicHair(current),current.hair,v=>{if(creating){current.hair=v;updatePreview();}});
     return;
   }
-  cwVisualPicker(eyes,"eyes",cwEyeStyles.map(v=>[v,"Olhos: "+v]),current.eyeStyle||"Original",v=>({...current,eyeStyle:v}),v=>{current.eyeStyle=v;current.customV1=true;updatePreview();});
-  cwVisualPicker(hair,"hair",cwHairOptions(current),cwActiveHair(current),v=>{const draft={...current};cwSetHairLook(draft,v);return draft;},v=>{cwSetHairLook(current,v);updatePreview();});
+  cwVisualPicker(eyes,"eyes",cwEyeStyles.map(v=>[v,"Olhos: "+v]),current.eyeStyle||"Original",v=>({...current,eyeStyle:v}),v=>{current.eyeStyle=v;if(creating)current.customV1=true;updatePreview();});
+  if(creating)cwVisualPicker(hair,"hair",cwHairOptions(current),cwActiveHair(current),v=>{const draft={...current};cwSetHairLook(draft,v);return draft;},v=>{if(creating){cwSetHairLook(current,v);updatePreview();}});
   for(const [title,parts] of cwAtelierGroups){
     const kind=cwOutfitKinds[title];if(!kind)continue;
     let group=wardrobePanel.querySelector('[data-piece-group="'+kind+'"]');
@@ -252,10 +295,12 @@ wardrobeReady.then(()=>cwRenderAtelier());
 function fillEditor(){
   $("character-name").value=current.name||"";
   cwRenderSex();
-  renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
-  $("model-options").parentElement.hidden=!!current.customV1;$("outfit-options").parentElement.hidden=current.model==="modular-v2";
+  if(creating)renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{if(creating){current.model=v==="Modular"?"modular-v2":"classic";updatePreview();}});
+  else $("model-options").replaceChildren();
+  $("model-options").parentElement.hidden=!creating||!!current.customV1;$("outfit-options").parentElement.hidden=current.model==="modular-v2";
   renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
-  renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{current.hairColor=v;updatePreview();});
+  if(creating)renderSwatches("hair-color-options",palettes.hair,current.hairColor,v=>{if(creating){current.hairColor=v;updatePreview();}});
+  else $("hair-color-options").replaceChildren();
   renderChoices("outfit-options",Object.keys(palettes.outfit),current.outfit,v=>{current.outfit=v;updatePreview();});
   updatePreview();
 }
@@ -322,7 +367,7 @@ $("save-character").addEventListener("click",async()=>{
   if(!ageProfiles[current.age])current.age="Criança";
   if(cwPrimarySaving)return;
   const oldPrimary=cwPrimaryName(),before=characters,wasCreating=creating,oldSelected=selected;
-  const entry={...current};delete entry.primary;
+  const entry=preserveStudioHair({...current});delete entry.primary;
   if(creating){
     if(characters.length>=5)return gameAlert("Limite de 5 personagens atingido.");
     if(!characters.length)entry.primary=true;
@@ -332,7 +377,7 @@ $("save-character").addEventListener("click",async()=>{
     characters=characters.map((c,i)=>i===selected?entry:c);
   }
   const pending=characters;
-  try{await saveCharacters(cwPrimaryName()!==oldPrimary);$("editor-heading").textContent="Personalizar personagem";renderSlots();gameAlert("Personagem salvo! ♡");}
+  try{await saveCharacters(cwPrimaryName()!==oldPrimary);$("editor-heading").textContent="Personalizar personagem";current={...entry};fillEditor();renderSlots();gameAlert("Personagem salvo! ♡");}
   catch(error){
     if(characters===pending){characters=before;creating=wasCreating;selected=oldSelected;}
     console.error(error);gameAlert("Não foi possível salvar na nuvem. Verifique sua conexão e as regras do Firebase.");
@@ -628,6 +673,7 @@ function resizeRoomContents(){
  scaledRoom.style.setProperty("--room-scale",String(scale));
  scaledRoom.style.setProperty("--room-actor-scale",String(scale*1.22*.7));
  scaledRoom._syncTableLamp?.();
+ scaledRoom._syncHomeFurniture?.();
  if(scaledRoom.dataset.place==="pets")cwFitPetShopActors(scaledRoom);
  if(scaledRoom.dataset.place==="market")cwFitMarketActors(scaledRoom);
  scaledRoom.querySelectorAll(".world-player:has(> .cw-shopping-bag)").forEach(alignShoppingBags);
@@ -708,7 +754,7 @@ function bindHold(button,direction,start,stop,step){
 const worldReleases=[];
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const hit=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
-function dragPointer(el,{start,move,end,cancel}){
+function dragPointer(el,{start,move,end,cancel,edgePan=false}){
   let id=null,walkTimer=null,lastX=0,lastY=0,edgeFrame=null,edgeLast=null,edgeEvent=null;
   const isActor=el.classList.contains("world-player");
   let tapX=0,tapY=0,tapMoved=false;
@@ -725,7 +771,7 @@ function dragPointer(el,{start,move,end,cancel}){
     if(strength){
       const before=viewport.scrollLeft;
       viewport.scrollLeft=before+Math.sign(strength)*Math.max(1,Math.pow(Math.abs(strength),1.5)*.85*dt);
-      if(viewport.scrollLeft!==before){move(edgeEvent);animateWalk();}
+      if(viewport.scrollLeft!==before){move(edgeEvent);if(isActor)animateWalk();}
     }
     edgeFrame=requestAnimationFrame(edgeTick);
   };
@@ -736,7 +782,7 @@ function dragPointer(el,{start,move,end,cancel}){
   el.addEventListener("pointermove",e=>{
     if(e.pointerId!==id)return;
     e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;if(isActor&&!tapMoved)return;move(e);
-    if(isActor&&el.closest('#world-viewport,.place-scene[data-place="park"],.place-scene.cw-wide-house')){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
+    if((isActor||edgePan)&&el.closest('#world-viewport,.place-scene[data-place="park"],.place-scene.cw-wide-house')){edgeEvent=e;if(edgeFrame===null)edgeFrame=requestAnimationFrame(edgeTick);}
     if(isActor&&Math.hypot(e.clientX-lastX,e.clientY-lastY)>=2){
       lastX=e.clientX;lastY=e.clientY;el.classList.add("cw-drag-walking");
       clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);
@@ -1149,11 +1195,10 @@ function openRoomWardrobe(actor,place){
  const modular=character.model==="modular-v2",classicPieces=Object.keys(palettes.outfit).map(name=>[name,name]);
  let active=modular?"Camisas":"Conjuntos",dirty=false,busy=false;
  function paintPreview(){applyWorldCharacter(draft,model);}
- function groups(){return modular?[...cwAtelierGroups,["Cabelo",cwHairKeys]].filter(([title,keys])=>title==="Cabelo"?cwHairOptions(draft).length:cwPieceOptions(draft,cwOutfitKinds[title],keys).length):[["Conjuntos",[]]];}
+ function groups(){return modular?cwAtelierGroups.filter(([title,keys])=>cwPieceOptions(draft,cwOutfitKinds[title],keys).length):[["Conjuntos",[]]];}
  function changePiece(value,kind,keys,label){
    if(busy)return;
    if(!modular)draft.outfit=value;
-   else if(kind==="hair")cwSetHairLook(draft,value);
    else cwGroupPick(draft,keys,value);
    dirty=true;save.disabled=false;paintPreview();
    for(const card of grid.children)card.setAttribute("aria-pressed",String(card.dataset.lookValue===value));
@@ -1173,19 +1218,19 @@ function openRoomWardrobe(actor,place){
      return button;
    }));
    const keys=available.find(([group])=>group===active)?.[1]||[];
-   const kind=!modular?"classic":active==="Cabelo"?"hair":cwOutfitKinds[active];
-   const options=!modular?classicPieces:kind==="hair"?cwHairOptions(draft):cwPieceOptions(draft,kind,keys);
-   const picked=!modular?draft.outfit:kind==="hair"?cwActiveHair(draft):cwGroupValue(draft,keys);
+   const kind=!modular?"classic":cwOutfitKinds[active];
+   const options=!modular?classicPieces:cwPieceOptions(draft,kind,keys);
+   const picked=!modular?draft.outfit:cwGroupValue(draft,keys);
    grid.replaceChildren(...options.map(([value,label])=>{
      const card=document.createElement("button");card.type="button";card.className="cw-look-card";
      card.dataset.lookValue=value;card.setAttribute("aria-label",label);card.setAttribute("aria-pressed",String(picked===value));card.disabled=busy;
      const art=document.createElement("span");art.className="cw-look-piece";art.setAttribute("aria-hidden","true");
      if(kind==="classic")art.innerHTML=classicWardrobeArt(value);
-     else if((!value&&["dresses","skirts","gloves"].includes(kind))||(kind==="hair"&&value==="Sem cabelo"))art.innerHTML=emptyWardrobeArt;
+     else if(!value&&["dresses","skirts","gloves"].includes(kind))art.innerHTML=emptyWardrobeArt;
      else{
        const canvas=document.createElement("canvas");canvas.width=144;canvas.height=112;art.append(canvas);
        const look={...draft,wardrobe:{...draft.wardrobe}};
-       if(kind==="hair")cwSetHairLook(look,value);else cwGroupPick(look,keys,value);
+       cwGroupPick(look,keys,value);
        paintAtelierThumbnail(canvas,kind,look);
      }
      const name=document.createElement("span");name.textContent=label;name.className="cw-look-caption";
@@ -1204,7 +1249,7 @@ function openRoomWardrobe(actor,place){
    for(const button of [...tabs.children,...grid.children])button.disabled=true;
    message.textContent="Salvando o visual…";
    const previous=characters[index];
-   const next=modular?{...previous,hair:draft.hair,wardrobe:{...draft.wardrobe}}:{...previous,outfit:draft.outfit};
+   const next=modular?preserveSalonHair({...previous,wardrobe:{...draft.wardrobe}},previous):{...previous,outfit:draft.outfit};
    characters[index]=next;
    try{
      await saveCharacters();
@@ -1589,7 +1634,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
  const stove=scene.querySelector('[data-kitchen-unit="stove"]');
  // Opening on pointer-up can retarget the same tap onto a product in the new dialog.
  buttons.forEach(b=>{b.onclick=()=>{
-   if(b!==stove){open(b.dataset.kitchenUnit);return;}
+   if(b!==stove){if(!(scene.classList.contains("cw-decorating")&&b.dataset.homeFurniture))open(b.dataset.kitchenUnit);return;}
    clearTimeout(stoveTimer);
    const on=stove.getAttribute("aria-pressed")!=="true";
    stove.setAttribute("aria-pressed",String(on));notice(on?"A panelinha está quentinha!":"Fogão desligado.");
@@ -1775,7 +1820,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   scene.append(avatar);if(initialIndex<0)avatar.style.display="none";
   // Direcional próprio para caminhar dentro do cômodo.
   let roomX=place==="pets"?78:52, held=null;
-  let psUI=null,salonStop=null,marketUI=null,kitchenUI=null;scene._dining=null;
+  let psUI=null,salonStop=null,marketUI=null,kitchenUI=null,movable=null;scene._dining=null;scene._syncHomeFurniture=null;
   const roomActors=new Map(initialIndex<0?[]:[[initialIndex,avatar]]);let activeActor=avatar;
   const stairs=scene.querySelector(".hm-stair");
   function displayHouseLevel(level){
@@ -1786,7 +1831,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     stairs.setAttribute("aria-label",upstairs?"Descer para o térreo":"Subir para o segundo andar");
     scene.querySelectorAll(".portable-ground").forEach(n=>n.remove());
     if(!$("place-overlay").classList.contains("hidden"))restorePortable(scene);
-    if(!upstairs)scene._syncTableLamp?.();
+    if(!upstairs){scene._syncTableLamp?.();scene._syncHomeFurniture?.();}
   }
   function useHouseStairs(actor){
     if(!stairs||scene.querySelector(".cw-bathroom")||roomActors.get(actorIndex(actor))!==actor)return false;
@@ -2185,7 +2230,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     roomControls.remove();homeNavigation?.remove();
   };
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
-  scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();scene._kitchenDrop=null;scene._dining=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
+  scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();movable?.dispose();scene._syncHomeFurniture=null;scene._kitchenDrop=null;scene._dining=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
   scene.after(roomControls);
   residents.slice(1).forEach(addActor);if(focusIndex!==null&&roomActors.has(focusIndex))activeActor=roomActors.get(focusIndex);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(stairs&&loc?.level==="upper")actor.dataset.houseLevel="upper";if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");if(place==="school"&&loc.pose==="sit"&&["left","right"].includes(loc.schoolSeat))actor.dataset.schoolSeat=loc.schoolSeat;}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;delete entering.dataset.houseLevel;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();const avatarWidth=entering.getBoundingClientRect().width||entering.offsetWidth;const doorCenter=["school","pets","salon","market"].includes(place)?r.left-avatarWidth/2-(["salon","market"].includes(place)?0:Math.max(12,b.width*(place==="pets"?.04:.018))):r.left+r.width/2;const spawnX=clamp((doorCenter-b.left)/Math.max(1,b.width)*100,8,92);entering.style.setProperty("left",spawnX+"%","important");if(["pets","salon","market"].includes(place)&&entering===avatar)roomX=spawnX;entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");delete entering.dataset.schoolSeat;}if(stairs)displayHouseLevel(activeActor.dataset.houseLevel);salonLoading=false;refreshSalonClient();requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(!actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");const panel=scene.closest(".place-panel");if(panel){const p=panel.getBoundingClientRect(),r=actor.getBoundingClientRect();panel.scrollLeft+=r.left+r.width/2-(p.left+p.width/2);}});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",...(stairs&&actor.dataset.houseLevel==="upper"?{level:"upper"}:{}),...(place==="school"&&actor.classList.contains("room-sitting")&&actor.dataset.schoolSeat?{schoolSeat:actor.dataset.schoolSeat}:{})};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
@@ -2330,7 +2375,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   if(isHouse){
     const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet";
     cabinet.innerHTML=houseWardrobe;cabinet.setAttribute("aria-label","Abrir guarda-roupa");
-    cabinet.addEventListener("click",()=>openRoomWardrobe(activeActor,place));scene.append(cabinet);
+    cabinet.addEventListener("click",()=>{if(!decorating)openRoomWardrobe(activeActor,place);});scene.append(cabinet);
   }
   $("place-overlay").querySelector(":scope > .cw-decor-toggle")?.remove();
   if(isHouse&&!visiting){const brush=document.createElement("button");brush.type="button";brush.className="cw-decor-toggle";brush.setAttribute("aria-label","Mover móveis");brush.setAttribute("aria-pressed","false");brush.title="Mover móveis";brush.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4-4 4 4-10 10-4-4z"/><path d="M8 12c-5 0-2 7-6 9 6 1 10-2 10-5"/></svg>';brush.onclick=()=>{decorating=!decorating;scene.classList.toggle("cw-decorating",decorating);brush.setAttribute("aria-pressed",String(decorating));brush.title=decorating?"Bloquear móveis":"Mover móveis";feedback(decorating?"Modo decoração: arraste os móveis!":"Móveis bloqueados!");};$("place-overlay").append(brush);}
@@ -2354,6 +2399,18 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   }
   let layout={};try{layout=visiting?JSON.parse(JSON.stringify(onlineSession.snapshot[cwVisit.owner]?.actors?.home?.layout||{})):JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
   const saveLayout=()=>{if(visiting)return;try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}if(privateHome&&currentUser&&db&&residentialPlots[Number(place.slice(3))]?.owner===currentUser.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])){const snapshot=JSON.parse(JSON.stringify(layout));set(ref(db,"users/"+currentUser.uid+"/homeLayout/"+storagePlace),snapshot).catch(e=>{console.error(e);feedback("Decoração salva neste aparelho; falha ao sincronizar.");});}};
+  if(!layout||typeof layout!=="object"||Array.isArray(layout))layout={};
+  if(isHouse){
+    const visitLayout=()=>onlineSession?.snapshot?.[cwVisit?.owner]?.actors?.home?.layout;
+    movable=bindMovableFurnishings(scene,{
+      dragPointer,
+      canMove:()=>decorating&&!visiting&&scene.dataset.houseLevel!=="upper"&&!scene.querySelector(".cw-bathroom"),
+      read:()=>visiting?visitLayout()?.movableFurniture:layout.movableFurniture,
+      write:(key,position)=>{layout.movableFurniture={...layout.movableFurniture,[key]:position};saveLayout();},
+      status:feedback
+    });
+    scene._syncHomeFurniture=()=>movable.restore();
+  }
   if(isHouse){
     const bin=document.createElement("div");bin.className="cw-trash-bin";bin.setAttribute("aria-label","Lixeira");bin.innerHTML='<div class="cw-trash-lid"></div><div class="cw-trash-body"><span>♡</span><i></i></div><div class="cw-trash-pedal"></div>';scene.append(bin);
     const positionBin=pos=>{if(Array.isArray(pos)){bin.style.left=(pos[0]*100)+"%";bin.style.top=(pos[1]*100)+"%";bin.style.right="auto";bin.style.bottom="auto";}};
@@ -2497,6 +2554,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   // Restaura coordenadas somente após o cenário ficar visível.
   scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(!o.classList.contains("room-pickable")&&!o.matches(".room-window")&&Array.isArray(layout[i]))o.style.translate=(Number(layout[i][0])*scene.clientWidth||0)+"px "+(Number(layout[i][1])*scene.clientHeight||0)+"px";});
   scene._syncTableLamp?.();
+  scene._syncHomeFurniture?.();
   restorePortable(scene);
   $("close-place").focus();
 }
@@ -3079,7 +3137,7 @@ if(own)$("place-scene")._dining?.serveGuests(cwGrants);
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
 setInterval(()=>{if(onlineSession)cwCheckVisits();},1000);
 
-function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const home=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home;if(!home)return;scene._dining?.syncVisit(home);const layout=home.positions||home.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(home.layout?.discarded?.["f-"+i]){o.hidden=true;o.style.setProperty("display","none","important");return;}const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";});scene._syncTableLamp?.();scene._syncTrashPosition?.(home.layout?.trashPosition);const lamp=scene.querySelector(".luna-table-lamp");if(typeof home.lampLit==="boolean")scene.classList.toggle("cw-lights-off",!home.lampLit);if(lamp&&typeof home.lampLit==="boolean"){lamp.classList.toggle("lit",home.lampLit);lamp.setAttribute("aria-pressed",String(home.lampLit));}}
+function cwSyncVisitLayout(){if(!cwVisit?.entered||$("place-overlay").classList.contains("hidden"))return;const scene=$("place-scene");if(scene.dataset.place!==cwVisit.place)return;const home=onlineSession?.snapshot?.[cwVisit.owner]?.actors?.home;if(!home)return;scene._dining?.syncVisit(home);const layout=home.positions||home.layout||{};scene.querySelectorAll("[data-message]").forEach((o,i)=>{if(home.layout?.discarded?.["f-"+i]){o.hidden=true;o.style.setProperty("display","none","important");return;}const p=layout[i];o.style.translate=Array.isArray(p)?(Number(p[0])*scene.clientWidth||0)+"px "+(Number(p[1])*scene.clientHeight||0)+"px":"";});scene._syncTableLamp?.();scene._syncHomeFurniture?.();scene._syncTrashPosition?.(home.layout?.trashPosition);const lamp=scene.querySelector(".luna-table-lamp");if(typeof home.lampLit==="boolean")scene.classList.toggle("cw-lights-off",!home.lampLit);if(lamp&&typeof home.lampLit==="boolean"){lamp.classList.toggle("lit",home.lampLit);lamp.setAttribute("aria-pressed",String(home.lampLit));}}
 function cwApplyLampRequests(){/* Visitors cannot change the owner lighting. */}
 
 function cwVisitEndedToast(){const root=document.fullscreenElement||document.webkitFullscreenElement||$("world-screen");root.querySelector(".cw-visit-ended-toast")?.remove();const note=document.createElement("div");note.className="cw-visit-ended-toast";note.setAttribute("role","status");note.textContent="A visita terminou. Você voltou à rua.";note.style.cssText="position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff6e7;color:#665579;border:2px solid white;border-radius:18px;padding:12px 20px;box-shadow:0 4px 18px #0002;font-size:14px;text-align:center;pointer-events:none;max-width:85vw";root.append(note);setTimeout(()=>note.remove(),3500);}

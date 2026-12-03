@@ -1,0 +1,9 @@
+/* The table has its own hit area only in decoration mode. */
+#world-screen .cw-home-zoned > .cut-coffee-table {position:absolute;pointer-events:none;}
+#world-screen .cw-home-zoned > .cut-coffee-table svg {width:100%;height:100%;display:block;pointer-events:none;}
+#world-screen .cw-home-zoned.cw-decorating [data-home-furniture] {
+ pointer-events:auto;touch-action:none;cursor:grab;
+ outline:2px dashed #9b6dad;outline-offset:2px;border-radius:9px;
+}
+#world-screen .cw-home-zoned.cw-decorating .cw-furniture-dragging {cursor:grabbing;z-index:16;filter:drop-shadow(0 5px 3px #61486b40);}
+#world-screen .cw-home-zoned.cw-decorating .home-kitchen-units:has(.cw-furniture-dragging){z-index:16;}
