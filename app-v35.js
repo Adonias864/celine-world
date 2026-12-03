@@ -1428,6 +1428,7 @@ function setupMarket(scene,getActor){
  refresh();
  return {say,refresh,dispose:()=>{closeBasket();stopScan?.();}};
 }
+const bedroomFurniture='<div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div>';
 function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lot[0-9]$/.test(place);const visiting=privateHome&&residentialPlots[Number(place.slice(3))]?.owner!==currentUser?.uid;if(privateHome&&(!onlineSession||cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])||(visiting&&(!cwVisit||cwVisit.place!==place||!cwHostPresent(cwVisit.owner,place)||onlineSession.snapshot[cwVisit.owner]?.actors?.home?.grants?.[onlineSession.uid]!==cwVisit.token))))return;const template=privateHome?"house1":place;closeRoomWardrobe();closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
@@ -1449,7 +1450,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
  market:marketRoom,
  salon:salonRoom,
  pets:petRoom,
-    house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="room-nightstand"><button type="button" class="luna-table-lamp lit" aria-label="Acender ou apagar abajur" aria-pressed="true"><span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span></button></div><div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div>`,
+    house1:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"></div><div class="room-wall-art art-heart">♡</div><div class="room-shelf"><i>📚</i><i>🧸</i><i>🌼</i></div><div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div>${bedroomFurniture}<div class="room-rug"></div><div class="room-sofa"><i></i><b></b></div><div class="room-plant">🌿</div>`,
     shop:`<div class="room-wall"></div><div class="room-floor"></div><div class="room-window"></div><div class="shop-sign">♡ LOJINHA DA CELINE ♡</div><div class="shop-shelf"><i>🧸</i><i>🎁</i><i>🪆</i></div><div class="shop-rack"><i>👗</i><i>👕</i><i>🎀</i></div><div class="shop-counter"><span>CAIXA</span><b>🛍️</b></div><div class="shop-stool"></div><div class="room-rug rug-yellow"></div><div class="room-plant">🌿</div>`,
     house2:`<div class="room-wall wall-blue"></div><div class="room-floor floor-wood"></div><div class="room-window"></div><div class="room-wall-art art-rainbow">🌈</div><div class="room-shelf"><i>📚</i><i>📚</i><i>🏆</i></div><div class="friend-desk"><i>🎨</i><b></b></div><div class="room-sofa sofa-blue"><i></i><b></b></div><div class="room-rug rug-blue"></div><div class="toy-box">🧸</div><div class="room-plant">🪴</div>`,
     house3:`<div class="room-wall wall-green"></div><div class="room-floor floor-light"></div><div class="room-window window-garden"></div><div class="room-wall-art art-flower">🌼</div><div class="room-rug rug-green"></div><div class="room-plant plant-large">🌿</div><div class="room-cat" data-message="Miau! O gatinho adorou o carinho! 🐱">🐱</div><div class="cat-bed">♡</div>`
@@ -1464,12 +1465,10 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   }
   if(isHouse)scene.insertAdjacentHTML("beforeend",`<div class="cw-hygiene-entry"><button type="button" class="cw-bath-door" aria-label="Abrir banheiro">${houseInteriorDoor("bath","BANHEIRO")}</button></div>`);
   scene._syncTableLamp=null;
+  // The public homes that originally had no nightstand receive the same set.
+  if(isHouse&&!scene.querySelector(".room-nightstand"))scene.insertAdjacentHTML("beforeend",bedroomFurniture);
   const tableLamp=scene.querySelector(".luna-table-lamp");
-  if(tableLamp){
-    const table=tableLamp.parentElement;
-    scene.append(tableLamp);
-    tableLamp.style.left="34%";tableLamp.style.bottom="74px";
-  }
+  if(tableLamp)scene.append(tableLamp);
   scene.querySelectorAll(".room-window").forEach(win=>{
     win.setAttribute("role","button");win.tabIndex=0;
     win.setAttribute("aria-label","Abrir ou fechar janela");win.setAttribute("aria-expanded","false");
@@ -1518,6 +1517,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     stairs.setAttribute("aria-label",upstairs?"Descer para o térreo":"Subir para o segundo andar");
     scene.querySelectorAll(".portable-ground").forEach(n=>n.remove());
     if(!$("place-overlay").classList.contains("hidden"))restorePortable(scene);
+    if(!upstairs)scene._syncTableLamp?.();
   }
   function useHouseStairs(actor){
     if(!stairs||scene.querySelector(".cw-bathroom")||roomActors.get(actorIndex(actor))!==actor)return false;
@@ -1804,7 +1804,18 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const drop=()=>{const r=activeActor.getBoundingClientRect();dropPortable(activeActor,scene,r.right,r.bottom-12);};
   const pick=object=>takePortable(object,activeActor,place);
   const extraReleases=[];
+  let homeNavigation=null;
+  $("place-overlay").querySelector(":scope > .cw-home-navigation")?.remove();
   if(isHouse){
+    const panel=scene.closest(".place-panel");
+    homeNavigation=document.createElement("nav");homeNavigation.className="cw-home-navigation";
+    homeNavigation.setAttribute("aria-label","Mover a câmera dentro da casa");
+    for(const [label,accessible,where] of [["‹ Quarto","Ver o quarto",0],["Cozinha ›","Ver a cozinha",1]]){
+      const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",accessible);
+      b.onclick=()=>panel.scrollTo({left:where?panel.scrollWidth-panel.clientWidth:0,behavior:"instant"});
+      homeNavigation.append(b);
+    }
+    $("place-overlay").append(homeNavigation);
     let pan=null;
     extraReleases.push(dragPointer(scene,{
       start:e=>{
@@ -1901,7 +1912,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     window.removeEventListener("pointerup",releaseRoom);
     window.removeEventListener("pointercancel",releaseRoom);
     window.removeEventListener("keydown",roomKey);
-    roomControls.remove();
+    roomControls.remove();homeNavigation?.remove();
   };
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();scene._kitchenDrop=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
@@ -2091,9 +2102,6 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   resizeRoomContents();
   if(tableLamp){
     const table=scene.querySelector(".room-nightstand");
-    const b=scene.getBoundingClientRect(),r=table.getBoundingClientRect();
-    tableLamp.style.left=(r.left+r.width/2-b.left-tableLamp.offsetWidth/2)+"px";
-    tableLamp.style.bottom=(b.bottom-r.top)+"px";
     let dx=0,dy=0,sx=0,sy=0,moved=false;
     tableLamp.classList.toggle("lit",layout.lampLit!==false);tableLamp.setAttribute("aria-pressed",String(layout.lampLit!==false));scene.classList.toggle("cw-lights-off",layout.lampLit===false);let docked=layout.tableLampDocked===true||!Array.isArray(layout.tableLamp);
     const apply=()=>{tableLamp.style.translate=dx+"px "+dy+"px";};
@@ -2101,7 +2109,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const snap=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();dx+=(t.left+t.width/2)-(l.left+l.width/2);dy+=t.top-l.bottom+2;apply();};
     const nearTable=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();const center=l.left+l.width/2,tolerance=Math.max(12,t.height*.42);return center>=t.left-l.width*.25&&center<=t.right+l.width*.25&&l.bottom>=t.top-tolerance&&l.bottom<=t.bottom+tolerance;};
     const persist=()=>{layout.tableLampDocked=docked;layout.tableLamp=[dx/Math.max(1,scene.clientWidth),dy/Math.max(1,scene.clientHeight)];saveLayout();};
-    scene._syncTableLamp=()=>{if(docked){snap();persist();}};
+    scene._syncTableLamp=()=>{if(docked&&table.getClientRects().length&&tableLamp.getClientRects().length)snap();};
     const toggle=()=>{if(visiting){feedback("Somente o dono da casa pode controlar a luz.");return;}const lit=tableLamp.classList.toggle("lit");scene.classList.toggle("cw-lights-off",!lit);layout.lampLit=lit;saveLayout();tableLamp.setAttribute("aria-pressed",String(lit));feedback(lit?"Abajur aceso!":"Abajur apagado!");};
     let oldX=0,oldY=0,bounds;
     extraReleases.push(dragPointer(tableLamp,{
