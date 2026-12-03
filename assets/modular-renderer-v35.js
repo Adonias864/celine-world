@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=196';
+import {chosenVariant} from './wardrobe.js?v=197';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -82,7 +82,7 @@ function draw(ctx,k,state,t,grouped=false){
  if(state.swim&&/^(camisa|calca_|sapato_|saia|vestido|luva_)/.test(k))return;
  if(!grouped&&state.dress&&(k==='camisa'||k.startsWith('calca_')))return;
  if(!grouped&&state.skirt&&k.startsWith('calca_'))return;
- if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;if(state.character.customV1&&state.hair==='Curto'&&k==='cabelo_tras')return;if(state.character.customV1&&state.character.sex==='M'&&k==='flor'&&!v)return;
+ if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;if(state.character.customV1&&state.hair==='Curto'&&k==='cabelo_tras')return;if(k==='flor'&&!v&&((state.character.customV1&&state.character.sex==='M')||chosenVariant(state.character,'cabelo_frente')?.hideBaseFlower))return;
  const x=p.w*p.px/100,y=p.h*p.py/100;
  ctx.save();ctx.translate(p.x+x,p.y+y);
  if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
@@ -91,18 +91,37 @@ function draw(ctx,k,state,t,grouped=false){
  if(i&&(i.naturalWidth||i.width)){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
  ctx.restore();
 }
-function leg(ctx,side,state,t){
- const k='calca_perna_'+side,p=geometry(k,state),suffix=side==='esquerda'?'esquerdo':'direito';
- const x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
- const sit=state.sit,sign=side==='esquerda'?-1:1;
- // Front-facing seated pose: thighs foreshortened, shins upright, shoes intact.
+function legLayers(side,state){
+ const pants='calca_perna_'+side,p=geometry(pants,state);
+ const suffix=side==='esquerda'?'esquerdo':'direito',shoe='sapato_'+suffix;
+ const fitted=chosenVariant(state.character,pants);
+ // The original and all other trousers are long. Keep bermudas separate.
+ const short=fitted?.id?.startsWith('atelier_bermuda_')||fitted?.id?.startsWith('mens1_reef_');
+ const x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100,sign=side==='esquerda'?-1:1;
+ return {side,pants,shoe,short,x,y,sign};
+}
+function drawLegLayer(ctx,leg,key,state,t,isShoe=false){
+ const {x,y,sign}=leg,sit=state.sit;
  ctx.save();ctx.translate(x+sign*9*sit,y);
- ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);
- ctx.scale(1,1-.52*sit);ctx.translate(-x,-y);
- draw(ctx,'perna_'+side,state,t,true);if(!state.dress&&!state.skirt)draw(ctx,k,state,t,true);ctx.restore();
- const shoe=geometry('sapato_'+suffix,state);
- const shoeX=sign*9*sit,shoeY=-((shoe.y+shoe.h*.3-y)*.52)*sit;
- ctx.save();ctx.translate(x+shoeX,y);ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);ctx.translate(-x,-y);ctx.translate(0,shoeY);draw(ctx,'sapato_'+suffix,state,t,true);ctx.restore();
+ ctx.rotate(-state.stride*sign*.17);
+ if(!isShoe)ctx.scale(1,1-.52*sit);
+ ctx.translate(-x,-y);
+ if(isShoe){
+  const shoe=geometry(key,state);
+  const lift=-((shoe.y+shoe.h*.3-y)*.52)*sit;
+  ctx.translate(0,lift);
+ }
+ draw(ctx,key,state,t,true);
+ ctx.restore();
+}
+function drawLegs(ctx,state,t){
+ const legs=['esquerda','direita'].map(side=>legLayers(side,state));
+ const pantsVisible=!state.dress&&!state.skirt&&!state.swim;
+ for(const leg of legs)drawLegLayer(ctx,leg,'perna_'+leg.side,state,t);
+ if(pantsVisible)for(const leg of legs)if(leg.short)drawLegLayer(ctx,leg,leg.pants,state,t);
+ for(const leg of legs)drawLegLayer(ctx,leg,leg.shoe,state,t,true);
+ // Both cuffs are above both shoes even when the moving legs overlap.
+ if(pantsVisible)for(const leg of legs)if(!leg.short)drawLegLayer(ctx,leg,leg.pants,state,t);
 }
 function drawDressedArm(ctx,side,state,t){
  const k='braco_'+side,p=geometry(k,state),x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
@@ -112,7 +131,7 @@ function drawDressedArm(ctx,side,state,t){
  draw(ctx,'luva_'+side,state,t,true);ctx.restore();
 }
 function drawAvatar(ctx,state,t){
-  draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
+  draw(ctx,'cabelo_tras',state,t);drawLegs(ctx,state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','saia','camisa','vestido','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor']){
    if(k==='cabeca'&&state.swim){
     ctx.save();ctx.fillStyle='#73c9d2';ctx.strokeStyle='#439aa9';ctx.lineWidth=4;
@@ -182,11 +201,13 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  if(thumbJobs.get(canvas)!==job)return;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const [baseX,baseY,baseW,baseH]=shot.box;
- const wideDress=kind==='dresses'?geometry('vestido',{character}):null;
- const x=wideDress?Math.min(baseX,wideDress.x):baseX;
- const y=kind==='shoes'?Math.min(baseY,...shot.parts.map(key=>geometry(key,{character})?.y??baseY)):wideDress?Math.min(baseY,wideDress.y):baseY;
- const w=(wideDress?Math.max(baseX+baseW,wideDress.x+wideDress.w):baseX+baseW)-x;
- const h=(wideDress?Math.max(baseY+baseH,wideDress.y+wideDress.h):baseY+baseH)-y;
+ const extended=kind==='dresses'?[geometry('vestido',{character})]:kind==='hair'||kind==='shoes'
+  ?shot.parts.map(key=>chosenVariant(character,key)?.geometry):[];
+ const boxes=extended.filter(Boolean);
+ const x=Math.min(baseX,...boxes.map(p=>p.x));
+ const y=Math.min(baseY,...boxes.map(p=>p.y));
+ const w=Math.max(baseX+baseW,...boxes.map(p=>p.x+p.w))-x;
+ const h=Math.max(baseY+baseH,...boxes.map(p=>p.y+p.h))-y;
  const scale=Math.min((canvas.width-12)/w,(canvas.height-12)/h);
  ctx.save();
  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-x-w/2,-y-h/2);

@@ -1,7 +1,7 @@
 import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
-import {wardrobe,wardrobeReady,wardrobeForSex} from './assets/wardrobe.js?v=196';
-import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=196";
+import {wardrobe,wardrobeReady,wardrobeForSex} from './assets/wardrobe.js?v=197';
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=197";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
