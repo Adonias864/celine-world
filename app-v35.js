@@ -1,3 +1,4 @@
+import {bindHomePetMess,petWasteBagArt} from "./assets/home-pet-mess.mjs?v=237";
 import {bindHouseFloorInput} from "./assets/house-floor-input.mjs?v=235";
 import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=229";
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
@@ -1049,6 +1050,10 @@ function unpackShoppingBag(actor,key){
 function setPortableLook(node,item){
   node.className="room-held portable-hand";setMarketPortable(node,item);
   if(item?.classes?.length)node.classList.add("cw-prop",...item.classes);
+  if(item?.petWaste){
+    node.classList.add("cw-shopping-bag","cw-pet-waste-bag");
+    node.innerHTML=petWasteBagArt;node.setAttribute("aria-label","Sacolinha de limpeza do pet");
+  }
   node.hidden=!item;
 }
 function renderPortableHand(actor){if(!isLocalActor(actor))return;for(let hand=0;hand<2;hand++){
@@ -1131,6 +1136,10 @@ function bindPortableHand(node,actor,key){
     end:e=>{clear();if(!origin||carriedItems.get(key)!==origin)return;
       if(Math.hypot(e.clientX-sx,e.clientY-sy)<5){unpackShoppingBag(actor,key);return;}
       const container=actor.closest(".place-scene")||sky;
+      if(origin.petWaste){
+        if(!container._petWasteDrop?.(e,actor,key,origin))portableFeedback("Arraste a sacolinha até a lixeira da casa.");
+        return;
+      }
       if(container._kitchenDrop?.(e,origin,()=>{if(carriedItems.get(key)===origin){carriedItems.delete(key);if(actor.isConnected)renderPortableHand(actor);}}))return;
       if(!origin.classes?.includes("room-cat")&&container._trashDrop?.(e,"p-"+origin.id)){carriedItems.delete(key);renderPortableHand(actor);return;}
       const eater=foodTarget(container,origin.text,e.clientX,e.clientY);
@@ -1939,7 +1948,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   scene.append(avatar);if(initialIndex<0)avatar.style.display="none";
   // Direcional próprio para caminhar dentro do cômodo.
   let roomX=place==="pets"?78:52, held=null;
-  let psUI=null,salonStop=null,marketUI=null,kitchenUI=null,movable=null;scene._dining=null;scene._syncHomeFurniture=null;
+  let psUI=null,salonStop=null,marketUI=null,kitchenUI=null,movable=null,petMess=null;scene._dining=null;scene._syncHomeFurniture=null;
   const roomActors=new Map(initialIndex<0?[]:[[initialIndex,avatar]]);let activeActor=avatar;
   const stairs=scene.querySelector(".hm-stair");
   const floorInput=stairs?bindHouseFloorInput(scene):null;
@@ -1951,7 +1960,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     stairs.setAttribute("aria-label",upstairs?"Descer para o térreo":"Subir para o segundo andar");
     scene.querySelectorAll(".portable-ground").forEach(n=>n.remove());
     if(!$("place-overlay").classList.contains("hidden"))restorePortable(scene);
-    scene._syncTableLamp?.();scene._syncHomeFurniture?.();
+    scene._syncTableLamp?.();scene._syncHomeFurniture?.();petMess?.refresh();
   }
   function useHouseStairs(actor){
     if(!stairs||scene.querySelector(".cw-bathroom")||roomActors.get(actorIndex(actor))!==actor)return false;
@@ -2364,7 +2373,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     roomControls.remove();homeNavigation?.remove();
   };
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
-  scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();movable?.dispose();scene._syncHomeFurniture=null;scene._kitchenDrop=null;scene._dining=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
+  scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();movable?.dispose();petMess?.dispose();scene._petWasteDrop=null;scene._syncHomeFurniture=null;scene._kitchenDrop=null;scene._dining=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
   scene.after(roomControls);
   residents.slice(1).forEach(addActor);if(focusIndex!==null&&roomActors.has(focusIndex))activeActor=roomActors.get(focusIndex);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(stairs&&(loc?.level==="upper"||loc?.pose==="sleep"))actor.dataset.houseLevel="upper";if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");if(place==="school"&&loc.pose==="sit"&&["left","right"].includes(loc.schoolSeat))actor.dataset.schoolSeat=loc.schoolSeat;}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;delete entering.dataset.houseLevel;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();const avatarWidth=entering.getBoundingClientRect().width||entering.offsetWidth;const doorCenter=["school","pets","salon","market"].includes(place)?r.left-avatarWidth/2-(["salon","market"].includes(place)?0:Math.max(12,b.width*(place==="pets"?.04:.018))):r.left+r.width/2;const spawnX=clamp((doorCenter-b.left)/Math.max(1,b.width)*100,8,92);entering.style.setProperty("left",spawnX+"%","important");if(["pets","salon","market"].includes(place)&&entering===avatar)roomX=spawnX;entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");delete entering.dataset.schoolSeat;}if(stairs)displayHouseLevel(activeActor.dataset.houseLevel);salonLoading=false;refreshSalonClient();requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(!actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");const panel=scene.closest(".place-panel");if(panel){const p=panel.getBoundingClientRect(),r=actor.getBoundingClientRect();panel.scrollLeft+=r.left+r.width/2-(p.left+p.width/2);}});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",...(stairs&&actor.dataset.houseLevel==="upper"?{level:"upper"}:{}),...(place==="school"&&actor.classList.contains("room-sitting")&&actor.dataset.schoolSeat?{schoolSeat:actor.dataset.schoolSeat}:{})};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
@@ -2577,6 +2586,82 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const positionBin=pos=>{if(Array.isArray(pos)){bin.style.left=(pos[0]*100)+"%";bin.style.top=(pos[1]*100)+"%";bin.style.right="auto";bin.style.bottom="auto";}};
     positionBin(layout.trashPosition);
     scene._syncTrashPosition=positionBin;
+    const roomLevel=()=>scene.dataset.houseLevel==="upper"?"upper":"ground";
+    const getPetLevels=()=>{
+      const result=new Set();
+      characters.forEach((character,index)=>{
+        const actor=roomActors.get(index);
+        for(const pet of ownedPets(character,index)){
+          if(pet.stay){
+            if(pet.stay.place===place&&pet.stay.district===district)result.add(pet.stay.level==="upper"?"upper":"ground");
+          }else if(actor?.isConnected&&character.location?.place===place){
+            result.add(actor.dataset.houseLevel==="upper"?"upper":"ground");
+          }
+        }
+      });
+      return [...result];
+    };
+    const canUsePetMess=()=>!visiting&&scene.dataset.place===place&&!$("world-screen").classList.contains("hidden")&&
+      !$("place-overlay").classList.contains("hidden")&&!scene.querySelector(".cw-bathroom")&&!document.hidden;
+    const wasteFor=row=>({id:"pet-waste-"+row.id,petWaste:true,home:layoutKey,messId:row.id,actor:row.actor,classes:[]});
+    function putWaste(actor,row){
+      const hand=freeHand(actorIndex(actor));
+      if(hand===null)return false;
+      carriedItems.set(hand,wasteFor(row));renderPortableHand(actor);return true;
+    }
+    const homeRead=visiting?()=>onlineSession?.snapshot?.[cwVisit?.owner]?.actors?.home?.layout?.petMess:null;
+    petMess=bindHomePetMess(scene,{
+      initial:layout.petMess,readRemote:homeRead,roomLevel,petLevels:getPetLevels,canRun:canUsePetMess,
+      save:(state,cloud)=>{
+        layout.petMess=JSON.parse(JSON.stringify(state));
+        if(cloud)saveLayout();else try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}
+      },
+      carry:row=>{
+        if(!canUsePetMess()||decorating)return null;
+        const index=actorIndex(activeActor);
+        if(roomActors.get(index)!==activeActor||!activeActor.getClientRects().length){
+          feedback("Traga um personagem para recolher o cocozinho.");return null;
+        }
+        if(!putWaste(activeActor,{...row,actor:index})){
+          feedback("Libere uma mão para pegar a sacolinha.");return null;
+        }
+        feedback("Leve a sacolinha até a lixeira"+(roomLevel()==="upper"?" do térreo.":" da casa."));
+        return index;
+      },
+      restoreBags:bags=>{
+        for(const row of bags){
+          if([...carriedItems.values()].some(item=>item.petWaste&&item.home===layoutKey&&item.messId===row.id))continue;
+          const actor=roomActors.get(row.actor)||(!characters[row.actor]?activeActor:null);
+          if(actor?.isConnected&&actor.getClientRects().length&&roomActors.get(actorIndex(actor))===actor)putWaste(actor,row);
+        }
+      }
+    });
+    scene._petWasteDrop=(event,actor,key,item)=>{
+      const r=bin.getBoundingClientRect();
+      if(!canUsePetMess()||decorating||!r.width||item.home!==layoutKey||!hit(event.clientX,event.clientY,r)||!petMess.trash(item.messId,item.actor))return false;
+      carriedItems.delete(key);renderPortableHand(actor);
+      bin.classList.add("open");setTimeout(()=>bin.classList.remove("open"),550);
+      feedback("Sacolinha na lixeira! ✨");
+      return true;
+    };
+    // Entrar e sair não apaga a sacolinha: ela volta à mão pelo estoque da casa.
+    extraReleases.push(()=>{
+      for(const [key,item] of carriedItems)if(item.petWaste&&item.home===layoutKey)carriedItems.delete(key);
+    });
+    bin.setAttribute("role","button");bin.tabIndex=0;
+    const useWasteBin=()=>{
+      if(decorating||visiting||!activeActor?.getClientRects().length)return;
+      const index=actorIndex(activeActor);
+      const hand=[index,index+":left"].find(key=>carriedItems.get(key)?.petWaste&&carriedItems.get(key).home===layoutKey);
+      if(hand===undefined)return;
+      const r=bin.getBoundingClientRect(),a=activeActor.getBoundingClientRect();
+      if(!r.width||Math.abs(r.left+r.width/2-a.left-a.width/2)>Math.max(66,a.width*.9)){
+        feedback("Leve o personagem até a lixeira ou arraste a sacolinha para lá.");return;
+      }
+      scene._petWasteDrop({clientX:r.left+r.width/2,clientY:r.top+r.height/2},activeActor,hand,carriedItems.get(hand));
+    };
+    bin.addEventListener("click",useWasteBin);
+    bin.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();useWasteBin();}});
     let binDrag=null;
     extraReleases.push(dragPointer(bin,{
       start:e=>{if(!decorating||visiting)return false;const r=bin.getBoundingClientRect();binDrag={x:e.clientX-r.left,y:e.clientY-r.top,previous:layout.trashPosition};},
@@ -2728,6 +2813,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   scene._syncTableLamp?.();
   scene._syncHomeFurniture?.();
   restorePortable(scene);
+  petMess?.refresh();
   $("close-place").focus();
 }
 function closePlace(){const leavingVisit=cwVisit?.entered&&$("place-scene").dataset.place===cwVisit.place?cwVisit:null;closeRoomWardrobe();closeEmotionMenu();$("place-scene")._disposeRoom?.();$("place-scene")._saveResidents?.();$("place-scene")._saveResidents=null;refreshStreetActors();restorePortable(sky);$("place-scene")._disposeRoom=null;cleanupRoom=()=>{};$("place-overlay").classList.add("hidden");if(leavingVisit){for(const c of characters)if(c.location?.place===leavingVisit.place)delete c.location;cwVisit=null;saveCharacters().catch(console.error);refreshStreetActors();}if(onlineSession){clearOnlineActors();if(district==="home")renderPlots();renderOnline();}$("world-viewport").focus();}
@@ -3206,7 +3292,12 @@ function townHomeMarkup(savedId,doorClass){
  return `<span class="hm-facade-wrap" style="${measures}">${houseGraphic(savedId)}<span class="${doorClass}" aria-hidden="true"></span></span>`;
 }
 
-async function enterPrivateHome(i){const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid||cwIsPlotAvailable(residentialPlots[i]))return;const storagePlace=leaseLayoutKey(residentialPlots[i],i);placeData[place]={...placeData.house1,title:cwPlotTitle(residentialPlots[i]),description:"Seu cantinho particular. Use o pincel para decorar."};try{const snap=await get(ref(db,"users/"+uid+"/homeLayout/"+storagePlace));if(snap.exists())localStorage.setItem("celine-layout-v1-"+uid+"-"+storagePlace,JSON.stringify(snap.val()));}catch(e){console.error(e);}if(currentUser?.uid!==uid||!onlineSession)return;const chosen=$("world-character").value;const idx=chosen!==""&&characters[Number(chosen)]?Number(chosen):characters.findIndex(c=>!c.location?.place);if(idx>=0&&characters[idx]?.location?.place===place)openPlace(place,null,idx);else openPlace(place,idx>=0?idx:null);}
+async function enterPrivateHome(i){const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid||cwIsPlotAvailable(residentialPlots[i]))return;const storagePlace=leaseLayoutKey(residentialPlots[i],i);placeData[place]={...placeData.house1,title:cwPlotTitle(residentialPlots[i]),description:"Seu cantinho particular. Use o pincel para decorar."};try{const snap=await get(ref(db,"users/"+uid+"/homeLayout/"+storagePlace));if(snap.exists()){
+ const key="celine-layout-v1-"+uid+"-"+storagePlace,cloud=snap.val();
+ let local=null;try{local=JSON.parse(localStorage.getItem(key));}catch(_){}
+ if(cloud&&typeof cloud==="object"&&local?.petMess?.updated>(cloud.petMess?.updated||0))cloud.petMess=local.petMess;
+ localStorage.setItem(key,JSON.stringify(cloud));
+}}catch(e){console.error(e);}if(currentUser?.uid!==uid||!onlineSession)return;const chosen=$("world-character").value;const idx=chosen!==""&&characters[Number(chosen)]?Number(chosen):characters.findIndex(c=>!c.location?.place);if(idx>=0&&characters[idx]?.location?.place===place)openPlace(place,null,idx);else openPlace(place,idx>=0?idx:null);}
 function renderPlots(){const enabled=!!onlineSession&&district==="home";plotLayer.hidden=!enabled;for(const [selector,place] of buildings)if(/^house[123]$/.test(place))document.querySelector(selector).style.display=enabled?"none":district==="home"?"":"none";if(!enabled)return;sky.style.width="2900px";plotLayer.replaceChildren();for(let i=0;i<10;i++){const rec=cwIsPlotAvailable(residentialPlots[i])?null:residentialPlots[i],b=document.createElement("button");b.type="button";b.className="cw-residential-lot";b.dataset.lot=String(i);b.style.left=(35+i*280)+"px";b.classList.toggle("hm-owned-plot",!!rec);b.innerHTML=rec?townHomeMarkup(rec.model,"hm-plot-door"):vacantLotArt(i);const label=document.createElement("strong");label.textContent=rec?cwPlotTitle(rec):"Terreno "+(i+1);if(rec){label.className="cw-owner-tag";if(rec.owner===currentUser?.uid){label.classList.add("cw-owner-self");label.title=cwPlotTitle(rec);}}b.append(label);b.onclick=()=>choosePlot(i);plotLayer.append(b);}}
 let cwOwnHomeOpening=null;
 function choosePlot(i){
@@ -3316,7 +3407,7 @@ let cwVisit=null,cwGrants={},cwHomePlace="",cwDoorBusy=false;
 const cwSeenRequests=new Set();
 function cwHostPresent(uid,place){const rec=onlineSession?.snapshot?.[uid];return !!rec&&Date.now()-Number(rec.updated)<30000&&rec.district==="home"&&Object.entries(rec.actors||{}).some(([k,v])=>/^\d+$/.test(k)&&v?.place===place);}
 function cwOwnHome(){const place=$("place-scene").dataset.place;return onlineSession&&!$("place-overlay").classList.contains("hidden")&&/^lot[0-9]$/.test(place)&&residentialPlots[Number(place.slice(3))]?.owner===onlineSession.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])&&$("place-scene").querySelector('.world-player[data-character-index]:not([style*="display: none"])')?place:"";}
-function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};const storagePlace=leaseLayoutKey(residentialPlots[Number(own.slice(3))],own.slice(3));try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+storagePlace)||"{}");}catch(_){}const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false,...(scene._dining?{dining:scene._dining.shareTable()}:{} )};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...($("place-scene")._dining?.mealRequest()?{meal:$("place-scene")._dining.mealRequest()}:{}),...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
+function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};const storagePlace=leaseLayoutKey(residentialPlots[Number(own.slice(3))],own.slice(3));try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+storagePlace)||"{}");}catch(_){}if(layout?.petMess)layout.petMess={messes:layout.petMess.messes};const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false,...(scene._dining?{dining:scene._dining.shareTable()}:{} )};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...($("place-scene")._dining?.mealRequest()?{meal:$("place-scene")._dining.mealRequest()}:{}),...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
 async function cwRingDoor(i,rec){const place="lot"+i;if(!cwHostPresent(rec.owner,place)){gameAlert("O morador não está em casa.");return;}if(cwVisit){gameAlert("Você já tem uma visita em andamento.");return;}if(!await gameConfirm("Tocar a campainha de "+(rec.name||"Morador")+"?"))return;if(!onlineSession||!cwHostPresent(rec.owner,place))return;cwVisit={owner:rec.owner,place,token:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:Date.now(),entered:false};gameAlert("Campainha tocada! Aguarde a resposta.");}
 async function cwCheckVisits(){const session=onlineSession;if(!session)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){cwVisit=null;try{if(!$("place-overlay").classList.contains("hidden")&&$("place-scene").dataset.place===v.place)closePlace();}finally{for(const c of characters)if(c.location?.place===v.place)delete c.location;saveCharacters().catch(console.error);refreshStreetActors();cwVisitEndedToast();}}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:cwPlotTitle(residentialPlots[Number(v.place.slice(3))])};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
 if(own)$("place-scene")._dining?.serveGuests(cwGrants);
