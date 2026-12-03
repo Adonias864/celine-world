@@ -86,3 +86,12 @@ button.cw-look-card{
 }
 .cw-look-grid {grid-auto-rows:min-content;}
 .cw-look-caption {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+
+/* Nonmodal status after closing the wardrobe, including during reconnects. */
+.cw-look-notice {
+ position:fixed;z-index:100;top:max(46px,calc(env(safe-area-inset-top) + 38px));left:50%;
+ translate:-50% 0;width:max-content;max-width:min(82vw,390px);box-sizing:border-box;
+ padding:8px 14px;border:2px solid #fffbeb;border-radius:13px;
+ background:#fff0dc;color:#65466e;box-shadow:0 4px 16px #5537613d;
+ font:800 clamp(11px,3.2dvh,15px)/1.25 system-ui;text-align:center;pointer-events:none;
+}

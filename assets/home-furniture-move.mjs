@@ -98,7 +98,9 @@ export function bindMovableFurnishings(scene,{canMove,read,write,status,dragPoin
        const [x,y]=furnitureOffset(offsets[key]);
        const next=[limit(x*scene.clientWidth,...m.bounds[0]),limit(y*scene.clientHeight,...m.bounds[1])];
        if(Math.abs(next[0]-m.previous[0])>.02||Math.abs(next[1]-m.previous[1])>.02){
-         position(node,...next);onMove(key);
+         position(node,...next);
+         if(key==="wardrobe"&&node.dataset.bedroomFloor==="upper"&&overlapsDoor(scene,node))position(node,0,0);
+         onMove(key);
        }
      }
    },

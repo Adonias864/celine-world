@@ -26,9 +26,18 @@ const loftBooks=svg("0 0 170 107",`
 <path d="M20 77h60m11 0h60" stroke="#e8c6b3" stroke-width="6" stroke-linecap="round"/>
 <path d="M78 24h23l3-15H75Z" fill="#c78fa4" stroke="#9d778a" stroke-width="2"/><path d="M89 10q-16-9-9-11 9 0 9 11 3-12 12-9 4 7-12 9" fill="#8eb297" stroke="#719e89" stroke-width="1.8"/>
 `);
-export const upperHouse=`<div class="hm-upper">
+const hall=svg("0 0 160 130",`
+<rect x="18" y="8" width="124" height="84" rx="13" fill="#f6dec0" stroke="#b68e80" stroke-width="3"/>
+<path d="M30 20h100v20H30Z" fill="#eac2a3"/><path d="M45 42v12m36-12v12m35-12v12" stroke="#a67c74" stroke-width="4" stroke-linecap="round"/>
+<path d="M46 52 31 73h31Z" fill="#a9c6b1" stroke="#819d8d" stroke-width="2.5"/><path d="M115 53q-12 2-12 20h25q-1-16-13-20Z" fill="#d9a8b9" stroke="#af879b" stroke-width="2.5"/>
+<ellipse cx="80" cy="119" rx="68" ry="6" fill="#8d696c28"/><path d="M24 104v13m111-13v13" stroke="#967469" stroke-width="6" stroke-linecap="round"/>
+<rect x="14" y="79" width="132" height="30" rx="8" fill="#d2a88e" stroke="#a88275" stroke-width="3"/><rect x="19" y="77" width="122" height="11" rx="5.5" fill="#c4d5b2" stroke="#8caa91" stroke-width="2.5"/>
+<path d="M80 91v13m-40-6h24m32 0h24" stroke="#a7806d" stroke-width="2.5" stroke-linecap="round"/>`);
+export const upperHouse=`<div class="hm-ground-hall" aria-hidden="true">${hall}</div>
+<div class="hm-upper">
  <div class="hm-upper-wall"></div><div class="hm-upper-floor"></div><div class="hm-upper-window"></div>
  <div class="hm-upper-shelf" aria-hidden="true">${gallery}</div>
+ <span class="hm-bedroom-sign">Quarto</span>
  <div class="hm-upper-books" aria-hidden="true">${loftBooks}</div>
  <div class="hm-upper-runner" aria-hidden="true"></div>
  <button type="button" class="hm-upper-seat" aria-label="Sentar no sofá do andar de cima">${reading}</button>

@@ -69,10 +69,10 @@ dialog.hm-house-dialog > div:not(.cw-house-models) > svg {width:min(190px,56vw);
 }
 .hm-stair:focus-visible,.hm-upper-seat:focus-visible{outline:3px solid #866494;border-radius:8px}
 .cw-home-zoned:not([data-house-level="upper"])>.hm-upper {display:none}
-.cw-home-zoned[data-house-level="upper"] > :not(.hm-upper,.hm-stair,.room-avatar,.cw-follow-pet,.portable-ground,.cw-pet-menu,.cw-sleep-zzz) {display:none!important}
+.cw-home-zoned[data-house-level="upper"] > :not(.hm-upper,.hm-stair,[data-bedroom-floor="upper"],.room-avatar,.cw-follow-pet,.portable-ground,.cw-pet-menu,.cw-sleep-zzz) {display:none!important}
 .cw-home-zoned[data-house-level="upper"]>.room-avatar:not([data-house-level="upper"]),
 .cw-home-zoned:not([data-house-level="upper"])>.room-avatar[data-house-level="upper"] {display:none!important}
-.cw-home-zoned[data-house-level="upper"]>.hm-stair {left:72%;bottom:calc(var(--cut-contact) - 6%);transform:scaleX(-1);}
+.cw-home-zoned[data-house-level="upper"]>.hm-stair {left:69.5%;bottom:calc(var(--cut-contact) - 6%);transform:scaleX(-1);}
 .cw-home-zoned[data-house-level="upper"]>.hm-stair span {transform:scaleX(-1)}
 .hm-upper {position:absolute;inset:0;z-index:2;pointer-events:none;}
 .hm-upper>div,.hm-upper-seat {position:absolute;}
@@ -211,3 +211,33 @@ dialog.hm-house-dialog .cw-house-models .hm-style-current {margin-left:4px;color
  font:800 clamp(10px,2.6dvh,13px)/1.12 system-ui;touch-action:manipulation;cursor:pointer;
 }
 .cw-home-navigation button:focus-visible {outline:2px solid #845896;outline-offset:1px;}
+
+/* The upstairs bedroom reuses the same movable furniture, lamp and bed
+   hitboxes as the single-storey rooms. Only their default anchors change. */
+#world-screen .place-scene.cw-home-zoned[data-upper-bedroom] {
+ --hm-bed-x:29%;--hm-bed-w:clamp(108px,41dvh,172px);
+ --hm-dresser-w:clamp(34px,12.5dvh,55px);
+ --hm-dresser-x:calc(var(--hm-bed-x) + var(--hm-bed-w) + 12px);
+ --hm-dresser-bottom:calc(var(--cut-contact) - 15%);
+}
+#world-screen .cw-home-zoned[data-upper-bedroom]:not([data-house-level="upper"]) > [data-bedroom-floor="upper"],
+#world-screen .cw-home-zoned[data-upper-bedroom] .cut-shell > :is(.cut-bedroom-detail,.cut-bedroom-window,.cut-pendant.at-bed,.cut-shelf) {display:none!important;}
+#world-screen .place-scene.cw-home-zoned[data-upper-bedroom]:not([data-house-level="upper"]).cw-lights-off::after {opacity:0;}
+.cw-home-zoned[data-upper-bedroom]:not([data-house-level="upper"])>.hm-stair {left:17%;bottom:calc(var(--cut-contact) - 6%);}
+.hm-ground-hall {position:absolute;z-index:3;pointer-events:none;left:4.2%;bottom:calc(var(--cut-contact) - 13%);width:clamp(91px,12.5%,180px);height:42%;}
+.hm-ground-hall svg {width:100%;height:100%;}
+#world-screen .place-scene.cw-home-zoned[data-upper-bedroom]>.room-bed {left:var(--hm-bed-x);width:var(--hm-bed-w);}
+#world-screen .place-scene.cw-home-zoned[data-upper-bedroom]>.room-cabinet {left:calc(var(--hm-dresser-x) + var(--hm-dresser-w) + clamp(16px,3.4dvh,23px));bottom:calc(var(--cut-contact) - 9%);}
+.hm-upper .hm-upper-window {left:30%;width:clamp(101px,15%,218px);top:26%;height:30%;}
+.hm-upper .hm-upper-seat {left:9%;bottom:calc(var(--cut-contact) - 12%);}
+.hm-upper .hm-upper-books {left:19%;bottom:calc(var(--cut-contact) - 8%);width:clamp(60px,8.5%,138px);}
+.hm-upper .hm-upper-shelf {left:65%;top:26%;width:6.7%;height:24%;}
+.hm-upper .hm-upper-runner {left:27%;bottom:13%;width:37%;height:15%;}
+[data-home-theme="breeze"] .hm-upper .hm-upper-rail {left:29%;width:19%;top:55%;}
+.hm-bedroom-sign {
+ position:absolute;left:30%;top:15%;padding:4px 15px;border-radius:999px;
+ background:#fff3d8;color:#6e4e62;border:2px solid var(--cut-accent-dark);
+ box-shadow:0 3px #976d7135;text-align:center;font:900 clamp(11px,3.2dvh,16px)/1 system-ui;
+}
+#world-screen .place-scene.cw-home-zoned[data-upper-bedroom]>.friend-desk {left:82%;bottom:calc(var(--cut-contact) - 10%);}
+#world-screen .place-scene.cw-home-zoned[data-upper-bedroom]>.toy-box {left:22%;bottom:calc(var(--cut-contact) - 22%);}
