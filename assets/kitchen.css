@@ -221,3 +221,11 @@
  text-align:center;pointer-events:none;box-shadow:0 2px 4px #735d7830;
 }
 #world-screen .cw-dining-note[hidden] {display:none;}
+
+/* Cushion artwork can sit behind the table while the number remains tappable. */
+.home-dining-chairs {top:51%;bottom:0;}
+.home-dining-chair svg {position:absolute;left:-5%;width:110%;height:79%;top:-28%;}
+#world-screen .home-dining-chair span {bottom:2.5%;}
+#world-screen .world-player[data-dining-seat].room-sitting:not(.cw-modular) .player-leg {
+ height:16px;bottom:4px;transform:rotateX(17deg)!important;
+}

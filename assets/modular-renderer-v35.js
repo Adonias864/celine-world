@@ -58,7 +58,9 @@ function expression(ctx,k,state,t,p){
  if(k==='boca'){
   const x=w/2,y=h*.48;
   ctx.strokeStyle='#934f4c';ctx.lineWidth=3.6;
-  if(!state.sleep&&(state.eating||state.drinking)){const opening=state.drinking?3:3+5*Math.abs(Math.sin(t/95));ellipse(x,y,state.drinking?5:9,opening,'#8c534f');}
+  if(!state.sleep&&state.mealMouth==="bite"){ellipse(x,y,8.4,6.8,'#8c534f');}
+  else if(!state.sleep&&state.mealMouth==="sip"){ellipse(x,y,4.7,3.5,'#8c534f');}
+  else if(!state.sleep&&state.mealMouth==="closed"){stroke(x-8,y+1,x,y+4,x+8,y+1);}
   else if(e==='neutral')stroke(x-10,y-1,x,y+9,x+10,y-1);
   else if(e==='sleepy')ellipse(x,y,5.5,4+(reducedMotion.matches?0:Math.sin(t/850)*1.2),'#8c534f');
   else if(e==='surprised'){ellipse(x,y,10,12,'#743e41');ellipse(x,y+5,5,3,'#e89394');}
@@ -101,14 +103,14 @@ function legLayers(side,state){
  return {side,pants,shoe,short,x,y,sign};
 }
 function drawLegLayer(ctx,leg,key,state,t,isShoe=false){
- const {x,y,sign}=leg,sit=state.sit;
- ctx.save();ctx.translate(x+sign*9*sit,y);
+ const {x,y,sign}=leg,sit=state.sit,fold=state.dining ? .67 : .52;
+ ctx.save();ctx.translate(x+sign*(state.dining?13:9)*sit,y);
  ctx.rotate(-state.stride*sign*.17);
- if(!isShoe)ctx.scale(1,1-.52*sit);
+ if(!isShoe)ctx.scale(1,1-fold*sit);
  ctx.translate(-x,-y);
  if(isShoe){
   const shoe=geometry(key,state);
-  const lift=-((shoe.y+shoe.h*.3-y)*.52)*sit;
+  const lift=-((shoe.y+shoe.h*.3-y)*fold)*sit;
   ctx.translate(0,lift);
  }
  draw(ctx,key,state,t,true);
@@ -138,7 +140,12 @@ function drawAvatar(ctx,state,t){
     ctx.beginPath();ctx.moveTo(205,276);ctx.lineTo(235,276);ctx.quadraticCurveTo(260,300,285,276);ctx.lineTo(315,276);ctx.lineTo(330,427);ctx.lineTo(329,484);ctx.lineTo(266,484);ctx.lineTo(260,451);ctx.lineTo(254,484);ctx.lineTo(191,484);ctx.lineTo(190,427);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#fff4df';for(let y=315;y<475;y+=27)for(let x=211;x<320;x+=25){ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();}ctx.restore();
    }
-   if(k==='braco_esquerdo'||k==='braco_direito'){drawDressedArm(ctx,k.slice(6),state,t);continue;}
+   if(k==='braco_esquerdo'||k==='braco_direito'){
+    if(k==='braco_direito'&&state.mealReach){
+     if(!state.dress&&!state.swim)draw(ctx,'manga_direita',state,t,true);
+    }else drawDressedArm(ctx,k.slice(6),state,t);
+    continue;
+   }
    if(k==='saia'&&state.dress)continue;
    if(k==='vestido'||k==='saia'){
     if(state.sit){ctx.save();ctx.translate(0,381);ctx.scale(1,1-.16*state.sit);ctx.translate(0,-381);draw(ctx,k,state,t);ctx.restore();}
@@ -153,14 +160,14 @@ function frame(t){
   if(!host.isConnected){sprites.delete(host);continue;}
   if(!host.getClientRects().length)continue;
   const {canvas,character}=record,ctx=canvas.getContext('2d');
-  const sleep=host.classList.contains('room-sleeping'),sitting=host.classList.contains('room-sitting');
+  const sleep=host.classList.contains('room-sleeping'),sitting=host.classList.contains('room-sitting'),dining=sitting&&!!host.dataset.diningSeat;
   const walk=!sleep&&!sitting&&!reducedMotion.matches&&host.matches('.cw-drag-walking,.room-walking,.world-walking');
   const dt=Math.min(50,Math.max(0,t-(record.last??t)));record.last=t;
   record.walk=approach(record.walk??0,walk?1:0,dt);
-  record.sit=host.closest('.cw-toileting')?1:approach(record.sit??0,sitting?1:0,dt);
+  record.sit=(dining||host.closest('.cw-toileting'))?1:approach(record.sit??0,sitting?1:0,dt);
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
-  const state={character,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia'),swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  const state={character,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia'),swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,dining,mealReach:host.classList.contains('cw-meal-reach'),mealMouth:host.dataset.mealMouth,emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
   ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
   drawAvatar(ctx,state,t);
   ctx.restore();
@@ -175,7 +182,11 @@ export function mountModular(host,character){
  let canvas=host.querySelector('.cw-modular-canvas');
  if(!canvas){canvas=document.createElement('canvas');canvas.className='cw-modular-canvas';canvas.width=520;canvas.height=640;canvas.setAttribute('aria-hidden','true');host.prepend(canvas);}
  const record={canvas,character,offset:Math.random()*4300};sprites.set(host,record);
- ready.then(ok=>{if(ok&&sprites.get(host)===record)host.classList.add('cw-modular');});
+ ready.then(ok=>{
+  if(!ok||sprites.get(host)!==record||host.classList.contains('cw-modular'))return;
+  host.classList.add('cw-modular');
+  host.dispatchEvent(new Event("cw-avatar-shape",{bubbles:true}));
+ });
 }
 
 const thumbnails={

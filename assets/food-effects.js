@@ -1,32 +1,74 @@
 import {marketItemArt} from "./market.js?v=204";
+import {mealDuration,mealMotion,mix} from "./meal-motion.mjs?v=218";
+export {mealDuration};
+const xy=(a,b,p)=>({x:mix(a.x,b.x,p),y:mix(a.y,b.y,p)});
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const at=(x,y)=>({x,y});
+const cssVar=(actor,name,alt)=>getComputedStyle(actor).getPropertyValue(name).trim()||alt;
 
-/**
- * Render a transient item at the character's mouth in viewport coordinates.
- * The caller clears the visual together with the character's eating pose.
- */
-export function renderFoodEffect(host, token, mouth, {drink=false}={}){
-  if(!host||!Number.isFinite(mouth?.x)||!Number.isFinite(mouth?.y))return null;
-  const effect=document.createElement("span");
-  const kind=token==="🧃"?"carton":drink?"glass":"bite";
-  effect.className="cw-food-effect cw-eat-visual";
-  effect.dataset.foodToken=token;
-  effect.dataset.foodKind=kind;
-  effect.setAttribute("aria-hidden","true");
-  effect.style.left=mouth.x+"px";
-  effect.style.top=mouth.y+"px";
-  if(Number.isFinite(mouth.radius))effect.style.setProperty("--cw-mouth-radius",mouth.radius+"px");
-
-  if(kind==="glass"){
-    // Milk is served in a glass. Juice keeps its own illustrated carton and straw.
-    effect.classList.add("cw-drink-glass");
-    const liquid=document.createElement("span");
-    liquid.className="cw-drink-liquid";
-    effect.append(liquid);
-  }else{
-    const illustration=marketItemArt(token);
-    if(illustration)effect.innerHTML=illustration;
-    else effect.textContent=token;
+function poseAnchors(actor,mouth){
+  const canvas=actor.classList.contains("cw-modular")&&actor.querySelector(".cw-modular-canvas");
+  if(canvas){
+    const r=canvas.getBoundingClientRect(),dy=actor.classList.contains("room-sitting")?48:0;
+    const pin=(x,y)=>at(r.left+r.width*x/520,r.top+r.height*(y+dy)/640);
+    return {shoulder:pin(316,330),rest:pin(343,421),stroke:r.width*.066};
   }
-  host.append(effect);
-  return effect;
+  const r=(actor.querySelector(".player-body")||actor).getBoundingClientRect();
+  return {shoulder:at(r.left+r.width*.84,r.top+r.height*.14),rest:at(r.right+3,r.bottom+2),stroke:Math.max(5,Math.min(12,(r.width||mouth.radius)*.23))};
+}
+
+export function renderFoodEffect(host,token,actor,getMouth,{drink=false,source=null,elapsed=0}={}){
+  if(!host||!actor||!getMouth())return null;
+  const kind=token==="🧃"?"carton":drink?"glass":"bite";
+  const start=performance.now()-Math.max(0,elapsed),mediaReduce=reduced();
+  const stage=document.createElement("span");stage.className="cw-meal-stage";stage.setAttribute("aria-hidden","true");
+  stage.innerHTML='<svg class="cw-meal-arm" xmlns="http://www.w3.org/2000/svg"><path class="cw-meal-arm-outline"/><path class="cw-meal-arm-skin"/><circle class="cw-meal-fingers"/></svg><span class="cw-meal-prop"></span><span class="cw-meal-crumbs"><i></i><i></i><i></i></span>';
+  const prop=stage.querySelector(".cw-meal-prop");prop.dataset.foodKind=kind;prop.dataset.foodToken=token;
+  const arm=stage.querySelector(".cw-meal-arm"),paths=arm.querySelectorAll("path"),fingers=arm.querySelector("circle");
+  const crumbs=stage.querySelector(".cw-meal-crumbs");
+  prop.innerHTML=kind==="glass"?'<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M13 6h22l-3 31q-1 3-5 3h-6q-4 0-5-3Z" fill="#e2f3fa" stroke="#90a8ba" stroke-width="2"/><path class="cw-meal-milk" d="M15 15h18l-2 21q0 2-4 2h-6q-3 0-3-2Z" fill="#fff6d9"/><path d="M14 7h20m-16 4 2 23" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>':marketItemArt(token);
+  const liquid=prop.querySelector(".cw-meal-milk");
+  const color=cssVar(actor,"--p-skin","#dfaa84");
+  paths[1].style.stroke=color;fingers.style.fill=color;
+  host.append(stage);
+  let job=0;
+  const remove=()=>{
+    cancelAnimationFrame(job);
+    if(actor._cwMealMotion?.stage===stage){delete actor._cwMealMotion;actor.classList.remove("cw-meal-reach");delete actor.dataset.mealMouth;}
+    stage.remove();
+  };
+  actor._cwMealMotion?.remove();
+  actor._cwMealMotion={stage,remove};
+  actor.classList.add("cw-meal-reach");
+  function animate(now){
+    const t=now-start;
+    if(t>=mealDuration||!actor.isConnected||!stage.isConnected){remove();return;}
+    const mouth=getMouth();
+    if(!mouth||!actor.getClientRects().length){remove();return;}
+    const {shoulder,rest,stroke}=poseAnchors(actor,mouth),scale=Math.max(.39,Math.min(.74,stroke*.069));
+    const data=mealMotion(kind,t,mediaReduce);actor.dataset.mealMouth=data.mouth;
+    const grip=kind==="carton"?[26,32]:kind==="glass"?[25,29]:[22,34],tip=kind==="carton"?[35,3]:kind==="glass"?[13,6]:[28,12];
+    const angle=mediaReduce?0:data.tilt,radians=angle*Math.PI/180,dx=(tip[0]-grip[0])*scale,dy=(tip[1]-grip[1])*scale;
+    const liftTo=at(mouth.x-(dx*Math.cos(radians)-dy*Math.sin(radians)),mouth.y-(dx*Math.sin(radians)+dy*Math.cos(radians)));
+    const origin=typeof source==="function"?source():source;
+    const pickup=origin&&Math.hypot(origin.x-rest.x,origin.y-rest.y)<Math.max(60,stroke*7)?origin:rest;
+    const hand=t<245?xy(rest,pickup,data.reach):xy(t<700?pickup:rest,liftTo,data.grip);
+    const elbow=at(Math.max(rest.x,shoulder.x,hand.x)+stroke*.8,Math.max(shoulder.y,hand.y)+stroke*.7);
+    const d=`M${shoulder.x},${shoulder.y} Q${elbow.x},${elbow.y} ${hand.x},${hand.y}`;
+    paths.forEach((p,i)=>{p.setAttribute("d",d);p.setAttribute("stroke-width",String(stroke+(1-i)*2));});
+    fingers.setAttribute("cx",hand.x);fingers.setAttribute("cy",hand.y);fingers.setAttribute("r",stroke*.56);
+    const propPos=t<245?pickup:hand;
+    prop.style.left=propPos.x+"px";prop.style.top=propPos.y+"px";
+    prop.style.transformOrigin=`${grip[0]/48*100}% ${grip[1]/44*100}%`;
+    prop.style.transform=`translate(${-grip[0]/48*100}%,${-grip[1]/44*100}%) rotate(${angle}deg) scale(${scale})`;
+    prop.style.opacity=data.alpha;
+    prop.style.clipPath=kind==="bite"&&data.portion<1?`inset(${Math.round((1-data.portion)*74)}% 0 0 0)`:"none";
+    if(liquid)liquid.style.transform=`scaleY(${data.drip})`;
+    crumbs.style.left=mouth.x+"px";crumbs.style.top=mouth.y+"px";
+    crumbs.style.opacity=mediaReduce?0:data.crumb;
+    crumbs.style.transform=`translateY(${-4-(1-data.crumb)*6}px)`;
+    job=requestAnimationFrame(animate);
+  }
+  job=requestAnimationFrame(animate);
+  return {remove,stage};
 }

@@ -2,8 +2,8 @@ import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=209";
-import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=217";
-import {renderFoodEffect} from "./assets/food-effects.js?v=210";
+import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=218";
+import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=218";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=204";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=211";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
@@ -12,7 +12,7 @@ import {leaseStatus,restorationSource,claimUpdate,layoutKey as leaseLayoutKey,le
 import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
 import {wardrobe,wardrobeReady,wardrobeForSex} from './assets/wardrobe.js?v=197';
-import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=203";
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=218";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -939,7 +939,7 @@ function mouthPoint(actor){
  const canvas=actor.querySelector(".cw-modular-canvas");
  if(canvas&&actor.classList.contains("cw-modular")){
   const r=canvas.getBoundingClientRect();
-  return {x:r.left+r.width*.5,y:r.top+r.height*(actor.classList.contains("room-sitting")?284:236)/640,radius:Math.max(14,r.width*.16)};
+  return {x:r.left+r.width*.5,y:r.top+r.height*(actor.classList.contains("room-sitting")?296:248)/640,radius:Math.max(14,r.width*.16)};
  }
  const r=actor.querySelector(".player-mouth")?.getBoundingClientRect();
  return r?{x:r.left+r.width/2,y:r.top+r.height/2,radius:Math.max(14,r.width*1.7)}:null;
@@ -952,19 +952,24 @@ function foodTarget(container,text,x,y){
   return p&&Math.hypot(x-p.x,y-p.y)<=p.radius;
  });
 }
-function consumeFood(actor,text,id){
- if(!edibleItems.has(text)||actor.matches(".room-sleeping,.cw-eating,.cw-drinking"))return false;
+function mealVisual(actor,text,{source,elapsed=0}={}){
  const drink=edibleItems.get(text)==="drink",cls=drink?"cw-drinking":"cw-eating";
- actor.classList.add(cls);
- const effect=renderFoodEffect(immersiveWorld,text,mouthPoint(actor),{drink});
+ clearTimeout(actor._cwMealTimer);
+ actor.classList.remove("cw-drinking","cw-eating");actor.classList.add(cls);
+ const effect=renderFoodEffect(immersiveWorld,text,actor,()=>mouthPoint(actor),{drink,source,elapsed});
+ actor._cwMealTimer=setTimeout(()=>{effect?.remove();actor.classList.remove(cls);},Math.max(0,mealDuration-elapsed));
+}
+function consumeFood(actor,text,id,source){
+ if(!edibleItems.has(text)||actor.matches(".room-sleeping,.cw-eating,.cw-drinking"))return false;
+ const drink=edibleItems.get(text)==="drink";
+ mealVisual(actor,text,{source});
  portableFeedback(drink?"Glup, glup! "+text:"Nhac, nhac! "+text);
  setTimeout(()=>{
-  effect?.remove();actor.classList.remove(cls);
   if(actor.isConnected)portableFeedback(drink?"Que refrescante!":"Hummm, que delícia!");
   // A new serving becomes available only after this one has been consumed.
   const source=[...document.querySelectorAll("[data-source-item]")].find(el=>el.dataset.sourceItem===id);
   if(source&&!([...carriedItems.values(),...placedItems.values()].some(i=>i.id===id)))source.hidden=false;
- },1300);
+ },mealDuration);
  return true;
 }
 function bindPortableHand(node,actor,key){
@@ -1298,7 +1303,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
      if(!await updateStock(value=>finishKitchenServing(value,slot,id,ticket))){paint();tell("Essa porção já saiu da mesa.");return;}
      paint();
      const [food]=kitchenCatalog[id];
-     if(live()&&actor.isConnected)cwPlayTableFood(actor,food,"table-"+slot);
+     if(live()&&actor.isConnected)cwPlayTableFood(actor,food,slot);
    }catch(error){tell("Não foi possível consumir. Confira a mesa.");}
    finally{busy=false;syncControls();}
  };
@@ -1362,7 +1367,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    const {request,actor,timer}=pending;
    clearTimeout(timer);pending=null;
    if(answer.ok===true){
-     if(canEat(actor))cwPlayTableFood(actor,kitchenCatalog[request.id][0],"table-"+request.slot);
+     if(canEat(actor))cwPlayTableFood(actor,kitchenCatalog[request.id][0],request.slot);
      else tell("A porção foi compartilhada.");
    }else tell("Essa porção já saiu da mesa ou seu lugar mudou.");
  }
@@ -1477,6 +1482,12 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
  if(allowed()&&cloudPath)stopStock=onValue(cloudPath,snapshot=>{if(allowed()){stock=readKitchenState(snapshot.val());paint();}},()=>{});
  else if(allowed()){stock=localRead();paint();}
  const updateSeats=new ResizeObserver(reconcile);updateSeats.observe(scene);
+ const alignNewSprite=e=>{
+   const actor=e.target,seat=actor.dataset?.diningSeat;
+   if(actor.parentElement!==scene||!diningSeats.includes(seat)||!actor.classList.contains("room-sitting"))return;
+   cwAlignDiningSeat(actor,chairButtons[diningSeats.indexOf(seat)],scene);
+ };
+ scene.addEventListener("cw-avatar-shape",alignNewSprite);
  return {
    reconcile,shareTable,syncVisit,serveGuests,
    mealRequest:()=>pending?.request,
@@ -1490,7 +1501,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
      deposit([{item,remove}]);return true;
    },
    dispose(){
-     disposed=true;stopStock?.();updateSeats.disconnect();clearTimeout(pending?.timer);pending=null;
+     disposed=true;stopStock?.();updateSeats.disconnect();scene.removeEventListener("cw-avatar-shape",alignNewSprite);clearTimeout(pending?.timer);pending=null;
      clearTimeout(noteTimer);diningNote.remove();close();
      scene.querySelectorAll(".world-player[data-character-index][data-dining-seat]").forEach(standActor);
      tableReleases.splice(0).forEach(release=>release());clearTimeout(stoveTimer);
@@ -2585,16 +2596,32 @@ function cwAlignDiningSeat(actor,chair,scene){
  const b=scene.getBoundingClientRect(),r=chair.getBoundingClientRect();
  if(!r.width||!b.width)return;
  actor.style.setProperty("transition","none","important");
- actor.style.setProperty("left",((r.left+r.width/2-b.left)/b.width*100)+"%","important");
+ const pin=chair.querySelector(".cw-dining-pin")?.getBoundingClientRect();
+ const center=pin?pin.left+pin.width/2:r.left+r.width/2;
+ actor.style.setProperty("left",((center-b.left)/b.width*100)+"%","important");
  const q=actor.getBoundingClientRect(),canvas=actor.querySelector(".cw-modular-canvas")?.getBoundingClientRect();
+ const actorCenter=q.left+q.width/2;
+ const left=(parseFloat(getComputedStyle(actor).left)||actor.offsetLeft)+(center-actorCenter)*scene.clientWidth/b.width;
+ actor.style.setProperty("left",left+"px","important");
  const torso=actor.querySelector(".player-body")?.getBoundingClientRect();
  const hip=actor.classList.contains("cw-modular")&&canvas?canvas.top+canvas.height*478/640:torso?.bottom??(q.top+q.height*.72);
- const target=r.top+r.height*.15;
+ const target=pin?pin.top+pin.height/2:r.top+r.height*.35;
  const bottom=(parseFloat(getComputedStyle(actor).bottom)||0)+(hip-target)*scene.clientHeight/Math.max(1,b.height);
  actor.style.setProperty("bottom",bottom+"px","important");
 }
-function cwPlayTableFood(actor,text,id){
- if(consumeFood(actor,text,id))actor._tableFood={text,until:Date.now()+1350};
+function cwPlatePoint(scene,slot){
+ const i=kitchenTableSlots.indexOf(slot);
+ if(i<0)return null;
+ return ()=>{
+   const plate=scene.querySelectorAll(".home-dining-slot")[i];
+   const r=plate?.getBoundingClientRect();
+   return r?.width?{x:r.left+r.width/2,y:r.top+r.height*.58}:null;
+ };
+}
+function cwPlayTableFood(actor,text,slot){
+ if(consumeFood(actor,text,"table-"+slot,cwPlatePoint(actor.parentElement,slot))){
+   actor._tableFood={text,slot,until:Date.now()+mealDuration};
+ }
 }
 
 const cwSpeechMessages=new Map();
@@ -2638,7 +2665,7 @@ const chair=inside&&!bathView&&c.pose==="sit"&&diningSeats.includes(c.diningSeat
 if(chair){actor.dataset.diningSeat=c.diningSeat;cwAlignDiningSeat(actor,chair,host);}else delete actor.dataset.diningSeat;
 if(inside&&c.mealEffect?.until>Date.now()&&c.mealEffect.until<Date.now()+5000&&actor._lastMeal!==c.mealEffect.until&&edibleItems.has(c.mealEffect.text)){
  actor._lastMeal=c.mealEffect.until;
- if(chair){const fx=renderFoodEffect(immersiveWorld,c.mealEffect.text,mouthPoint(actor),{drink:edibleItems.get(c.mealEffect.text)==="drink"});setTimeout(()=>fx?.remove(),1250);}
+ if(!bathView)mealVisual(actor,c.mealEffect.text,{source:cwPlatePoint(host,c.mealEffect.slot),elapsed:Math.max(0,mealDuration-(c.mealEffect.until-Date.now()))});
 }
 if(snapPosition){void actor.offsetWidth;if(c.pose!=="sleep"&&!(!inside&&c.pose==="sit"&&c.bench)&&!(inside&&c.pose==="sit"&&Number.isInteger(c.sofaIndex)&&c.sofaIndex>=0))actor.style.removeProperty("transition");}}
 for(const [i,p] of Object.entries(record.actors?.pets?.list||{}).slice(0,25)){if(!p||!Number.isFinite(p.x)||(p.place||"street")!==place||bathView||inside&&((p.houseLevel==="upper")!==(room.dataset.houseLevel==="upper")))continue;const key=uid+":pet:"+i;seen.add(key);let pet=onlineActors.get(key);if(!pet){pet=document.createElement("div");pet.className="cw-follow-pet cw-online-pet";onlineActors.set(key,pet);}if(pet.parentElement!==host)host.append(pet);const breed=petBreed(p.breed);if(pet.dataset.breed!==breed){pet.innerHTML=petArt(breed);pet.dataset.breed=breed;pet.dataset.kind=breed.startsWith("cat")?"cat":"dog";}pet.style.left=Math.max(0,Math.min(host.clientWidth-48,p.x*host.clientWidth))+"px";pet.style.bottom=Math.max(0,Math.min(host.clientHeight-20,(Number(p.y)||0)*host.clientHeight))+"px";pet.dataset.facing=p.facing==="left"?"left":"right";pet.classList.toggle("pet-in-arms",!!p.holding);pet.dataset.carrierKey=uid+":"+String(p.owner??0);if(!inside&&!p.holding&&Number.isFinite(p.groundY))pet.style.bottom=(streetGroundBottom()+p.groundY)+"px";if(p.holding){const carrier=onlineActors.get(pet.dataset.carrierKey);if(carrier?.parentElement===host)cwAnchorLapPet(pet,carrier,host);}pet.classList.toggle("pet-moving",!!p.moving);}

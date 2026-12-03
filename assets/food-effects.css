@@ -1,53 +1,17 @@
-/* Reuse the market illustrations, anchored to the mouth rather than the hand. */
-.cw-food-effect.cw-eat-visual:is([data-food-kind="bite"],[data-food-kind="carton"]){
-  width:clamp(27px,calc(var(--cw-mouth-radius, 16px) * 2),42px);
-  aspect-ratio:48 / 44;
-  display:grid;
-  place-items:center;
-  font-size:22px;
-}
-.cw-food-effect.cw-eat-visual svg{display:block;width:100%;height:100%;}
-.cw-food-effect.cw-eat-visual[data-food-kind="bite"]{
-  animation:cw-having-a-bite 1150ms ease-out both;
-}
-.cw-food-effect.cw-eat-visual[data-food-kind="carton"]{
-  /* The tip of the straw is drawn at (35,3) in the 48 × 44 illustration. */
-  transform:translate(-73%,-7%);
-  transform-origin:73% 7%;
-  animation:cw-sipping-with-a-straw 1150ms ease-in-out both;
-}
-.cw-food-effect.cw-eat-visual[data-food-kind="glass"]{
-  animation:cw-sipping-from-a-glass 1150ms ease-in-out both;
-}
-.cw-eat-visual[data-food-kind="glass"] .cw-drink-liquid{
-  height:82%;
-  animation:cw-glass-draining 1150ms linear both;
-}
-@keyframes cw-having-a-bite{
-  0%{transform:translate(-22%,-30%) scale(1);}
-  19%{transform:translate(-50%,-46%) scale(1);}
-  38%{transform:translate(-50%,-46%) scale(.81);}
-  54%{transform:translate(-50%,-46%) scale(.66);}
-  74%{transform:translate(-50%,-46%) scale(.45);opacity:1;}
-  100%{transform:translate(-50%,-46%) scale(.12);opacity:0;}
-}
-@keyframes cw-sipping-with-a-straw{
-  0%{transform:translate(-45%,17%) rotate(8deg) scale(.94);}
-  24%,72%{transform:translate(-73%,-7%) rotate(0);}
-  46%{transform:translate(-73%,-7%) rotate(-3deg) scale(.96);}
-  100%{transform:translate(-45%,30%) rotate(8deg) scale(.88);opacity:0;}
-}
-@keyframes cw-sipping-from-a-glass{
-  0%{transform:translate(16%,14%) rotate(0);}
-  22%{transform:translate(-7%,-16%) rotate(-47deg);}
-  77%{transform:translate(-7%,-16%) rotate(-62deg);}
-  100%{transform:translate(16%,24%) rotate(0);opacity:0;}
-}
-@keyframes cw-glass-draining{
-  0%,22%{height:82%;}
-  77%,100%{height:0;}
-}
-@media (prefers-reduced-motion:reduce){
-  .cw-food-effect.cw-eat-visual,.cw-eat-visual .cw-drink-liquid{animation:none;}
-  .cw-food-effect.cw-eat-visual[data-food-kind="glass"]{transform:translate(16%,14%);}
+/* A hand carries the illustrated item; the overlay follows the avatar during pans. */
+.cw-meal-stage {position:fixed;inset:0;z-index:10002;pointer-events:none;overflow:hidden;}
+.cw-meal-arm {position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.cw-meal-arm path {fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.cw-meal-arm-outline {stroke:#79534dc9;}
+.cw-meal-fingers {stroke:#79534d;stroke-width:1.1;}
+.cw-meal-prop {position:absolute;width:48px;height:44px;filter:drop-shadow(0 1.5px 1px #68445255);}
+.cw-meal-prop svg {width:100%;height:100%;display:block;}
+.cw-meal-milk {transform-box:fill-box;transform-origin:center bottom;}
+.cw-meal-crumbs {position:absolute;display:flex;align-items:center;gap:4px;}
+.cw-meal-crumbs i {height:4px;width:4px;border-radius:50%;background:#f2c58e;box-shadow:0 0 0 1px #fff0cd;}
+.cw-meal-crumbs i:nth-child(2){translate:0 -4px;}
+.cw-meal-reach:not(.cw-modular) .player-arm.arm-b {visibility:hidden;}
+#world-screen .cw-meal-reach:not(.cw-modular)[data-meal-mouth="idle"] .player-mouth,
+#world-screen .cw-meal-reach:not(.cw-modular)[data-meal-mouth="closed"] .player-mouth{
+ animation:none!important;height:3px!important;background:#864c52!important;border-radius:0 0 60% 60%!important;
 }

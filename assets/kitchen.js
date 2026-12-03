@@ -57,6 +57,7 @@ const diningChair=svg("0 0 55 52",`
 <path d="M17 13h21m-19 7h16" stroke="#e8d0ed" stroke-width="3" stroke-linecap="round"/>
 <rect x="2" y="25" width="51" height="15" rx="7" fill="#efd4ea" stroke="#977aa0" stroke-width="2.6"/>
 <path d="M12 30h31" stroke="#fff1f7" stroke-width="2" stroke-linecap="round"/>
+<circle cx="27.5" cy="30.5" r="0.5" class="cw-dining-pin" opacity="0"/>
 `);
 export const diningScene=`<div class="home-dining" role="group" aria-label="Mesa de jantar">
 ${diningArt}<div class="home-dining-places"></div>
