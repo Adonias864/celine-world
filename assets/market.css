@@ -1,4 +1,4 @@
-/* Supermercado Varejista: three touchable displays and a clear walking aisle. */
+/* Supermercado Varejista: four touchable displays and a clear walking aisle. */
 #world-screen .world-town .cw-town-market {width:500px;height:237.5px;border:0;background:none;box-shadow:none;border-radius:0}
 #world-screen .cw-town-market>svg {display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 #world-screen .cw-town-market .extra-door {position:absolute;left:78.5%;right:auto;top:69.75%;bottom:7.5%;width:10.25%;height:auto;border:0;background:transparent;box-shadow:none;pointer-events:none}
@@ -21,16 +21,20 @@
 .market-status {top:8.3%;left:50%;translate:-50%;width:max-content;max-width:69%;z-index:4;margin:0;padding:4px 10px;text-align:center;border:1px solid #baca9d;border-radius:999px;background:#fff9e9;color:#4c695b;font:800 clamp(10px,2.25vh,15px)/1.18 system-ui;}
 .market-window {left:72%;top:24%;width:13.5%;height:22%;border:4px solid #faf1ce;border-radius:12px;background:linear-gradient(132deg,transparent 24%,#ffffed70 25% 34%,transparent 35% 48%,#ffffed50 49% 56%,transparent 57%),var(--market-sky) center/100% 100% no-repeat;box-shadow:0 0 0 2px #8db3a0,0 3px 0 #7e9d7e38;overflow:hidden}
 .market-window::after {content:"";position:absolute;inset:0 auto 0 49%;width:3px;background:#faf1d4}
-.market-shelves {left:2.5%;width:68%;top:27%;bottom:calc(100% - var(--market-floor));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.15vw,14px);z-index:11;pointer-events:none;}
+.market-shelves {left:2.5%;width:68%;top:27%;bottom:calc(100% - var(--market-floor));display:grid;grid-template-columns:minmax(0,4.9fr) minmax(0,2.1fr) minmax(0,1.42fr) minmax(0,2.2fr);gap:clamp(4px,1vw,12px);z-index:11;pointer-events:none;}
 .market-shelf {--shelf-wall:#fff0cd;--shelf-edge:#cc9974;--shelf-tag:#f1be88;--shelf-label:#704d49;min-height:0;min-width:0;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:3px;padding:clamp(4px,1.2vh,9px);border:2px solid var(--shelf-edge);border-radius:14px 14px 8px 8px;background:var(--shelf-wall);box-shadow:0 4px 0 #876a5b42,inset 0 0 0 2px #ffffff75;}
-.market-shelf-1 {--shelf-wall:#eef2d3;--shelf-edge:#92af85;--shelf-tag:#b7d5a8;--shelf-label:#456551}
-.market-shelf-2 {--shelf-wall:#ede0ec;--shelf-edge:#bd99ba;--shelf-tag:#d9bedf;--shelf-label:#654c70}
+.market-shelf-produce {--shelf-wall:#e9f2d5;--shelf-edge:#92af85;--shelf-tag:#b7d5a8;--shelf-label:#456551}
+.market-shelf-drinks {--shelf-wall:#e1eff5;--shelf-edge:#8cabc7;--shelf-tag:#abccdf;--shelf-label:#3e607a}
+.market-shelf-meat {--shelf-wall:#f4dfe2;--shelf-edge:#c28d99;--shelf-tag:#e4b2bc;--shelf-label:#774454}
+.market-shelf-produce .market-display {grid-template-columns:repeat(4,minmax(0,1fr))}
+.market-shelf-drinks .market-display {grid-template-columns:minmax(0,1fr)}
+.market-shelf-produce [data-market-food]:last-child,.market-shelf-snacks [data-market-food]:last-child,.market-shelf-meat [data-market-food]:last-child {grid-column:span 2}
 .market-shelf h3 {margin:0;border-radius:7px;background:var(--shelf-tag);color:var(--shelf-label);text-align:center;padding:4px 1px;font:900 clamp(9px,2.38vh,16px)/1.08 system-ui;white-space:nowrap}
 .market-display {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;min-height:0;min-width:0}
 #world-screen [data-market-food] {position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;min-width:0;min-height:0;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:2px 1px 3px;border:1px solid var(--shelf-edge);border-radius:8px;background:#fff9eb;color:var(--shelf-label);box-shadow:inset 0 -3px var(--shelf-tag);cursor:pointer;}
 #world-screen [data-market-food]:active {background:var(--shelf-tag)}
 #world-screen [data-market-food] svg {height:clamp(19px,9.3vh,47px);width:90%;max-height:68%;pointer-events:none;}
-#world-screen [data-market-food] span {font:850 clamp(9px,2.28vh,14px)/1.05 system-ui;white-space:nowrap}
+#world-screen [data-market-food] span {font:850 clamp(7px,1.9vh,12px)/1.05 system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .market-register {left:71%;width:18%;top:35%;height:26%;z-index:2}
 .market-register>svg {display:block;width:100%;height:100%;overflow:visible}
 .market-actions {inset:14.5% 11% auto 3%;display:grid;grid-template-columns:27% 53% 20%;justify-items:center;pointer-events:none;z-index:11}
@@ -120,3 +124,11 @@
 #world-screen [data-market-action="taste"] {background:#f1deea;border-color:#c6a2c1;color:#665273;}
 .market-exit-mat {border-color:#8fac9b;background:#e3ebbd;}
 @media(max-height:350px){.market-shelf-awning {top:-12%;height:23%;}.market-mats{border-width:2px}}
+
+@media(max-width:600px){
+ .market-shelf {padding-inline:2px;}
+ .market-display {column-gap:2px;}
+ #world-screen .market-shelf-produce [data-market-food] span {letter-spacing:-.025em;}
+ .market-shelf h3 {font-size:clamp(7px,1.9vw,10px);}
+ #world-screen [data-market-food][data-market-qty]::after {width:11px;height:11px;top:1px;right:1px;font-size:7px;}
+}

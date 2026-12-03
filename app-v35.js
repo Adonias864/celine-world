@@ -3,9 +3,9 @@ import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=222";
-import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=219";
-import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=220";
-import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=225";
+import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=226";
+import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=226";
+import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=226";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=221";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
 import {petFacade,petRoom,setupPetShop} from "./assets/petshop.js?v=202";
@@ -1017,7 +1017,7 @@ function clothingTarget(container,x,y){
     return x>=r.left-padding&&x<=r.right+padding&&y>=r.top-padding&&y<=r.bottom+padding;
   });
 }
-const edibleItems=new Map(["🍎","🍌","🍓","🍇","🍊","🍞","🧀","🥕","🍪","🍅"].map(x=>[x,"eat"]).concat([["🥛","drink"],["🧃","drink"]]));
+const edibleItems=new Map(["🍎","🍌","🍓","🍇","🍊","🍞","🧀","🥕","🍪","🍅","🥩","🍗","🌭"].map(x=>[x,"eat"]).concat([["🥛","drink"],["🧃","drink"]]));
 function mouthPoint(actor){
  const canvas=actor.querySelector(".cw-modular-canvas");
  if(canvas&&actor.classList.contains("cw-modular")){

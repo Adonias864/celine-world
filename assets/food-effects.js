@@ -1,4 +1,4 @@
-import {marketItemArt} from "./market.js?v=221";
+import {marketItemArt} from "./market.js?v=226";
 import {mealDuration,mealMotion,mix,mealArm,pickupEnd} from "./meal-motion.mjs?v=220";
 export {mealDuration};
 const xy=(a,b,p)=>({x:mix(a.x,b.x,p),y:mix(a.y,b.y,p)});

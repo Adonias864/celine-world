@@ -1,5 +1,5 @@
 import {cutSink} from "./house-cutaway.js?v=209";
-import {marketName,marketItemArt} from "./market.js?v=221";
+import {marketName,marketItemArt} from "./market.js?v=226";
 const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
 const fridge=svg("8 6 78 137",`
 <ellipse cx="47" cy="137" rx="43" ry="5" fill="#5e665e33"/>
@@ -72,7 +72,8 @@ export const kitchenScene=`
 export const kitchenCatalog={
  apple:["🍎","fridge"],banana:["🍌","pantry"],berry:["🍓","fridge"],grape:["🍇","fridge"],
  orange:["🍊","pantry"],carrot:["🥕","fridge"],tomato:["🍅","fridge"],bread:["🍞","pantry"],
- cheese:["🧀","fridge"],cookie:["🍪","pantry"],milk:["🥛","fridge"],juice:["🧃","fridge"]
+ cheese:["🧀","fridge"],cookie:["🍪","pantry"],milk:["🥛","fridge"],juice:["🧃","fridge"],
+ steak:["🥩","fridge"],chicken:["🍗","fridge"],sausage:["🌭","fridge"]
 };
 const tokenKeys=new Map(Object.entries(kitchenCatalog).map(([key,[token]])=>[token,key]));
 export const kitchenKeyFor=token=>tokenKeys.get(token);

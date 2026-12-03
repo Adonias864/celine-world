@@ -58,3 +58,15 @@ test("a visitor cannot eat a replacement serving using a stale plate ticket",()=
  assert.deepEqual(updatePantryWithTable(refilled,{apple:3}).tableTickets,{s0:"second-ticket"});
  assert.deepEqual(finishKitchenServing(refilled,"s0","juice","second-ticket"),{berry:7});
 });
+
+test("meats enter the fridge and preserve their product identity when served", () => {
+  const meats=[["🥩","steak"],["🍗","chicken"],["🌭","sausage"]];
+  const stock=updatePantryWithTable({}, {steak:2,chicken:1,sausage:1});
+  for(const [token,id] of meats){
+    assert.equal(kitchenKeyFor(token),id);
+    assert.deepEqual(kitchenCatalog[id],[token,"fridge"]);
+  }
+  assert.equal(readKitchenState(stock).steak,2);
+  const served=serveKitchenUnit(stock,"steak");
+  assert.deepEqual(readKitchenState(served),{steak:1,chicken:1,sausage:1,table:{s0:"steak"}});
+});
