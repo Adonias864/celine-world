@@ -28,3 +28,12 @@ As casas antigas sem data ganham pelo menos 60 dias após a ativação.
 
 Nada é liberado enquanto o sinal de ativação não estiver habilitado. Não é
 necessário plano pago, Cloud Functions ou chave de conta de serviço no jogo.
+
+### Troca de estilo no mesmo terreno
+
+Para uma instalação que já tem a regra de inatividade ativa, aplique a atualização
+estreita `node firebase/add-home-style-rule.mjs regras-atuais.json > regras-estilo.json`.
+O script preserva todas as outras regras. Com a atualização, apenas o dono de
+um terreno ainda ativo pode trocar o modelo, sem alterar dono, nome, vínculo
+da decoração ou último acesso nessa mesma operação. Não há migração nem
+reescrita de decoração, cozinha ou terrenos existentes.

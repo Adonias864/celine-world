@@ -20,6 +20,15 @@ r='/residential/v1'
 io('PUT','',{'residential':{'v1':{'leaseEnabled':True,'leaseEpoch':ms-90*DAY,'plots':{'2':{'owner':'alice','model':2,'name':'Luna'},'4':{'owner':'carol','model':3,'name':'Carol','lastActive':ms-3*DAY,'layoutKey':'lot4'}}}},'users':{'alice':{'homeLayout':{'lot2':{'chair':[0.42,0.5]}}}}})
 stamp={'.sv':'timestamp'}
 def claim(i,uid,model=2):return {'owner':uid,'model':model,'name':uid,'lastActive':stamp,'layoutKey':'lot'+str(i)}
+# The owner can change only the model, with the same lease and layout pointer.
+before=io('GET',r+'/plots/4',user='carol')
+io('PATCH',r+'/plots/4',{'model':5},'carol')
+assert io('GET',r+'/plots/4',user='carol')=={**before,'model':5}
+io('PATCH',r+'/plots/4',{'model':6},'bob',403)
+io('PATCH',r+'/plots/4',{'model':6,'layoutKey':'lot9'},'carol',403)
+io('PATCH',r+'/plots/4',{'model':6,'name':'Alterado'},'carol',403)
+io('PATCH',r+'/plots/4',{'model':6,'lastActive':{'.sv':'timestamp'}},'carol',403)
+io('PATCH',r+'/plots/2',{'model':6},'alice',403)
 io('PATCH',r,{'plots/4':claim(4,'bob'),'restores/carol':{'plot':'4','model':3,'layoutKey':'lot4'}},'bob',403)
 io('PATCH',r,{'plots/2':claim(2,'bob')},'bob',403)
 io('PATCH',r,{'plots/2':claim(2,'bob'),'restores/alice':{'plot':'2','model':9,'layoutKey':'lot2'}},'bob',403)

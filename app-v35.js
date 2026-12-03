@@ -2635,7 +2635,63 @@ setInterval(()=>{if(cwLeaseEpoch&&onlineSession){renderPlots();cwLeaseNotice(res
 plotLayer.hidden=true;
 
 /* v122 owner-controlled release of residential property */
-function showOwnedHome(i){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid||cwIsPlotAvailable(rec))return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 "+cwPlotTitle(rec);plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);const subtitle=document.createElement("p");subtitle.textContent=modelInfo(rec.model).name+" · "+modelInfo(rec.model).description;plotDialog.append(art,subtitle);const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";enter.onclick=()=>{plotDialog.close();enterPrivateHome(i);};const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";release.onclick=async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração e o estoque da cozinha serão perdidos. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}const storagePlace=leaseLayoutKey(rec,i);localStorage.removeItem("celine-layout-v1-"+uid+"-"+storagePlace);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+storagePlace),null),set(ref(db,"users/"+uid+"/kitchenStock/"+storagePlace),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}};const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();const actions=document.createElement("div");actions.className="cw-home-actions";actions.append(enter,release,close);plotDialog.append(actions);plotDialog.showModal();}
+function showOwnedHomeStyle(i){
+ const old=residentialPlots[i],uid=currentUser?.uid,session=onlineSession;
+ if(!session||!uid||old?.owner!==uid||cwIsPlotAvailable(old))return;
+ const shape=leaseLayoutKey(old,i),oldArt=homeArtIndex(old.model);
+ plotDialog.replaceChildren();
+ const title=document.createElement("h2");title.textContent="Trocar estilo da casa";
+ const summary=document.createElement("p");summary.className="hm-style-summary";
+ summary.textContent="Escolha um modelo. O terreno, a decoração e o estoque continuam seus.";
+ const grid=document.createElement("div");grid.className="cw-house-models";
+ const status=document.createElement("p");status.className="hm-style-status";status.setAttribute("role","status");
+ const row=document.createElement("div");row.className="hm-style-actions";
+ const back=document.createElement("button");back.type="button";back.textContent="Cancelar";back.className="button button-light";
+ const apply=document.createElement("button");apply.type="button";apply.textContent="Aplicar estilo";apply.className="button button-primary";
+ let selectedModel=null,busy=false;
+ const cards=offeredHomeIds.map(id=>{
+   const model=modelInfo(id),same=homeArtIndex(id)===oldArt;
+   const b=document.createElement("button");b.type="button";
+   b.setAttribute("aria-label",model.name+(same?", estilo atual":""));
+   const strong=document.createElement("strong");strong.textContent=model.name;
+   const meta=document.createElement("small");meta.textContent=(model.floors===2?"2 andares":"Térrea")+" · "+(model.porch?"Com varanda":"Sem varanda");
+   b.innerHTML=houseGraphic(id);b.append(strong,meta);
+   if(same){const current=document.createElement("small");current.className="hm-style-current";current.textContent="Estilo atual";b.append(current);}
+   tapSceneControl(b,()=>{if(busy)return;selectedModel=id;status.textContent=same?"Este já é o estilo da sua casa.":model.description;refresh();});
+   grid.append(b);return {id,b,same};
+ });
+ function refresh(){
+   const isCurrent=selectedModel!==null&&homeArtIndex(selectedModel)===oldArt;
+   for(const {id,b,same} of cards){b.disabled=busy;b.setAttribute("aria-pressed",String(selectedModel===null?same:id===selectedModel));}
+   apply.disabled=busy||selectedModel===null||isCurrent;back.disabled=busy;
+ }
+ tapSceneControl(back,()=>{if(!busy)showOwnedHome(i);});
+ tapSceneControl(apply,async()=>{
+   if(busy||!offeredHomeIds.includes(selectedModel)||homeArtIndex(selectedModel)===oldArt)return;
+   if(onlineSession!==session||currentUser?.uid!==uid){status.textContent="Entre no Mundo online de novo para salvar.";return;}
+   const choice=selectedModel;
+   busy=true;refresh();status.textContent="Salvando o novo estilo…";
+   try{
+     const result=await runTransaction(ref(db,leasePath+"/plots/"+i),saved=>{
+       if(!saved||currentUser?.uid!==uid||onlineSession!==session||saved.owner!==uid||cwIsPlotAvailable(saved)||
+          saved.model!==old.model||leaseLayoutKey(saved,i)!==shape)return;
+       // Only the public model changes; do not touch the private save paths.
+       return {...saved,model:choice};
+     },{applyLocally:false});
+     if(!result.committed){status.textContent="A casa mudou em outro lugar. Volte e abra o terreno de novo.";return;}
+     if(currentUser?.uid!==uid||onlineSession!==session)return;
+     residentialPlots={...residentialPlots,[i]:result.snapshot.val()};
+     renderPlots();if(plotDialog.open&&plotDialog.contains(status))showOwnedHome(i,"Estilo atualizado! Sua decoração e seu estoque continuam no mesmo lugar.");
+   }catch(error){
+     status.textContent=String(error?.code||"").toLowerCase().includes("permission")?
+       "A troca ainda não foi liberada neste servidor. Sua casa não mudou.":
+       "Não foi possível confirmar a troca. Confira a conexão e abra o terreno de novo.";
+   }finally{busy=false;refresh();}
+ });
+ row.append(back,apply);plotDialog.append(title,summary,grid,status,row);plotDialog.scrollTop=0;refresh();
+ if(!plotDialog.open)plotDialog.showModal();
+}
+function showOwnedHome(i,success=""){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid||cwIsPlotAvailable(rec))return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 "+cwPlotTitle(rec);plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);const subtitle=document.createElement("p");subtitle.textContent=modelInfo(rec.model).name+" · "+modelInfo(rec.model).description;plotDialog.append(art,subtitle);if(success){const note=document.createElement("p");note.className="hm-style-summary";note.setAttribute("role","status");note.textContent=success;plotDialog.append(note);}const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";tapSceneControl(enter,()=>{plotDialog.close();enterPrivateHome(i);});const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";tapSceneControl(release,async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração e o estoque da cozinha serão perdidos. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}const storagePlace=leaseLayoutKey(rec,i);localStorage.removeItem("celine-layout-v1-"+uid+"-"+storagePlace);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+storagePlace),null),set(ref(db,"users/"+uid+"/kitchenStock/"+storagePlace),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}});const close=document.createElement("button");close.textContent="Voltar";tapSceneControl(close,()=>plotDialog.close());const actions=document.createElement("div");actions.className="cw-home-actions";const restyle=document.createElement("button");restyle.type="button";restyle.className="hm-restyle-btn";restyle.textContent="Trocar estilo";tapSceneControl(restyle,()=>showOwnedHomeStyle(i));actions.append(enter,restyle,release,close);plotDialog.append(actions);if(!plotDialog.open)plotDialog.showModal();}
 
 /* v123 in-game modal queue, no browser alert/confirm */
 let gameNoticeQueue=[],gameNoticeActive=false;

@@ -103,3 +103,29 @@ dialog.hm-house-dialog>button,dialog.hm-house-dialog .cw-home-actions button {
  min-height:34px;border:1px solid #b9a3bd;border-radius:9px;padding:5px 10px;
  background:#fff7e2;color:#5d446a;font:850 12px/1.2 system-ui;cursor:pointer;touch-action:manipulation;
 }
+.hm-house-dialog .hm-restyle-btn {background:#eee2f1;color:#684876;}
+.hm-house-dialog .hm-style-summary {margin:5px 0;color:#695372;font:800 clamp(10px,2.6dvh,15px)/1.25 system-ui;}
+.hm-house-dialog .hm-style-status {min-height:1em;margin:4px 0;color:#684a78;font:800 11px/1.15 system-ui;}
+.hm-house-dialog .hm-style-actions {
+ position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:7px;
+ padding:4px 0 0;background:#fff5e7;border-radius:8px;
+}
+.hm-house-dialog .hm-style-actions button {padding:5px 10px;min-height:34px;font-size:11px;}
+.hm-house-dialog .cw-house-models button[aria-pressed="true"] {
+ border:2px solid #985f9f;background:#f2dded;box-shadow:inset 0 0 0 1px #bc96bf;
+}
+.hm-house-dialog .cw-house-models .hm-style-current {color:#596d61;font-weight:900}
+.hm-house-dialog .hm-style-actions button:disabled {opacity:.55;}
+dialog.hm-house-dialog:has(.hm-style-actions) .cw-house-models button {-webkit-tap-highlight-color:transparent}
+@media(max-height:350px){
+ dialog.hm-house-dialog:has(.hm-style-actions) .cw-house-models button>svg {height:clamp(37px,17dvh,62px);}
+ dialog.hm-house-dialog:has(.hm-style-actions) .cw-house-models {gap:4px;margin-block:4px;}
+ dialog.hm-house-dialog:has(.hm-style-actions) .hm-style-summary {margin:3px 0}
+}
+@media(max-height:320px){
+ dialog.hm-house-dialog:has(.hm-style-actions) {padding:7px 9px}
+ dialog.hm-house-dialog:has(.hm-style-actions) .cw-house-models button>svg {height:13.5dvh;}
+ dialog.hm-house-dialog:has(.hm-style-actions) .cw-house-models strong {font-size:11px;}
+ dialog.hm-house-dialog:has(.hm-style-actions) .cw-house-models small {font-size:8px;}
+ dialog.hm-house-dialog:has(.hm-style-actions) .hm-style-status {margin:3px 0;}
+}

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {LIMIT} from '../assets/home-lease.mjs';
+import {ownerRestyleRule} from './add-home-style-rule.mjs';
 
 export function mergeLeaseRules(base){
  const out=structuredClone(base);
@@ -41,7 +42,7 @@ export function mergeLeaseRules(base){
  if(Object.keys(plots).some(k=>!k.startsWith('.')&&!k.startsWith('$')))throw Error('Há regras específicas por terreno. Revise os dez terrenos antes de ativar.');
  plots['.read']??='auth != null';
  plots.$slot={
-  '.write':"(!"+active+" && ("+oldWrite+")) || ("+active+" && auth != null && $slot.matches("+slotRegex+") && ((!newData.exists() && "+oldOwner+" === auth.uid) || ("+required+" && newData.child('owner').val() === auth.uid && "+one+" && ("+renameOrRenew+" || "+take+"))))",
+  '.write':"(!"+active+" && ("+oldWrite+")) || ("+active+" && auth != null && $slot.matches("+slotRegex+") && ((!newData.exists() && "+oldOwner+" === auth.uid) || ("+required+" && newData.child('owner').val() === auth.uid && "+one+" && ("+ownerRestyleRule(oldOwner)+" || "+renameOrRenew+" || "+take+"))))",
   '.validate':"(!"+active+" && ("+oldValidate+")) || ("+active+" && "+required+")",
   owner:{'.validate':'newData.isString()'}, model:{'.validate':'newData.isNumber()'}, name:{'.validate':'newData.isString()'},
   lastActive:{'.validate':"newData.isNumber() && newData.val() <= now"},
