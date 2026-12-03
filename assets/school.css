@@ -1,0 +1,33 @@
+.world-town .cw-town-school{position:absolute;left:430px;bottom:-4px;width:clamp(340px,61vh,492px);aspect-ratio:540/300;z-index:6;cursor:pointer;pointer-events:auto;touch-action:pan-x;outline-offset:2px;padding:0;border:0;margin:0;background:transparent;font:inherit}
+.cw-town-school:focus-visible{outline:3px dashed #6956a4;border-radius:18px}
+.cw-town-school .school-street-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 3px #58655a24);pointer-events:none}
+.cw-school-sign{position:absolute;top:41%;left:34%;width:32%;min-height:14%;box-sizing:border-box;display:grid;align-content:center;justify-items:center;padding:3px 2px;border:2px solid #ab8ac8;border-radius:10px;background:#fff9f0;box-shadow:0 3px #c9aece;color:#4d376c;text-align:center;font-family:inherit;font-size:clamp(9px,1.65vh,14px);font-weight:900;line-height:1.02;letter-spacing:-.015em;pointer-events:none}
+.cw-school-sign span{display:block;white-space:nowrap}
+.cw-school-entry{position:absolute;left:41.4%;top:60%;width:17.2%;height:33%;pointer-events:none}
+#world-screen .world-sky[data-district="commerce"] .cw-town-market{left:973px}
+#world-screen .world-sky[data-district="commerce"] .town-tree.tree-two{left:925px;scale:.76;transform-origin:bottom left}
+
+#world-screen .place-scene[data-place="school"]{background:#f9ebd7}
+.place-scene[data-place="school"] .room-wall{background:linear-gradient(#ffefd4 0 76%,#e6bbdb 76% 96%,#caa2bd 97%)}
+.place-scene[data-place="school"] .room-floor{background:repeating-linear-gradient(90deg,#e8bd94 0 46px,#d3a881 47px 49px,#edc8a5 50px 96px);box-shadow:inset 0 7px #c39d82}
+.place-scene[data-place="school"] .room-decor{display:none}
+.cw-school-room-window,.cw-school-books,.cw-school-desk,.cw-school-rug,.cw-school-class-banner,.cw-school-board{position:absolute}
+.cw-school-room-window{left:4.5%;top:14%;width:14%;height:45%}
+.cw-school-room-window svg,.cw-school-books svg,.cw-school-desk svg{display:block;width:100%;height:100%}
+.cw-school-desk,.cw-school-rug,.cw-school-room-window,.cw-school-class-banner{pointer-events:none}
+.cw-school-board{left:24%;top:16%;width:40%;height:42%;display:grid;place-content:center;gap:2px;padding:3px;border:clamp(4px,1vw,10px) solid #b88b6c;border-radius:12px;background:linear-gradient(145deg,#4a8a85,#35736f);box-shadow:inset 0 0 0 2px #e6efdb66,0 5px #b8879270;color:#fff8d8;text-align:center;z-index:3;cursor:pointer}
+.cw-school-board span{font-size:clamp(8px,1.5vw,13px);font-weight:700}
+.cw-school-board strong{font-size:clamp(17px,4vw,43px);letter-spacing:.1em;line-height:1.1}
+.cw-school-board small{font-size:clamp(8px,1.5vw,13px);font-weight:800}
+.cw-school-books{left:68%;bottom:22%;width:14%;height:48%;border:0;background:none;padding:0;cursor:pointer;z-index:3}
+.cw-school-board:focus-visible,.cw-school-books:focus-visible,.place-scene[data-place="school"] .cw-street-door:focus-visible{outline:3px solid #7955a0;outline-offset:3px}
+.cw-school-class-banner{display:flex;gap:3px;left:28%;top:3%;width:32%;height:9%}
+.cw-school-class-banner i{flex:1;clip-path:polygon(0 0,100% 0,50% 100%);background:#eeb0c4}
+.cw-school-class-banner i:nth-child(2n){background:#accedf}.cw-school-class-banner i:nth-child(3n){background:#bfabdf}
+.cw-school-rug{z-index:1;left:11%;bottom:3%;width:62%;height:30%;border-radius:50%;background:#e8b4cb;box-shadow:inset 0 0 0 4px #fff1e1,inset 0 0 0 7px #cc93b3}
+.cw-school-desk{z-index:2;bottom:15%;width:25%;height:36%}
+.cw-school-desk.desk-left{left:11%}.cw-school-desk.desk-right{left:40%}
+#world-screen .place-scene[data-place="school"] .cw-street-door{right:3%;left:auto;bottom:22%;width:13%;height:51%;min-width:38px;border-color:#8e82ad;background:linear-gradient(90deg,#acd9d0,#d9f1e6);cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:8}
+#world-screen .place-scene[data-place="school"] .cw-street-door span{font-size:clamp(8px,1.4vw,13px);width:75%;left:12%}
+
+ .cw-school-message{position:absolute;left:67%;top:18%;width:15%;box-sizing:border-box;padding:clamp(3px,1vw,12px);margin:0;border:2px solid #d0aed7;border-radius:10px;background:#fff8f1;color:#5b4972;text-align:center;font-size:clamp(8px,1.28vw,15px);font-weight:750;line-height:1.2;z-index:2}

@@ -1,3 +1,4 @@
+import {schoolName,schoolFacade,schoolRoom} from "./assets/school.js?v=190";
 import {wardrobe,wardrobeReady} from './assets/wardrobe.js?v=189';
 import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=189";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
@@ -568,6 +569,7 @@ function dragPointer(el,{start,move,end,cancel}){
   return ()=>{stopWalk();stopEdge();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
 }
 const city=$("world-viewport"),cityPlayer=$("world-player"),sky=city.querySelector(".world-sky");
+sky.querySelector(".world-town").insertAdjacentHTML("beforeend",schoolFacade);
 let cityGrabX=0,cityGrabY=0,panX=0,panScroll=0,cityMoved=false,cityStartX=0,cityStartY=0;
 function dragActorTo(actor,container,left,top,percent=false){
  const r=actor.getBoundingClientRect(),b=container.getBoundingClientRect();
@@ -818,6 +820,7 @@ function openEmotionMenu(actor){
 document.addEventListener("pointerdown",e=>{if(emotionMenu&&!e.target.closest(".emotion-menu"))closeEmotionMenu();},true);
 window.addEventListener("orientationchange",closeEmotionMenu);
 const placeData={
+ school:{title:schoolName,description:"Explore a sala de aula e o cantinho de leitura.",items:[]},
  park:{title:"Parque da Celine",description:"Brinque ao ar livre!",items:[]},
  market:{title:"Mercadinho",description:"Escolha frutas e lanches.",items:[]},
  salon:{title:"Salão de beleza",description:"Experimente novos penteados.",items:[]},
@@ -873,6 +876,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const isHouse=privateHome||/^house[123]$/.test(place);scene.classList.toggle("cw-wide-house",isHouse);let decorating=!isHouse;
   scene.classList.remove("cw-lights-off");scene.className="place-scene "+(place==="shop"?"shop-interior":"house-interior");scene.classList.toggle("cw-wide-house",isHouse);
   const roomScenes={
+ school:schoolRoom,
  park:`<div class="cw-exp-sky"></div><div class="cw-park-clouds"></div><div class="cw-park-hills"></div><div class="cw-exp-grass"></div><div class="cw-park-path"></div><div class="cw-park-tree tree-a"></div><div class="cw-park-tree tree-b"></div><div class="cw-park-flowers"></div><div class="cw-park-trampoline"><div class="cw-tramp-net"></div><button data-exp="trampoline" aria-label="Pular no pula-pula"></button><i></i><b></b></div><div class="cw-exp-swing"><div class="park-swing-rig"><i></i><button data-exp="swing" aria-label="Balançar"></button></div></div><div class="cw-exp-slide"><button data-exp="slide" aria-label="Escorregar">★</button></div><div class="cw-exp-seesaw"><div class="park-seesaw-beam"><button data-exp="seesaw" data-side="0" aria-label="Sentar à esquerda"></button><button data-exp="seesaw" data-side="1" aria-label="Sentar à direita"></button></div></div><button class="cw-exp-sandbox" data-exp="sand">🏖️</button>`,
  market:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-shelves"><strong>FRUTAS, BEBIDAS E LANCHES</strong><button data-exp="food" data-food="🍎">🍎</button><button data-exp="food" data-food="🍌">🍌</button><button data-exp="food" data-food="🍓">🍓</button><button data-exp="food" data-food="🍇">🍇</button><button data-exp="food" data-food="🍊">🍊</button><button data-exp="food" data-food="🍞">🍞</button><button data-exp="food" data-food="🧀">🧀</button><button data-exp="food" data-food="🥕">🥕</button><button data-exp="food" data-food="🍪">🍪</button><button data-exp="food" data-food="🍅">🍅</button><button data-exp="food" data-food="🥛">🥛</button><button data-exp="food" data-food="🧃">🧃</button></div><button class="cw-exp-cart" data-exp="cart">🛒 0/8</button><button class="cw-exp-counter" data-exp="checkout">CAIXA</button><button class="cw-exp-eat" data-exp="eat">Comer / beber</button>`,
  salon:`<div class="room-wall"></div><div class="room-floor"></div><div class="cw-exp-mirror"></div><div class="cw-exp-chair garden-chair"></div><div class="cw-exp-tools"><button data-exp="hair">✂️ Penteado</button><button data-exp="color">🎨 Cor</button></div>`,
@@ -928,9 +932,20 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   let roomX=52, held=null;
   const roomActors=new Map(initialIndex<0?[]:[[initialIndex,avatar]]);let activeActor=avatar;
   avatar.querySelectorAll(".room-held").forEach(n=>n.remove());const hand=document.createElement("span");hand.className="room-held";avatar.append(hand);renderPortableHand(avatar);
-  const feedback=t=>{$("place-feedback").textContent=t;};
+  const feedback=t=>{$("place-feedback").textContent=t;const schoolStatus=scene.querySelector(".cw-school-message");if(schoolStatus)schoolStatus.textContent=t;};
   const exitDoor=document.createElement("div");exitDoor.className="cw-street-door";exitDoor.innerHTML=place==="park"?'<i></i><span>SAÍDA</span><b class="park-gate-leaf left"></b><b class="park-gate-leaf right"></b><em class="park-gate-bush"></em>':"<i></i><span>RUA</span>";scene.append(exitDoor);
-  const exitActor=(actor,e)=>{const ar=actor.getBoundingClientRect(),dr=exitDoor.getBoundingClientRect();if(!hit(e.clientX,e.clientY,dr)&&!hit(ar.left+ar.width/2,ar.bottom-12,dr))return false;const idx=Number(actor.dataset.characterIndex);if(!characters[idx])return false;delete characters[idx].location;roomActors.delete(idx);actor.style.display="none";if(actor!==avatar)actor.remove();activeActor=roomActors.values().next().value||avatar;saveCharacters().catch(console.error);refreshStreetActors();closePlace();const outside=sky.querySelector('.world-player[data-character-index="'+idx+'"]');const building=buildings.find(([,p])=>p===place);const venue=privateHome?plotLayer.querySelector('[data-lot="'+place.slice(3)+'"]'):building&&document.querySelector(building[0]);if(outside&&venue){standCityActor(outside);const door=venue.querySelector(".house-door,.shop-door,.extra-door")||venue;const r=door.getBoundingClientRect(),b=sky.getBoundingClientRect(),road=sky.querySelector(".road").getBoundingClientRect();const x=clamp(r.left-b.left+r.width*.5-outside.offsetWidth/2,0,sky.clientWidth-outside.offsetWidth);outside.style.transition="none";outside.style.left=x+"px";outside.style.bottom=Math.max(0,b.bottom-(road.top+road.height*.45))+"px";void outside.offsetWidth;outside.style.removeProperty("transition");if(idx===0)worldX=x;$("world-character").value=String(idx);$("world-viewport").scrollLeft=Math.max(0,x-$("world-viewport").clientWidth*.5);syncCityPets();}return true;};
+  const exitActor=(actor,e)=>{const ar=actor.getBoundingClientRect(),dr=exitDoor.getBoundingClientRect();if(!hit(e.clientX,e.clientY,dr)&&!hit(ar.left+ar.width/2,ar.bottom-12,dr))return false;const idx=Number(actor.dataset.characterIndex);if(!characters[idx])return false;delete characters[idx].location;roomActors.delete(idx);actor.style.display="none";if(actor!==avatar)actor.remove();activeActor=roomActors.values().next().value||avatar;saveCharacters().catch(console.error);refreshStreetActors();closePlace();const outside=sky.querySelector('.world-player[data-character-index="'+idx+'"]');const building=buildings.find(([,p])=>p===place);const venue=privateHome?plotLayer.querySelector('[data-lot="'+place.slice(3)+'"]'):building&&document.querySelector(building[0]);if(outside&&venue){standCityActor(outside);const door=venue.querySelector(".house-door,.shop-door,.extra-door,.cw-school-entry")||venue;const r=door.getBoundingClientRect(),b=sky.getBoundingClientRect(),road=sky.querySelector(".road").getBoundingClientRect();const x=clamp(r.left-b.left+r.width*.5-outside.offsetWidth/2,0,sky.clientWidth-outside.offsetWidth);outside.style.transition="none";outside.style.left=x+"px";outside.style.bottom=Math.max(0,b.bottom-(road.top+road.height*.45))+"px";void outside.offsetWidth;outside.style.removeProperty("transition");if(idx===0)worldX=x;$("world-character").value=String(idx);$("world-viewport").scrollLeft=Math.max(0,x-$("world-viewport").clientWidth*.5);syncCityPets();}return true;};
+  if(place==="school"){
+    exitDoor.setAttribute("role","button");exitDoor.tabIndex=0;exitDoor.setAttribute("aria-label","Sair da escola para a rua");
+    const leave=()=>{const r=exitDoor.getBoundingClientRect();if(!exitActor(activeActor,{clientX:r.left+r.width/2,clientY:r.top+r.height/2}))closePlace();};
+    exitDoor.addEventListener("click",leave);
+    exitDoor.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();leave();}});
+    const board=scene.querySelector('[data-school-activity="board"]');
+    const notes=[["ABC","✦  1 + 2 = 3  ✦","Agora é hora de brincar com letras e números!"],["2 + 2","✦  = 4  ✦","O quadro trouxe uma continha de matemática!"],["A B C","✦  A de amizade  ✦","A de amizade, B de brincadeira e C de cuidado!"]];
+    let lesson=0;
+    board.addEventListener("click",()=>{lesson=(lesson+1)%notes.length;const [main,sub,tip]=notes[lesson];board.querySelector("strong").textContent=main;board.querySelector("small").textContent=sub;feedback(tip);});
+    scene.querySelector('[data-school-activity="books"]').addEventListener("click",()=>feedback("Hora da leitura! Imagine uma aventura entre as páginas."));
+  }
   const stand=()=>{avatar.classList.remove("room-sitting","room-sleeping");avatar.style.removeProperty("bottom");avatar.style.transform="translateX(-50%) scale(.78)";};
   const pose=(object,sleep,actor=activeActor)=>{
     stopRoomWalk();
@@ -1121,7 +1136,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=disposeRoom;
   scene.after(roomControls);
-  residents.slice(1).forEach(addActor);if(focusIndex!==null&&roomActors.has(focusIndex))activeActor=roomActors.get(focusIndex);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();entering.style.setProperty("left",clamp((r.left+r.width/2-b.left)/Math.max(1,b.width)*100,8,92)+"%","important");entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");}requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(!actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");const panel=scene.closest(".place-panel");if(panel){const p=panel.getBoundingClientRect(),r=actor.getBoundingClientRect();panel.scrollLeft+=r.left+r.width/2-(p.left+p.width/2);}});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
+  residents.slice(1).forEach(addActor);if(focusIndex!==null&&roomActors.has(focusIndex))activeActor=roomActors.get(focusIndex);roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();entering.style.setProperty("left",clamp((r.left+r.width/2-b.left-(place==="school"?Math.min(46,b.width*.07):0))/Math.max(1,b.width)*100,8,92)+"%","important");entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");}requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(!actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");const panel=scene.closest(".place-panel");if(panel){const p=panel.getBoundingClientRect(),r=actor.getBoundingClientRect();panel.scrollLeft+=r.left+r.width/2-(p.left+p.width/2);}});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand"};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
@@ -1363,7 +1378,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     object.addEventListener("click",event=>{if(event.detail===0)interact();});
     object.addEventListener("keydown",event=>{if(event.target!==object)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();interact();}});
   });
-  $("place-feedback").textContent=isHouse?"✨ Toque no pincel para mover os móveis!":"✨ Arraste o personagem ou os objetos para brincar!";
+  $("place-feedback").textContent=place==="school"?"Toque no quadro ou na estante para explorar a sala.":isHouse?"✨ Toque no pincel para mover os móveis!":"✨ Arraste o personagem ou os objetos para brincar!";
   const items=$("place-items");items.innerHTML="";
   data.items.forEach(([emoji,label,feedback])=>{
     const button=document.createElement("button");button.type="button";button.textContent=emoji+" "+label;
@@ -1385,32 +1400,40 @@ function closePlace(){const leavingVisit=cwVisit?.entered&&$("place-scene").data
 $("close-place").addEventListener("click",closePlace);
 $("place-overlay").addEventListener("click",event=>{if(event.target===$("place-overlay"))closePlace();});
 // Acesso direto aos locais: funciona mesmo quando o toque no desenho do prédio falha.
+function openCityVenue(place){
+ if(place!=="school")return openPlace(place);
+ const chosen=Number($("world-character").value);
+ const onStreet=i=>characters[i]&&!characters[i].location?.place;
+ const index=onStreet(chosen)?chosen:characters.findIndex((_,i)=>onStreet(i));
+ openPlace(place,index>=0?index:null);
+}
 const placeShortcuts=document.createElement("div");
 placeShortcuts.className="place-shortcuts";
 placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
-[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"],["🎠 Parque","park"],["🛒 Mercado","market"],["✂️ Salão","salon"],["🐾 Pet shop","pets"]].forEach(([label,place])=>{
+[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"],["🎠 Parque","park"],["🛒 Mercado","market"],["🏫 Escola","school"],["✂️ Salão","salon"],["🐾 Pet shop","pets"]].forEach(([label,place])=>{
   const button=document.createElement("button");
   button.type="button";
   button.className="place-shortcut";button.dataset.destination=place;
   button.textContent=label;
-  button.addEventListener("click",()=>openPlace(place));
+  button.addEventListener("click",()=>openCityVenue(place));
   placeShortcuts.append(button);
 });
 document.querySelector(".world-bottom").prepend(placeShortcuts);
-const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"],[".cw-town-park","park"],[".cw-town-market","market"],[".cw-town-salon","salon"],[".cw-town-pets","pets"]];
+const buildings=[[".house-one","house1"],[".town-shop","shop"],[".house-two","house2"],[".house-three","house3"],[".cw-town-park","park"],[".cw-town-market","market"],[".cw-town-salon","salon"],[".cw-town-pets","pets"],[".cw-town-school","school"]];
 buildings.forEach(([selector,place])=>{
   const building=document.querySelector(selector);
   building.setAttribute("role","button");
   building.tabIndex=0;
   building.setAttribute("aria-label","Entrar em "+placeData[place].title);
+  if(place==="school"){building.addEventListener("click",()=>openCityVenue(place));return;}
   let press=null;
   building.addEventListener("pointerdown",e=>{press={id:e.pointerId,x:e.clientX,y:e.clientY};});
   building.addEventListener("pointercancel",()=>{press=null;});
   building.addEventListener("pointerup",e=>{
     const p=press;press=null;
-    if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<10){e.stopPropagation();openPlace(place);}
+    if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<10){e.stopPropagation();openCityVenue(place);}
   });
-  building.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlace(place);}});
+  building.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCityVenue(place);}});
 });
 $("world-action").addEventListener("click",()=>{
   const spots=[{x:205,place:"house1"},{x:755,place:"shop"},{x:1145,place:"house2"},{x:1585,place:"house3"},{x:1920,place:"park"},{x:2180,place:"market"},{x:2440,place:"salon"},{x:2700,place:"pets"}];
@@ -1490,7 +1513,7 @@ requestAnimationFrame(trackLapPets);
 
 const districts={
  home:{name:"Bairro residencial",places:["house1","house2","house3"],width:1800},
- commerce:{name:"Centro comercial",places:["shop","market"],width:1000},
+ commerce:{name:"Centro comercial",places:["shop","market","school"],width:1300},
  leisure:{name:"Parque e lazer",places:["park"],width:900},
  services:{name:"Bairro de serviços",places:["salon","pets"],width:1000}
 };
