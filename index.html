@@ -335,10 +335,5 @@
 })();
 </script>
   <script type="module" src="app-v35.js?v=244"></script>
-  <script type="module">
-    if (new URLSearchParams(location.search).get("profundidade") === "1") {
-      import("./assets/world-depth.mjs?v=2").then(({mountWorldDepth}) => mountWorldDepth()).catch(console.error);
-    }
-  </script>
 </body>
 </html>
