@@ -1,0 +1,65 @@
+/* The site is next to the original park; street route and room both stay touchable. */
+#world-screen .world-town .cw-town-camp {position:absolute;left:627px;bottom:-1px;width:390px;height:225px;z-index:4;touch-action:pan-x;cursor:pointer;transform-origin:bottom left;-webkit-tap-highlight-color:transparent}
+.cw-town-camp>svg {width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 3px 3px #46684b3b)}
+#world-screen .world-town .cw-town-camp .extra-door {position:absolute;left:32%;bottom:1%;width:23%;height:32%;pointer-events:none}
+#world-screen.cw-world-night .cw-town-camp>svg{filter:brightness(.76) saturate(.88) drop-shadow(0 3px 3px #31435360)}
+#world-screen .cw-camp-route {position:absolute;inset:44px auto auto 7px;z-index:24;pointer-events:auto;min-height:33px;padding:4px 10px;color:#4c634e;background:#fff4d8;border:1px solid #afad7b;border-radius:999px;font:820 clamp(10px,2.5dvh,14px) system-ui;box-shadow:0 2px 0 #707f6a3b;touch-action:manipulation;white-space:nowrap}
+#world-screen .place-scene[data-place="camp"] {isolation:isolate;overflow:hidden;background:#a7cc83}
+#world-screen .place-scene[data-place="camp"]::after {content:none}
+.camp-sky,.camp-woods,.camp-ground {position:absolute;pointer-events:none;inset:0;width:100%}
+.camp-sky {bottom:43%;background:linear-gradient(#a8dcf2 0%,#def3e3 80%,#faefca);z-index:0}
+.camp-sky::before {content:"";position:absolute;inset:0;background:linear-gradient(#222b52,#405d78 78%,#69788d);opacity:0;transition:opacity 2s}
+.camp-sun,.camp-moon,.camp-stars,.camp-cloud {position:absolute;pointer-events:none}
+.camp-sun,.camp-moon{right:19%;top:10%;width:clamp(27px,12dvh,56px);aspect-ratio:1;border-radius:50%;transition:opacity 1.6s}
+.camp-sun {background:#ffeaab;box-shadow:0 0 0 8px #fff4b44a,0 0 0 17px #fff4b425}
+.camp-moon {opacity:0;box-shadow:inset -10px -4px #fff2c8;rotate:12deg;filter:drop-shadow(0 0 8px #f9e6ae99)}
+.camp-stars {inset:5% 4% 15%;opacity:0;transition:opacity 1.6s;background:radial-gradient(circle at 14% 20%,#fff4bd 0 1.5px,transparent 2.3px),radial-gradient(circle at 25% 33%,#fff5d2 0 1px,transparent 2px),radial-gradient(circle at 60% 19%,#fff4bd 0 1.5px,transparent 2.3px),radial-gradient(circle at 76% 47%,#fff4bd 0 1.5px,transparent 2.3px),radial-gradient(circle at 90% 35%,#fff4bd 0 1px,transparent 2px)}
+.camp-cloud {left:15%;top:22%;width:12%;height:13%;border-radius:38% 55% 36% 30%;background:#fffce5bd;box-shadow:12px -9px #fffce5a0,-12px 3px #fffce5a0;transition:opacity 2s}
+.camp-cloud.c2 {left:auto;right:9%;top:42%;width:8%;height:7%}
+.camp-woods {top:6%;height:55%;z-index:1}
+.camp-ground {top:59%;height:41%;z-index:1}
+.camp-woods>svg,.camp-ground>svg {width:100%;height:100%;display:block}
+.camp-woods,.camp-ground,.camp-tent,.camp-log,.camp-exit-mat {transition:filter 1.8s}
+#world-screen.cw-world-night .camp-sky::before,#world-screen.cw-world-night :is(.camp-moon,.camp-stars){opacity:1}
+#world-screen.cw-world-night :is(.camp-sun,.camp-cloud){opacity:0}
+#world-screen.cw-world-night :is(.camp-woods,.camp-ground,.camp-tent,.camp-log,.camp-exit-mat){filter:brightness(.68) saturate(.77) hue-rotate(11deg)}
+#world-screen .camp-title {position:absolute;left:50%;top:2.5%;translate:-50%;z-index:6;display:grid;justify-items:center;gap:1px;color:#355f54;text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 1px #f6f9de}
+.camp-title small {font:850 clamp(8px,2.1dvh,11px) system-ui;letter-spacing:.13em}
+.camp-title strong {font:950 clamp(18px,5.1dvh,33px)/1.05 system-ui}
+#world-screen.cw-world-night .camp-title {color:#fff0c6;text-shadow:0 2px #465173}
+#world-screen .camp-status {position:absolute;left:50%;top:15%;translate:-50%;z-index:6;margin:0;width:max-content;max-width:62%;padding:4px 10px;border:1px solid #a3bc94;border-radius:999px;background:#fff5dcf2;color:#486150;text-align:center;font:760 clamp(9px,2.6dvh,13px)/1.18 system-ui;pointer-events:none}
+#world-screen .place-scene[data-place="camp"] :is(.camp-tent,.camp-log,.camp-fire,.camp-treat,.cw-street-door) {position:absolute;display:block;margin:0;border:0;padding:0;background:none;box-shadow:none;min-width:0;min-height:0;color:#594535;cursor:pointer;touch-action:manipulation;z-index:4;-webkit-tap-highlight-color:transparent}
+#world-screen .place-scene[data-place="camp"] :is(.camp-tent,.camp-log,.camp-fire,.camp-treat,.cw-street-door)>svg {width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+#world-screen .place-scene[data-place="camp"] :is(.camp-tent,.camp-log,.camp-fire,.camp-treat,.cw-street-door):focus-visible {outline:2px solid #a36d49;outline-offset:2px;border-radius:14px}
+.camp-tent {width:min(25%,55dvh);height:34%;bottom:29%;left:23%}
+.camp-tent.tent-b {left:auto;right:5%;width:min(23%,51dvh);bottom:39%}
+.camp-tent .bed-pillow {position:absolute;width:8%;height:7%;left:34%;top:auto;bottom:25%;opacity:0;pointer-events:none}
+#world-screen .place-scene[data-place="camp"] :is(.camp-tent b,.camp-fire span,.camp-treat span) {position:absolute;z-index:1;pointer-events:none;left:50%;bottom:0;translate:-50%;padding:2px 7px;border-radius:999px;background:#fff3d9;border:1px solid #b79566;color:#6d4c36;font:850 clamp(8px,2.3dvh,12px)/1.2 system-ui;white-space:nowrap}
+.camp-log {width:min(15%,35dvh);height:22%;left:48%;bottom:7%}
+.camp-log.log-b {left:auto;right:12%;bottom:7%;scale:-1 1}
+.camp-fire {left:61%;width:min(16%,33dvh);height:30%;bottom:15%}
+.camp-fire .camp-flame {opacity:0;transform-origin:50% 80%;transform-box:fill-box}
+.camp-halo {position:absolute;inset:12% -19% -8%;background:radial-gradient(ellipse,#ffda786e,transparent 71%);opacity:0;pointer-events:none;transition:opacity .38s}
+.camp-burning .camp-flame {opacity:1;animation:camp-flicker .72s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ffd37590)}
+.camp-burning .camp-halo {opacity:1}
+@keyframes camp-flicker {from{transform:scale(.95,1.04)}to{transform:scale(1.06,.94) skew(-3deg)}}
+#world-screen .place-scene[data-place="camp"] .camp-treat {left:72%;bottom:17%;width:clamp(34px,9%,57px);height:clamp(39px,17%,60px);z-index:7;background:#fff3d8e0;border-radius:15px;border:1px solid #c8a674}
+#world-screen .place-scene[data-place="camp"] .camp-treat[hidden] {display:none}
+#world-screen .place-scene[data-place="camp"] .camp-treat>svg {height:77%}
+.camp-roast-effect {position:absolute;left:64.5%;bottom:34%;width:clamp(42px,14dvh,70px);height:auto;z-index:16;pointer-events:none;animation:camp-roast 1.55s ease-in-out both}
+.camp-roast-effect>svg {width:100%;height:auto;display:block}
+@keyframes camp-roast {0%{opacity:0;transform:translate(75%,-32%) rotate(18deg)}25%,70%{opacity:1;transform:translate(0,0) rotate(-11deg)}100%{opacity:0;transform:translate(48%,-74%) rotate(10deg)}}
+#world-screen .place-scene[data-place="camp"] .cw-street-door {left:2.5%;right:auto;top:auto;bottom:13%;width:min(15%,27dvh);height:34%;z-index:6;overflow:visible;pointer-events:auto!important}
+#world-screen .place-scene[data-place="camp"] .cw-street-door::before,#world-screen .place-scene[data-place="camp"] .cw-street-door::after{content:none}
+.camp-exit-mat {position:absolute;left:2%;bottom:4%;width:15%;height:15%;z-index:2;pointer-events:none;background:#efd4a542;border:2px dashed #ad8f66;border-radius:45%}
+.camp-exit-ready .camp-exit-mat {background:#ffeb9e70;border-color:#fff7c0}
+#world-screen .place-scene[data-place="camp"]>.room-avatar {z-index:10!important;scale:.92;transform-origin:bottom center}
+#world-screen .place-scene[data-place="camp"]>.room-avatar:not(.cw-online-actor) {transition:none!important}
+#world-screen .place-scene[data-place="camp"] .camp-tent:focus-within{z-index:5}
+@media(max-height:480px) and (orientation:landscape) {
+ #world-screen .world-town .cw-town-camp{left:505px;scale:.74}
+ #world-screen .world-sky[data-district="leisure"]{width:850px!important}
+ #world-screen .camp-status{top:16%;max-width:60%}
+ #world-screen .place-scene[data-place="camp"]>.room-avatar{scale:.78}
+}
+@media(prefers-reduced-motion:reduce){.camp-burning .camp-flame,.camp-roast-effect{animation:none}.camp-sky::before,.camp-tent,.camp-log{transition:none}}

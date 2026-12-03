@@ -38,6 +38,11 @@ Cada conta tem seu próprio acervo, começando pelo catálogo que já existia. A
 
 Cada coleção tem quatro pijamas combináveis: a camisa aparece em **Camisas**, e a parte de baixo em **Calças**, sendo contadas separadamente na sacola. Também foram acrescentados 30 modelos em cada coleção nas categorias de acessórios, chapéus e partes de baixo. Camisetas masculinas anteriormente sem mangas mantêm sua identidade no guarda-roupa, com a arte atualizada para cobrir os ombros.
 
+## Acampamento no Parque e Lazer
+
+O acampamento tem entrada própria ao lado do parque e uma trilha nos dois sentidos.
+No cenário, toque ou arraste um personagem para os troncos e as barracas. A fogueira pode ser acesa ou apagada; acesa, libera a atividade de assar marshmallow. O céu e as paisagens seguem o ciclo de dia e noite da cidade.
+
 ## Bemol no Centro Comercial
 
 A loja fica à direita do Supermercado Varejista. O catálogo tem 38 opções, entre televisores de tamanhos diferentes, eletros de cozinha, móveis e eletrônicos. Selecione um item por vez e confirme no caixa; a compra é simulada e a entrega só é anunciada quando o registro é salvo.
