@@ -192,3 +192,32 @@
 .home-dining-ghost svg {width:100%;height:100%}
 .kitchen-dialog .kitchen-actions {gap:5px;}
 .kitchen-dialog header {position:sticky;top:0;z-index:1;background:#fff7e6;}
+
+/* Each numbered chair is its own touch target, below the food hit area. */
+.home-dining {--dining-width:clamp(178px,68dvh,266px);width:var(--dining-width);left:calc(68% - var(--dining-width) / 2);translate:none;z-index:auto;}
+.home-dining-art {position:absolute;top:29%;height:74%;z-index:12;overflow:visible;}
+.home-dining-places {inset:34% 20% 27%;z-index:15;}
+.home-dining-chairs {
+ position:absolute;left:1%;right:1%;top:60%;bottom:0;display:flex;align-items:stretch;justify-content:space-around;pointer-events:none;z-index:10;
+}
+#world-screen .home-dining-chair {
+ position:relative;width:24%;padding:0;border:0;background:none;min-height:36px;cursor:pointer;
+ pointer-events:auto;touch-action:manipulation;
+}
+.home-dining-chair svg {display:block;width:100%;height:100%;pointer-events:none}
+.home-dining-chair span {
+ position:absolute;left:50%;bottom:2%;translate:-50% 0;display:grid;place-items:center;
+ min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#fff7e3;border:1px solid #b998ab;color:#684a77;
+ font:850 10px/1 system-ui;pointer-events:none;
+}
+.home-dining-chair[data-occupied="true"] span {background:#eee1f3;border-color:#9778a7;}
+.home-dining-chair[aria-pressed="true"] span {background:#ddedcb;color:#465d41;border-color:#86ab77;}
+#world-screen .home-dining-chair:focus-visible {outline:2px solid #78568b;border-radius:9px;}
+#world-screen .world-player[data-dining-seat].room-sitting {z-index:11!important;pointer-events:none!important;}
+#world-screen .cw-dining-note {
+ position:absolute;z-index:103;left:50%;top:clamp(34px,12dvh,52px);translate:-50% 0;
+ max-width:76vw;padding:5px 10px;border-radius:12px;border:1px solid #d6b7ca;
+ background:#fff6e6ef;color:#694d75;font:800 clamp(10px,2.6dvh,13px)/1.2 system-ui;
+ text-align:center;pointer-events:none;box-shadow:0 2px 4px #735d7830;
+}
+#world-screen .cw-dining-note[hidden] {display:none;}

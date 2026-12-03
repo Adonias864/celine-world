@@ -46,3 +46,15 @@ test("eating from the table removes only its serving, not pantry stock",()=>{
  assert.deepEqual(finishKitchenServing(input,"s2","juice"),{banana:2,table:{s0:"banana"}});
  assert.deepEqual(finishKitchenServing({table:{s0:"juice"}},"s0","juice"),{});
 });
+
+test("a visitor cannot eat a replacement serving using a stale plate ticket",()=>{
+ const initial={juice:2,berry:7};
+ const first=serveKitchenUnit(initial,"juice","first-ticket");
+ assert.deepEqual(first,{juice:1,berry:7,table:{s0:"juice"},tableTickets:{s0:"first-ticket"}});
+ const taken=finishKitchenServing(first,"s0","juice","first-ticket");
+ assert.deepEqual(taken,{juice:1,berry:7});
+ const refilled=serveKitchenUnit(taken,"juice","second-ticket");
+ assert.equal(finishKitchenServing(refilled,"s0","juice","first-ticket"),null);
+ assert.deepEqual(updatePantryWithTable(refilled,{apple:3}).tableTickets,{s0:"second-ticket"});
+ assert.deepEqual(finishKitchenServing(refilled,"s0","juice","second-ticket"),{berry:7});
+});

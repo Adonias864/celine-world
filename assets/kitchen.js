@@ -1,6 +1,6 @@
 import {cutSink} from "./house-cutaway.js?v=209";
 import {marketName,marketItemArt} from "./market.js?v=204";
-const svg=(view,body)=>`<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
+const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
 const fridge=svg("8 6 78 137",`
 <ellipse cx="47" cy="137" rx="43" ry="5" fill="#5e665e33"/>
 <rect x="12" y="10" width="70" height="124" rx="14" fill="#a4cbb8" stroke="#6c988c" stroke-width="3"/>
@@ -38,10 +38,7 @@ const stove=svg("5 6 100 120",`
 <g class="kitchen-steam" fill="none" stroke="#fff9e4" stroke-width="2.8" stroke-linecap="round"><path d="M30 13q5-4 0-8m11 8q5-4 0-9"/><path d="M68 24q4-5 0-10m10 10q4-5 0-10"/></g>
 `);
 const diningArt=svg("0 0 224 124",`
-<ellipse cx="112" cy="112" rx="105" ry="10" fill="#83575d25"/>
-<g stroke="#a47c78" stroke-width="5" stroke-linecap="round"><path d="M20 69v35m25-34v37m134-36v36m26-36v34"/></g>
-<path d="M8 68h47v21q0 8-8 8H16q-8 0-8-8Zm161 0h47v21q0 8-8 8h-31q-8 0-8-8Z" fill="#cfc1df" stroke="#9e82aa" stroke-width="3"/>
-<path d="M10 55q0-8 8-8h23q8 0 8 8v17H10Zm165 0q0-8 8-8h23q8 0 8 8v17h-39Z" fill="#e5d4e9" stroke="#ab91b3" stroke-width="2.5"/>
+<ellipse cx="112" cy="105" rx="103" ry="12" fill="#83575d25"/>
 <path d="M41 69v38m142-38v38" stroke="#a97766" stroke-width="11" stroke-linecap="round"/>
 <path d="M36 68h152v12q0 7-10 7H46q-10 0-10-7Z" fill="#d39e7e" stroke="#aa7c6d" stroke-width="3"/>
 <path d="M55 14h114q14 0 19 9l23 42q5 10-13 10H26q-18 0-13-10l23-42q5-9 19-9Z" fill="#f1c7a1" stroke="#ac8075" stroke-width="3.1"/>
@@ -52,8 +49,18 @@ const diningArt=svg("0 0 224 124",`
 <path d="M29 79h166" stroke="#ebb799" stroke-width="2.5" stroke-linecap="round"/>
 `,"home-dining-art");
 
+export const diningSeats=Object.freeze(["1","2","3"]);
+const diningChair=svg("0 0 55 52",`
+<ellipse cx="27" cy="49" rx="24" ry="3" fill="#85667b35"/>
+<path d="M9 31v16m36-16v16" stroke="#8b645e" stroke-width="5" stroke-linecap="round"/>
+<path d="M8 30V11q0-8 8-8h22q8 0 8 8v19Z" fill="#c7a8dd" stroke="#8f749d" stroke-width="2.6"/>
+<path d="M17 13h21m-19 7h16" stroke="#e8d0ed" stroke-width="3" stroke-linecap="round"/>
+<rect x="2" y="25" width="51" height="15" rx="7" fill="#efd4ea" stroke="#977aa0" stroke-width="2.6"/>
+<path d="M12 30h31" stroke="#fff1f7" stroke-width="2" stroke-linecap="round"/>
+`);
 export const diningScene=`<div class="home-dining" role="group" aria-label="Mesa de jantar">
 ${diningArt}<div class="home-dining-places"></div>
+<div class="home-dining-chairs">${diningSeats.map(seat=>`<button type="button" class="home-dining-chair" data-dining-seat="${seat}" aria-label="Sentar no lugar ${seat} da mesa">${diningChair}<span aria-hidden="true">${seat}</span></button>`).join("")}</div>
 </div>`;
 export const kitchenScene=`
 <div class="home-kitchen-units">
@@ -89,31 +96,40 @@ export function changeKitchenStock(current,delta){
 // unit rather than turning it into an unsaved prop or consuming it early.
 export const kitchenTableSlots=Object.freeze(["s0","s1","s2","s3","s4","s5"]);
 export function readKitchenState(value){
- const state=readKitchenStock(value),table={};
+ const state=readKitchenStock(value),table={},tableTickets={};
  for(const slot of kitchenTableSlots){
   const id=value?.table?.[slot];
-  if(typeof id==="string"&&Object.hasOwn(kitchenCatalog,id))table[slot]=id;
+  if(typeof id==="string"&&Object.hasOwn(kitchenCatalog,id)){
+   table[slot]=id;
+   const ticket=value?.tableTickets?.[slot];
+   if(typeof ticket==="string"&&/^[a-z0-9-]{8,45}$/i.test(ticket))tableTickets[slot]=ticket;
+  }
  }
  if(Object.keys(table).length)state.table=table;
+ if(Object.keys(tableTickets).length)state.tableTickets=tableTickets;
  return state;
 }
 export function updatePantryWithTable(value,delta){
- const next=changeKitchenStock(value,delta),table=readKitchenState(value).table;
+ const next=changeKitchenStock(value,delta),{table,tableTickets}=readKitchenState(value);
  if(next&&table)next.table=table;
+ if(next&&tableTickets)next.tableTickets=tableTickets;
  return next;
 }
-export function serveKitchenUnit(value,id){
+export function serveKitchenUnit(value,id,ticket){
  const state=readKitchenState(value),table=state.table||{};
  const slot=kitchenTableSlots.find(k=>!table[k]);
  if(!slot||!Object.hasOwn(kitchenCatalog,id)||!state[id])return null;
  if(--state[id]===0)delete state[id];
  state.table={...table,[slot]:id};
+ if(ticket)state.tableTickets={...state.tableTickets,[slot]:ticket};
  return state;
 }
-export function finishKitchenServing(value,slot,id){
+export function kitchenServingTicket(value,slot){return value?.tableTickets?.[slot]||"legacy";}
+export function finishKitchenServing(value,slot,id,ticket){
  const state=readKitchenState(value);
- if(!kitchenTableSlots.includes(slot)||state.table?.[slot]!==id||!id)return null;
+ if(!kitchenTableSlots.includes(slot)||state.table?.[slot]!==id||!id||(ticket!==undefined&&kitchenServingTicket(state,slot)!==ticket))return null;
  delete state.table[slot];if(!Object.keys(state.table).length)delete state.table;
+ if(state.tableTickets){delete state.tableTickets[slot];if(!Object.keys(state.tableTickets).length)delete state.tableTickets;}
  return state;
 }
 export function paintStockList(container,stock,section,onUse,bind){
