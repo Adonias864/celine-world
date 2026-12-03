@@ -18,7 +18,7 @@
 .ps-brand {display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:clamp(19px,4.2vh,38px);font-weight:900;letter-spacing:-.035em;color:#624477;text-shadow:0 2px #fff7e8}
 .ps-brand svg {width:1em;height:1em;color:#a366a4;}
 .ps-owner {display:flex;align-items:center;gap:5px;color:#675479;font-size:clamp(10px,1.55vw,14px);font-weight:800;max-width:52%;}
-.ps-owner select {min-width:0;width:auto;max-width:100%;min-height:28px;padding:2px 7px;border:1px solid #cdb5dc;border-radius:9px;background:#fff8ed;color:#68517d;font:inherit;text-overflow:ellipsis;}
+.ps-owner select {min-width:62px;width:auto;max-width:100%;min-height:28px;padding:2px 7px;border:1px solid #cdb5dc;border-radius:9px;background:#fff8ed;color:#68517d;font:inherit;text-overflow:ellipsis;}
 .ps-owner select:disabled {opacity:1;appearance:none;}
 .ps-card {top:22%;bottom:calc(100% - var(--ps-wall-floor) + 3%);display:grid;min-height:0;gap:clamp(3px,1vh,8px);padding:clamp(5px,1.4vh,12px);border:2px solid #caacce;border-radius:clamp(10px,2.5vh,20px);box-shadow:0 4px 0 #a07a9b46,inset 0 0 0 2px #fff8ef80;box-sizing:border-box;z-index:3;}
 .ps-adoption {left:3%;width:52%;grid-template-rows:auto minmax(0,1fr) auto;background:#fff2e3;}
@@ -61,10 +61,6 @@
 .ps-return {left:3%;bottom:7%;width:22%;min-height:12%;display:flex;align-items:center;gap:6px;padding:4px 7px;border:2px dashed #b47d9e;border-radius:10px;background:#fff0e6ed;color:#7c5174;font:800 clamp(8px,1.8vh,15px)/1.15 system-ui;}
 .ps-return svg {width:1.4em;height:1.4em;flex:none;color:#c581a6;}
 .ps-status {left:28%;width:43%;bottom:4%;text-align:center;min-height:5%;padding:4px 10px;border:1px solid #e8c4d2;border-radius:999px;background:#fff8eaf0;color:#6b527a;font:800 clamp(8px,1.8vh,14px)/1.2 system-ui;}
-.ps-pet-effect {position:absolute;left:25%;bottom:85%;z-index:2;color:#bf628f;font-size:20px;white-space:nowrap;pointer-events:none;text-shadow:0 1px white;animation:ps-float 1.1s ease-out both;}
-.ps-pet-effect[data-action="wash"] {color:#609bb3;}
-@keyframes ps-float {to{translate:0 -24px;opacity:0;}}
-@media(prefers-reduced-motion:reduce){.ps-pet-effect{animation:none;}}
 @media(max-height:420px){.ps-heading {top:10.5%;}.ps-picture{display:none;}.ps-owner{max-width:54%}.ps-care-buttons svg{width:clamp(10px,3.6vh,19px);height:auto;}}
 #world-screen .ps-return {pointer-events:auto;cursor:pointer;text-align:left;}
 #world-screen .ps-return small {display:block;font:700 .8em/1.2 system-ui;margin-top:2px;}
@@ -92,3 +88,63 @@
  #world-screen .place-scene[data-place="pets"] .ps-pet-picture .cw-pet-art {scale:.43;bottom:0;}
  #world-screen .place-scene[data-place="pets"] .ps-owner select {min-inline-size:64px;}
 }
+
+/* An exit lane on the floor, separate from the adoption and care panels. */
+#world-screen .place-scene[data-place="pets"] .ps-exit-mat {
+  position:absolute;z-index:4;pointer-events:none;right:2%;top:var(--ps-wall-floor);
+  width:max(11%,46px);height:clamp(40px,13vh,72px);box-sizing:border-box;border:2px dashed #b484a2;
+  border-radius:7px 7px 42% 42%/8px 8px 20px 20px;
+  background:repeating-linear-gradient(0deg,#f1c7cf 0 5px,#f4d6da 5px 10px);
+  color:#775675;display:grid;place-content:center;text-align:center;
+  font:800 clamp(8px,1.8vh,14px)/1.1 system-ui;transition:background .16s,box-shadow .16s;
+}
+#world-screen .place-scene[data-place="pets"] .ps-exit-mat b {font-size:clamp(13px,3vh,23px);line-height:.85;}
+#world-screen .place-scene[data-place="pets"].ps-exit-ready .ps-exit-mat {
+  border-color:#81aa8e;background:#e3f1c8;color:#4d695a;box-shadow:0 0 0 3px #fff2d6,0 0 16px #fff8cf;
+}
+
+/* Illustrated care performances stay on the clear floor and cannot steal touches. */
+.ps-pet-on-stage {visibility:hidden!important;}
+#world-screen .place-scene[data-place="pets"] .ps-show {
+  position:absolute;bottom:7%;width:0;height:0;z-index:25;pointer-events:none;
+}
+#world-screen .place-scene[data-place="pets"] .ps-show[data-ps-show="walk"] {bottom:5%;}
+.ps-show span,.ps-show svg,.ps-show i {pointer-events:none;}
+.ps-show-pet,.ps-show-figure,.ps-show-shadow,.ps-show-bowl,.ps-show-tub-back,.ps-show-tub-front,.ps-show-ball,.ps-show-heart,.ps-show-particles {position:absolute;display:block;}
+.ps-show svg{display:block;width:100%;height:100%;}
+.ps-show-shadow{width:106px;height:14px;left:-53px;bottom:-5px;border-radius:50%;background:#87648c38;animation:ps-prop-in .25s ease both;}
+.ps-show-pet{width:54px;height:46px;left:-27px;bottom:2px;z-index:3;}
+.ps-show-figure{inset:0;transform-origin:50% 94%;}
+.ps-show-pet .cw-pet-art{position:absolute;left:50%;bottom:1px;translate:-50% 0;scale:1.25;transform-origin:50% 100%;}
+.ps-show-bowl{left:19px;bottom:0;width:53px;height:31px;z-index:4;animation:ps-prop-in .31s ease-out both;}
+.ps-show-tub-back,.ps-show-tub-front{width:96px;height:50px;left:-48px;bottom:0;animation:ps-prop-in .35s ease both;}
+.ps-show-tub-back{z-index:1}.ps-show-tub-front{z-index:5}
+.ps-show-ball{width:32px;height:32px;left:-16px;bottom:1px;z-index:4;animation:ps-ball-run var(--ps-show-time) ease-in-out both;}
+.ps-show-heart{width:25px;height:25px;left:-9px;bottom:41px;z-index:6;animation:ps-love-in .7s ease both;animation-delay:calc(var(--ps-show-time) - .73s);}
+.ps-show-particles{bottom:24px;left:0;z-index:6;}
+.ps-show-particles i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffdf9d;animation:ps-spark .6s ease-out both;animation-delay:calc(.53s + var(--i) * .084s);}
+.ps-show[data-ps-show="wash"] .ps-show-particles i{width:calc(4px + mod(var(--i),4) * 2px);height:calc(4px + mod(var(--i),4) * 2px);background:#f1ffffaa;border:1px solid #87bbd5;animation-delay:calc(.38s + var(--i) * .11s);}
+.ps-show[data-ps-show="play"] .ps-show-particles i,.ps-show[data-ps-show="walk"] .ps-show-particles i{background:#ffe0ac;border-radius:0;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);}
+.ps-show[data-ps-show="feed"] .ps-show-pet{animation:ps-feed-run var(--ps-show-time) ease-in-out both;}
+.ps-show[data-ps-show="feed"] .ps-show-figure{animation:ps-munch .28s .47s 4 ease-in-out both;}
+.ps-kibble{animation:ps-kibble-gone 1.4s .4s steps(4,end) both;}
+.ps-show[data-ps-show="wash"] .ps-show-pet{animation:ps-wash-run var(--ps-show-time) ease-in-out both;}
+.ps-show[data-ps-show="wash"] .ps-show-figure{animation:ps-wash-bob .38s .6s 3 ease-in-out both;}
+.ps-show[data-ps-show="play"] .ps-show-pet{animation:ps-chase var(--ps-show-time) ease-in-out both;}
+.ps-show[data-ps-show="walk"] .ps-show-pet{animation:ps-come-here var(--ps-show-time) ease-out both;}
+.ps-show[data-ps-show="walk"] .ps-show-figure{scale:var(--ps-show-face) 1;}
+.ps-show .pet-tail{animation:ps-tail-wag .22s ease-in-out 7 alternate;}
+@keyframes ps-prop-in{from{opacity:0;transform:translateY(7px) scale(.82)}to{opacity:1;transform:none}}
+@keyframes ps-spark{0%{opacity:0;transform:scale(.2)}18%{opacity:1}75%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--rise)) scale(1.2)}}
+@keyframes ps-love-in{from{opacity:0;transform:translateY(5px) scale(.4)}40%{opacity:1;transform:translateY(-2px) scale(1.12)}to{opacity:0;transform:translateY(-19px) scale(1)}}
+@keyframes ps-feed-run{0%{translate:var(--ps-show-entry) 0}12%{translate:-19px -6px}23%,75%{translate:-8px 0}84%{translate:-8px -8px}100%{translate:var(--ps-show-entry) 0}}
+@keyframes ps-munch{0%,100%{transform:none}52%{transform:translateY(2px) rotate(8deg) scaleY(.92)}}
+@keyframes ps-kibble-gone{to{opacity:0}}
+@keyframes ps-wash-run{0%{translate:var(--ps-show-entry) 0}16%{translate:-9px -11px}29%,68%{translate:0 -13px}74%{translate:0 -23px;rotate:-7deg}81%{translate:10px -15px;rotate:7deg}90%{translate:12px -10px;rotate:-5deg}100%{translate:var(--ps-show-entry) 0}}
+@keyframes ps-wash-bob{50%{transform:translateY(5px) rotate(-4deg)}}
+@keyframes ps-ball-run{0%{translate:35px 12px;opacity:0}18%{translate:40px -15px;rotate:48deg;opacity:1}40%{translate:-53px -2px;rotate:-140deg}56%{translate:-13px -21px;rotate:18deg}74%{translate:52px -2px;rotate:150deg}100%{translate:39px 0;rotate:231deg;opacity:0}}
+@keyframes ps-chase{0%{translate:var(--ps-show-entry) 0}17%{translate:14px -10px}40%{translate:-38px -3px;scale:-1 1}57%{translate:3px -20px;scale:1}73%{translate:40px 0}83%{translate:29px -8px}100%{translate:var(--ps-show-entry) 0}}
+@keyframes ps-come-here{0%{translate:var(--ps-show-entry) 0;opacity:.5}20%{translate:calc(var(--ps-show-entry)*.7) -12px;opacity:1}45%{translate:calc(var(--ps-show-entry)*.42) 0}62%{translate:calc(var(--ps-show-entry)*.17) -12px}80%,100%{translate:0 0}}
+@keyframes ps-tail-wag{to{rotate:20deg}}
+@media(max-height:350px){#world-screen .place-scene[data-place="pets"] .ps-show{bottom:6%;}.ps-show-pet .cw-pet-art{scale:1.12;}}
+@media(prefers-reduced-motion:reduce){.ps-show *{animation:none!important}.ps-show-particles{display:none;}}

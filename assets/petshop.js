@@ -47,6 +47,7 @@ const wallArt=svg(`<g fill="#ebc9de" stroke="#ad8cae" stroke-width="2"><rect x="
 
 export const petRoom=`<div class="ps-wall" aria-hidden="true"></div><div class="ps-floor" aria-hidden="true">${decor}</div>
 <div class="ps-window petshop-window" aria-hidden="true"><i></i></div><div class="ps-picture" aria-hidden="true">${wallArt}</div>
+<div class="ps-exit-mat" aria-hidden="true"><b>↑</b><span>Arraste para sair</span></div>
 <header class="ps-heading"><span class="ps-brand">${icons.paw}<strong>Pet Shop</strong></span><label class="ps-owner">Com <select data-ps-owner aria-label="Personagem no Pet Shop"></select></label></header>
 <section class="ps-card ps-adoption" aria-label="Adoção"><div class="ps-top"><h3>Adoção</h3><div class="ps-tabs" role="group" aria-label="Tipos de pet"><button type="button" data-ps-kind="dogs" aria-pressed="true">Cães</button><button type="button" data-ps-kind="cats" aria-pressed="false">Gatos</button></div></div>
 <div class="ps-breeds" data-ps-catalog></div><div class="ps-adopt-row"><span data-ps-choice>Escolha um amiguinho.</span><button type="button" class="ps-adopt" data-ps-adopt disabled>Adotar</button></div></section>
