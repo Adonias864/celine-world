@@ -99,3 +99,6 @@ dialog.cw-boutique-catalog[data-collection="M"]{background:linear-gradient(140de
 .cw-boutique-catalog .cw-cb-done{background:#567e73;color:#fffaf0;border-color:#4b7268}
 .cb-cash-mat{position:absolute;z-index:3;left:6%;width:16%;top:65%;height:12%;display:grid;place-items:center;box-sizing:border-box;pointer-events:none;border:2px dashed #b685a0;border-radius:5px 5px 12px 12px;background:#f0ccd9;color:#694a63;font:900 clamp(8px,2.45cqh,14px)/1 system-ui}
 .cw-cb-sleep-note{padding:2px 5px;border-radius:6px;background:#e6d8f4;color:#573c70;font:850 clamp(8px,2.1dvh,11px)/1.05 system-ui}
+
+.cw-cb-sex[hidden],.cw-closet-stock .cw-look-save[hidden]{display:none}
+.cw-closet-stock[data-collection="M"] .cw-cb-sex button[aria-pressed="true"]{background:#56897c;border-color:#4b756b}

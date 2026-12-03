@@ -1402,13 +1402,14 @@ function openRoomWardrobe(actor,place){
  dialog.setAttribute("aria-labelledby","cw-home-look-title");
  const modular=character.model==="modular-v2",classicPieces=Object.keys(palettes.outfit).map(name=>[name,name]);
  const cart=new Set(shop?initialBag?.keys:[]);
- let browseSex=baseSex,active=shop||modular?"Camisas":"Conjuntos",picked=null,dirty=false,busy=false,tryModular=false;
+ let browseSex=baseSex,active=shop||modular?"Camisas":"Conjuntos",picked=null,dirty=false,busy=false,tryModular=false,recentKeys=[];
+ const otherCollection=()=>!shop&&browseSex!==baseSex;
  const baseFor=sex=>sex===baseSex&&modular?{...character,wardrobe:{...character.wardrobe}}:
    {...defaults,...(sex==="M"?masculineLooks[0]?.look:{}),name:"",sex,model:"modular-v2",customV1:true,wardrobe:{...(sex==="M"?masculineLooks[0]?.look?.wardrobe:{})}};
- let draft=shop?baseFor(baseSex):{...character,wardrobe:{...character.wardrobe}};
+ let draft=shop?baseFor(baseSex):{...character,wardrobe:{...character.wardrobe}},ownDraft=draft;
  dialog.innerHTML=`<header>
    <div><small>${shop?"LOJINHA DA CELINE":"CANTINHO DOS LOOKS"}</small><h2 id="cw-home-look-title"></h2></div>
-   ${shop?'<div class="cw-cb-sex" role="group" aria-label="Coleção do provador"><button type="button" data-shop-sex="M">Masculino</button><button type="button" data-shop-sex="F">Feminino</button></div>':''}
+   ${shop||personal?'<div class="cw-cb-sex" hidden role="group" aria-label="Coleção do provador"><button type="button" data-shop-sex="M">Masculino</button><button type="button" data-shop-sex="F">Feminino</button></div>':''}
    <button type="button" class="cw-look-close" aria-label="${shop?"Sair do provador":"Fechar guarda-roupa"}">${shop?"Sair":"×"}</button>
  </header>
  <div class="cw-look-body">
@@ -1425,7 +1426,9 @@ function openRoomWardrobe(actor,place){
  const buy=dialog.querySelector(".cw-cb-buy"),basket=dialog.querySelector(".cw-cb-basket"),sexButtons=[...dialog.querySelectorAll("[data-shop-sex]")];
  const say=t=>{message.textContent=t;};
  dialog.querySelector("h2").textContent=shop?"Provador":"Guarda-roupa · "+(character.name||"Personagem");
- if(shop)dialog.dataset.collection=browseSex;
+ dialog.dataset.collection=browseSex;
+ const collections=dialog.querySelector(".cw-cb-sex");
+ const boughtIn=sex=>[...state().bought].some(key=>readBoutiqueKey(key)?.[0]===sex);
  const model=cityPlayer.cloneNode(true);model.className="world-player cw-look-model";
  model.removeAttribute("id");for(const attr of Array.from(model.attributes))if(attr.name.startsWith("data-"))model.removeAttribute(attr.name);
  model.querySelectorAll(".room-held,.cw-modular-canvas,.world-player-name").forEach(n=>n.remove());
@@ -1437,9 +1440,14 @@ function openRoomWardrobe(actor,place){
    const kind=kindOf(group),options=kind==="classic"?
      classicPieces.filter(([value])=>has(value,group,baseSex)):cwPieceOptions(draft,kind,keys,shop);
    if(!shop){
-     if(modular||group==="Conjuntos"||group==="Chapéus")return options;
-     const stock=state();
-     return options.filter(([name])=>name&&stock.bought.has(boutiqueKey(baseSex,group,name)));
+     const stock=state(),id=name=>boutiqueKey(browseSex,group,name);
+     if(otherCollection()&&kind==="classic")return [];
+     const showStandard=!otherCollection()&&(modular||group==="Conjuntos"||group==="Chapéus");
+     const rank=name=>{
+       const i=recentKeys.indexOf(id(name));
+       return i>=0?i:stock.bought.has(id(name))?boutiqueLimit:boutiqueLimit+1;
+     };
+     return options.filter(([name])=>showStandard||(name&&stock.bought.has(id(name)))).sort(([a],[b])=>rank(a)-rank(b));
    }
    const stock=state(),available=options.filter(([value])=>value);
    const score=value=>{
@@ -1454,18 +1462,22 @@ function openRoomWardrobe(actor,place){
  }
  function refreshButtons(){
    if(buy)buy.textContent="Sacola · "+cart.size+"/"+boutiqueLimit;
-   if(save)save.disabled=busy||!dirty;
+   if(save){save.hidden=otherCollection();save.disabled=busy||!dirty||otherCollection();}
+   if(collections)collections.hidden=!shop&&!boughtIn(baseSex==="M"?"F":"M");
    if(remove){remove.hidden=!picked?.value||picked.group==="Conjuntos";remove.disabled=busy;}
    if(store){const bag=readBoutiqueBag(characters[index]);store.hidden=!bag?.paid;store.disabled=busy;store.textContent=bag?.paid?"Guardar sacola · "+bag.keys.length:"Guardar sacola";}
-   sexButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.shopSex===browseSex)));
+   sexButtons.forEach(button=>{
+     button.setAttribute("aria-pressed",String(button.dataset.shopSex===browseSex));
+     button.disabled=busy||(!shop&&button.dataset.shopSex!==baseSex&&!boughtIn(button.dataset.shopSex));
+   });
  }
  function paintPreview(){
-   preview.querySelector("span").textContent=shop&&browseSex!==baseSex?"Modelo de prova":character.name||"Provador";
+   preview.querySelector("span").textContent=browseSex!==baseSex?"Modelo de prova":character.name||"Provador";
    applyWorldCharacter(draft,model);
  }
  function pick(value,group,keys){
    if(busy)return;
-   if(!shop&&!modular){
+   if(!shop&&!modular&&!otherCollection()){
      const needsModular=group!=="Conjuntos"&&group!=="Chapéus";
      if(needsModular!==tryModular){
        draft=needsModular?baseFor(baseSex):{...characters[index],wardrobe:{...characters[index].wardrobe}};
@@ -1482,7 +1494,8 @@ function openRoomWardrobe(actor,place){
      say(result==="full"?"Sacola cheia. Tire uma peça para colocar outra.":
        result==="added"?(pajama?(group==="Camisas"?"Na sacola! Procure a calça combinando em Calças.":"Na sacola! Procure a camisa combinando em Camisas."):"Na sacola. Toque novamente para tirar."):
        result==="removed"?"Peça retirada da sacola.":has(value,group,browseSex,stock)?"Esta peça já está no guarda-roupa.":"Esta peça já está em outra sacola paga.");
-   }else{dirty=true;say(value?cwBoutiqueLabel(browseSex,group,value)+" na prévia.":"Visual atualizado na prévia.");}
+   }else if(otherCollection())say("Selecione um personagem desta coleção para vestir a peça.");
+   else{ownDraft=draft;dirty=true;say(value?cwBoutiqueLabel(browseSex,group,value)+" na prévia.":"Visual atualizado na prévia.");}
    refreshCards();
  }
  function refreshCards(){
@@ -1550,10 +1563,16 @@ function openRoomWardrobe(actor,place){
      button.onclick=()=>{cart.delete(key);paintBasket();refreshCards();};line.append(label,button);return line;
    }));
  }
+ function showCollection(sex,group=active){
+   browseSex=sex;dialog.dataset.collection=sex;active=group;
+   draft=shop||otherCollection()?baseFor(sex):ownDraft;picked=null;
+   paintPreview();paintPage();grid.scrollTop=0;
+ }
  for(const button of sexButtons)button.onclick=()=>{
    if(busy||browseSex===button.dataset.shopSex)return;
-   browseSex=button.dataset.shopSex;dialog.dataset.collection=browseSex;draft=baseFor(browseSex);picked=null;
-   say("Toque para colocar na sacola. Toque de novo para tirar.");paintPreview();paintPage();grid.scrollTop=0;
+   showCollection(button.dataset.shopSex);
+   say(shop?"Toque para colocar na sacola. Toque de novo para tirar.":otherCollection()?
+     "Peças guardadas. Selecione um personagem desta coleção para vestir.":"Escolha uma peça para experimentar.");
  };
  function dismiss(){
    if(roomWardrobeDialog!==dialog)return;
@@ -1582,20 +1601,29 @@ function openRoomWardrobe(actor,place){
  }
  if(store)store.onclick=async()=>{
    if(busy||!cwCanUseCloset(place))return;
-   const next=storeBoutiqueBag(characters,index);if(!next)return;
+   const bag=readBoutiqueBag(characters[index]),next=storeBoutiqueBag(characters,index);if(!next)return;
    busy=true;refreshButtons();say("Guardando as peças…");
    const ok=await cwSaveBoutique(next);busy=false;
-   if(roomWardrobeDialog===dialog){say(ok?"Peças guardadas! Escolha a categoria para vestir.":"Não foi possível guardar. Tente novamente.");paintPage();}
+   if(roomWardrobeDialog!==dialog)return;
+   if(!ok){say("Não foi possível guardar. Tente novamente.");paintPage();return;}
+   recentKeys=bag.keys;
+   await wardrobeReady;
+   if(roomWardrobeDialog!==dialog)return;
+   const [sex,group]=readBoutiqueKey(recentKeys.find(key=>readBoutiqueKey(key)[0]===baseSex)||recentKeys[0]);
+   showCollection(sex,group);
+   const mixed=recentKeys.some(key=>readBoutiqueKey(key)[0]!==sex);
+   say(mixed?"Peças guardadas nas duas coleções. Use as abas para ver cada uma.":otherCollection()?
+     "Peças guardadas! Selecione um personagem desta coleção para vestir.":"Peças guardadas! As novas aparecem primeiro.");
  };
  if(remove)remove.onclick=async()=>{
    if(busy||!picked?.value||!cwCanUseCloset(place))return;
-   const item=picked,key=boutiqueKey(baseSex,item.group,item.value);
-   if(!has(item.value,item.group,baseSex))return;
-   if(!await gameConfirm("Excluir "+cwBoutiqueLabel(baseSex,item.group,item.value)+" do seu guarda-roupa? Para usar de novo, volte à loja."))return;
+   const item=picked,sex=browseSex,key=boutiqueKey(sex,item.group,item.value);
+   if(!has(item.value,item.group,sex))return;
+   if(!await gameConfirm("Excluir "+cwBoutiqueLabel(sex,item.group,item.value)+" do seu guarda-roupa? Para usar de novo, volte à loja."))return;
    if(roomWardrobeDialog!==dialog||busy)return;
    const next=removeBoutiquePiece(characters,index,key);if(!next)return;
    for(let i=0;i<next.length;i++){
-     const c=next[i];if((c.sex==="M"?"M":"F")!==baseSex)continue;
+     const c=next[i];if((c.sex==="M"?"M":"F")!==sex)continue;
      if(item.group==="Conjuntos"&&c.outfit===item.value){
        const stock=boutiqueInventory(next);const instead=Object.keys(palettes.outfit).find(name=>boutiqueHas(stock,boutiqueKey(baseSex,"Conjuntos",name)));
        next[i]={...c,outfit:instead||"Casual"};
@@ -1606,11 +1634,11 @@ function openRoomWardrobe(actor,place){
    }
    busy=true;refreshButtons();say("Removendo do guarda-roupa…");
    const ok=await cwSaveBoutique(next);busy=false;
-   if(ok){for(let i=0;i<next.length;i++)cwRedrawBoutiqueLook(i);draft={...characters[index],wardrobe:{...characters[index].wardrobe}};dirty=false;picked=null;}
+   if(ok){for(let i=0;i<next.length;i++)cwRedrawBoutiqueLook(i);ownDraft={...characters[index],wardrobe:{...characters[index].wardrobe}};draft=otherCollection()?baseFor(browseSex):ownDraft;dirty=false;tryModular=false;picked=null;if(otherCollection()&&!boughtIn(browseSex))showCollection(baseSex);}
    if(roomWardrobeDialog===dialog){say(ok?"Peça excluída só do seu guarda-roupa.":"Não foi possível excluir. Tente novamente.");paintPreview();paintPage();}
  };
  if(save)save.onclick=async()=>{
-   if(busy||!dirty||!characters[index])return;
+   if(busy||!dirty||otherCollection()||!characters[index])return;
    if(tryModular&&!await gameConfirm("Esta peça usa o modelo modular. Trocar para esse modelo e vestir a peça?"))return;
    if(roomWardrobeDialog!==dialog||!characters[index])return;
    const previous=characters[index],next=characters.slice();
@@ -1623,7 +1651,7 @@ function openRoomWardrobe(actor,place){
  };
  say(shop?"Toque na peça para pôr na sacola. Toque de novo para tirar.":initialBag?.paid&&personal?"Você trouxe uma sacola paga. Toque em Guardar sacola.":"Escolha uma peça para experimentar.");
  immersiveWorld.append(dialog);dialog.showModal();paintPreview();paintPage();
- if(modular||shop)wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog&&!busy)paintPage();});
+ wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog&&!busy)paintPage();});
 }
 function openSalonLook(actor,index,onSaved){
  closeRoomWardrobe();closeEmotionMenu();
