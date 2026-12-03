@@ -1,7 +1,8 @@
 /* The site is next to the original park; street route and room both stay touchable. */
 #world-screen .world-town .cw-town-camp {position:absolute;left:627px;bottom:-1px;width:390px;height:225px;z-index:4;touch-action:pan-x;cursor:pointer;transform-origin:bottom left;-webkit-tap-highlight-color:transparent}
 .cw-town-camp>svg {width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 3px 3px #46684b3b)}
-#world-screen .world-town .cw-town-camp .extra-door {position:absolute;left:32%;bottom:1%;width:23%;height:32%;pointer-events:none}
+#world-screen .world-town .cw-town-camp .extra-door {position:absolute;left:32%;bottom:1%;width:23%;height:32%;pointer-events:none;background:none;border:0;box-shadow:none}
+#world-screen .world-town .cw-town-camp .extra-door::before,#world-screen .world-town .cw-town-camp .extra-door::after{content:none}
 #world-screen.cw-world-night .cw-town-camp>svg{filter:brightness(.76) saturate(.88) drop-shadow(0 3px 3px #31435360)}
 #world-screen .cw-camp-route {position:absolute;inset:44px auto auto 7px;z-index:24;pointer-events:auto;min-height:33px;padding:4px 10px;color:#4c634e;background:#fff4d8;border:1px solid #afad7b;border-radius:999px;font:820 clamp(10px,2.5dvh,14px) system-ui;box-shadow:0 2px 0 #707f6a3b;touch-action:manipulation;white-space:nowrap}
 #world-screen .place-scene[data-place="camp"] {isolation:isolate;overflow:hidden;background:#a7cc83}
@@ -31,13 +32,13 @@
 #world-screen .place-scene[data-place="camp"] :is(.camp-tent,.camp-log,.camp-fire,.camp-treat,.cw-street-door) {position:absolute;display:block;margin:0;border:0;padding:0;background:none;box-shadow:none;min-width:0;min-height:0;color:#594535;cursor:pointer;touch-action:manipulation;z-index:4;-webkit-tap-highlight-color:transparent}
 #world-screen .place-scene[data-place="camp"] :is(.camp-tent,.camp-log,.camp-fire,.camp-treat,.cw-street-door)>svg {width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
 #world-screen .place-scene[data-place="camp"] :is(.camp-tent,.camp-log,.camp-fire,.camp-treat,.cw-street-door):focus-visible {outline:2px solid #a36d49;outline-offset:2px;border-radius:14px}
-.camp-tent {width:min(25%,55dvh);height:34%;bottom:29%;left:23%}
-.camp-tent.tent-b {left:auto;right:5%;width:min(23%,51dvh);bottom:39%}
+.camp-tent {width:min(29%,61dvh);height:37%;bottom:27%;left:23%}
+.camp-tent.tent-b {left:auto;right:5%;width:min(25%,53dvh);height:33%;bottom:38%}
 .camp-tent .bed-pillow {position:absolute;width:8%;height:7%;left:34%;top:auto;bottom:25%;opacity:0;pointer-events:none}
 #world-screen .place-scene[data-place="camp"] :is(.camp-tent b,.camp-fire span,.camp-treat span) {position:absolute;z-index:1;pointer-events:none;left:50%;bottom:0;translate:-50%;padding:2px 7px;border-radius:999px;background:#fff3d9;border:1px solid #b79566;color:#6d4c36;font:850 clamp(8px,2.3dvh,12px)/1.2 system-ui;white-space:nowrap}
-.camp-log {width:min(15%,35dvh);height:22%;left:48%;bottom:7%}
+.camp-log {width:min(13.5%,31dvh);height:19%;left:48%;bottom:7%}
 .camp-log.log-b {left:auto;right:12%;bottom:7%;scale:-1 1}
-.camp-fire {left:61%;width:min(16%,33dvh);height:30%;bottom:15%}
+.camp-fire {left:61%;width:min(14%,30dvh);height:25%;bottom:15%}
 .camp-fire .camp-flame {opacity:0;transform-origin:50% 80%;transform-box:fill-box}
 .camp-halo {position:absolute;inset:12% -19% -8%;background:radial-gradient(ellipse,#ffda786e,transparent 71%);opacity:0;pointer-events:none;transition:opacity .38s}
 .camp-burning .camp-flame {opacity:1;animation:camp-flicker .72s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ffd37590)}
@@ -46,20 +47,24 @@
 #world-screen .place-scene[data-place="camp"] .camp-treat {left:72%;bottom:17%;width:clamp(34px,9%,57px);height:clamp(39px,17%,60px);z-index:7;background:#fff3d8e0;border-radius:15px;border:1px solid #c8a674}
 #world-screen .place-scene[data-place="camp"] .camp-treat[hidden] {display:none}
 #world-screen .place-scene[data-place="camp"] .camp-treat>svg {height:77%}
-.camp-roast-effect {position:absolute;left:64.5%;bottom:34%;width:clamp(42px,14dvh,70px);height:auto;z-index:16;pointer-events:none;animation:camp-roast 1.55s ease-in-out both}
+.camp-roast-effect {position:absolute;left:63.5%;bottom:31%;width:clamp(42px,14dvh,70px);height:auto;z-index:16;pointer-events:none;animation:camp-roast 1.55s ease-in-out both}
 .camp-roast-effect>svg {width:100%;height:auto;display:block}
 @keyframes camp-roast {0%{opacity:0;transform:translate(75%,-32%) rotate(18deg)}25%,70%{opacity:1;transform:translate(0,0) rotate(-11deg)}100%{opacity:0;transform:translate(48%,-74%) rotate(10deg)}}
 #world-screen .place-scene[data-place="camp"] .cw-street-door {left:2.5%;right:auto;top:auto;bottom:13%;width:min(15%,27dvh);height:34%;z-index:6;overflow:visible;pointer-events:auto!important}
 #world-screen .place-scene[data-place="camp"] .cw-street-door::before,#world-screen .place-scene[data-place="camp"] .cw-street-door::after{content:none}
 .camp-exit-mat {position:absolute;left:2%;bottom:4%;width:15%;height:15%;z-index:2;pointer-events:none;background:#efd4a542;border:2px dashed #ad8f66;border-radius:45%}
 .camp-exit-ready .camp-exit-mat {background:#ffeb9e70;border-color:#fff7c0}
-#world-screen .place-scene[data-place="camp"]>.room-avatar {z-index:10!important;scale:.92;transform-origin:bottom center}
+#world-screen .place-scene[data-place="camp"]>.room-avatar {z-index:10!important;scale:1.05;transform-origin:bottom center}
+#world-screen:has(#place-overlay:not(.hidden) .place-scene[data-place="park"]) .cw-speech-button{left:12px;right:auto}
+#world-screen .place-scene[data-place="park"] .cw-street-door[role="button"]{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+/* Tapping the tent wakes the sleeper, even on a narrow screen. */
+#world-screen .place-scene[data-place="camp"]>.room-avatar.room-sleeping[data-camp-spot] {pointer-events:none!important}
 #world-screen .place-scene[data-place="camp"]>.room-avatar:not(.cw-online-actor) {transition:none!important}
 #world-screen .place-scene[data-place="camp"] .camp-tent:focus-within{z-index:5}
 @media(max-height:480px) and (orientation:landscape) {
  #world-screen .world-town .cw-town-camp{left:505px;scale:.74}
  #world-screen .world-sky[data-district="leisure"]{width:850px!important}
  #world-screen .camp-status{top:16%;max-width:60%}
- #world-screen .place-scene[data-place="camp"]>.room-avatar{scale:.78}
+ #world-screen .place-scene[data-place="camp"]>.room-avatar{scale:1}
 }
 @media(prefers-reduced-motion:reduce){.camp-burning .camp-flame,.camp-roast-effect{animation:none}.camp-sky::before,.camp-tent,.camp-log{transition:none}}

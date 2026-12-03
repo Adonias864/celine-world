@@ -40,7 +40,7 @@ Cada coleção tem quatro pijamas combináveis: a camisa aparece em **Camisas**,
 
 ## Acampamento no Parque e Lazer
 
-O acampamento tem entrada própria ao lado do parque e uma trilha nos dois sentidos.
+Escolha Parque e lazer no mapa para chegar à área externa. O acampamento tem entrada própria ao lado do parque e uma trilha nos dois sentidos.
 No cenário, toque ou arraste um personagem para os troncos e as barracas. A fogueira pode ser acesa ou apagada; acesa, libera a atividade de assar marshmallow. O céu e as paisagens seguem o ciclo de dia e noite da cidade.
 
 ## Bemol no Centro Comercial
