@@ -47,10 +47,10 @@
 #world-screen .place-scene[data-place="camp"] .camp-treat {left:72%;bottom:17%;width:clamp(34px,9%,57px);height:clamp(39px,17%,60px);z-index:7;background:#fff3d8e0;border-radius:15px;border:1px solid #c8a674}
 #world-screen .place-scene[data-place="camp"] .camp-treat[hidden] {display:none}
 #world-screen .place-scene[data-place="camp"] .camp-treat>svg {height:77%}
-.camp-roast-effect {position:absolute;left:63.5%;bottom:31%;width:clamp(42px,14dvh,70px);height:auto;z-index:16;pointer-events:none;animation:camp-roast 1.55s ease-in-out both}
+.camp-roast-effect {position:absolute;left:31.75%;bottom:31%;width:clamp(42px,14dvh,70px);height:auto;z-index:16;pointer-events:none;animation:camp-roast 1.55s ease-in-out both}
 .camp-roast-effect>svg {width:100%;height:auto;display:block}
 @keyframes camp-roast {0%{opacity:0;transform:translate(75%,-32%) rotate(18deg)}25%,70%{opacity:1;transform:translate(0,0) rotate(-11deg)}100%{opacity:0;transform:translate(48%,-74%) rotate(10deg)}}
-#world-screen .place-scene[data-place="camp"] .cw-street-door {left:2.5%;right:auto;top:auto;bottom:13%;width:min(15%,27dvh);height:34%;z-index:6;overflow:visible;pointer-events:auto!important}
+#world-screen .place-scene[data-place="camp"] .cw-street-door {left:1.25%;right:auto;top:auto;bottom:13%;width:min(7.5%,27dvh);height:34%;z-index:6;overflow:visible;pointer-events:auto!important}
 #world-screen .place-scene[data-place="camp"] .cw-street-door::before,#world-screen .place-scene[data-place="camp"] .cw-street-door::after{content:none}
 .camp-exit-mat {position:absolute;left:2%;bottom:4%;width:15%;height:15%;z-index:2;pointer-events:none;background:#efd4a542;border:2px dashed #ad8f66;border-radius:45%}
 .camp-exit-ready .camp-exit-mat {background:#ffeb9e70;border-color:#fff7c0}
@@ -68,3 +68,34 @@
  #world-screen .place-scene[data-place="camp"]>.room-avatar{scale:1}
 }
 @media(prefers-reduced-motion:reduce){.camp-burning .camp-flame,.camp-roast-effect{animation:none}.camp-sky::before,.camp-tent,.camp-log{transition:none}}
+
+/* The first clearing uses its own local coordinates inside the wider scenery. */
+.camp-clearing {position:absolute;inset:0 50% 0 0;pointer-events:none;}
+#world-screen .camp-clearing :is(.camp-tent,.camp-log,.camp-fire,.camp-treat) {pointer-events:auto;}
+.camp-clearing .camp-roast-effect {left:63.5%;}
+.camp-sun,.camp-moon {left:38%;right:auto;}
+.camp-bunting,.camp-picnic,.camp-lantern,.camp-fireflies {position:absolute;pointer-events:none;}
+.camp-bunting {left:34%;bottom:40%;width:37%;height:11%;z-index:2;}
+.camp-picnic {left:19%;bottom:13%;width:min(32%,59dvh);height:26%;z-index:2;}
+.camp-lantern-a {left:41.6%;bottom:32%;width:min(6.5%,14dvh);height:18%;}
+.camp-lantern-b {left:89%;bottom:29%;width:min(6.5%,14dvh);height:16%;}
+.camp-lantern {z-index:3;transition:filter 1.8s;}
+:is(.camp-bunting,.camp-picnic,.camp-lantern)>svg {width:100%;height:100%;display:block;}
+#world-screen.cw-world-night :is(.camp-bunting,.camp-picnic) {filter:brightness(.68) saturate(.77) hue-rotate(11deg);}
+#world-screen.cw-world-night .camp-lantern {filter:drop-shadow(0 0 5px #ffd890) drop-shadow(0 0 11px #ffe89c67);}
+.camp-fireflies {inset:0;z-index:8;visibility:hidden;opacity:0;transition:opacity 1.2s;overflow:hidden;}
+.camp-fireflies i {position:absolute;left:var(--x);top:var(--y);opacity:.84;}
+.camp-fireflies i b {display:block;width:clamp(3px,1.35dvh,5px);aspect-ratio:1;border-radius:50%;background:#fff69c;box-shadow:0 0 4px 2px #ffe78ba3,0 0 9px 4px #d8f78066;}
+#world-screen.cw-world-night .camp-fireflies {visibility:visible;opacity:1;}
+#world-screen.cw-world-night .camp-fireflies i {animation:camp-hover var(--fly-time) var(--fly-delay) ease-in-out infinite alternate;}
+#world-screen.cw-world-night .camp-fireflies i b {animation:camp-spark 2.2s var(--fly-delay) ease-in-out infinite alternate;}
+@keyframes camp-hover {
+ from {transform:translate(calc(-.28 * var(--dx)), calc(-.25 * var(--dy)))}
+ 52% {transform:translate(calc(.53 * var(--dx)), calc(.3 * var(--dy)))}
+ to {transform:translate(var(--dx),var(--dy))}
+}
+@keyframes camp-spark {from {opacity:.24;scale:.7}58% {opacity:1;scale:1.14}to {opacity:.59;scale:1}}
+@media(prefers-reduced-motion:reduce) {
+ #world-screen.cw-world-night .camp-fireflies i,#world-screen.cw-world-night .camp-fireflies i b {animation:none}
+ #world-screen .camp-fireflies,.camp-lantern {transition:none}
+}

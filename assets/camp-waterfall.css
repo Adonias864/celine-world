@@ -1,0 +1,100 @@
+/* One viewport-wide continuation of the campsite, in the same stage coordinate space. */
+.place-scene[data-place="camp"] .camp-waterfall-area {
+  position: absolute;
+  inset: 0 0 0 50%;
+  pointer-events: none;
+}
+.camp-waterfall-area .camp-waterfall-art {
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: filter 1.8s;
+}
+.cw-world-night .camp-waterfall-area .camp-waterfall-art {
+  filter: brightness(.68) saturate(.77) hue-rotate(11deg);
+}
+.camp-waterfall-area .camp-fall-streams {
+  animation: cw-camp-waterfall-stream .92s linear infinite;
+}
+.camp-waterfall-area .camp-valley-ripples {
+  animation: cw-camp-waterfall-ripple 2.65s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.camp-waterfall-area .camp-valley-froth {
+  animation: cw-camp-waterfall-froth 1.14s ease-in-out infinite alternate;
+}
+@keyframes cw-camp-waterfall-stream { to { stroke-dashoffset: -83; } }
+@keyframes cw-camp-waterfall-ripple {
+  from { transform: scaleX(.94); opacity: .64; }
+  to { transform: scaleX(1.04); opacity: 1; }
+}
+@keyframes cw-camp-waterfall-froth {
+  from { transform: translate(0, 3px); opacity: .45; }
+  to { transform: translate(1px, -2px); opacity: 1; }
+}
+.camp-waterfall-area .camp-terrain-pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: block;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.camp-waterfall-area .camp-terrain-zone { width: var(--w); height: var(--h); }
+.place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px clamp(7px,2%,12px);
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #849a6c;
+  border-radius: 999px;
+  background: #fff6df;
+  color: #496849;
+  box-shadow: 0 3px 0 #5875505c;
+  font: 850 clamp(10px,2.8dvh,13px)/1 system-ui,sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.camp-waterfall-area .camp-terrain-button > svg { width: 17px; height: 17px; flex: none; pointer-events: none; }
+.camp-waterfall-area .camp-terrain-button > span { pointer-events: none; }
+.place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button[data-camp-terrain="water"] {
+  background: #e9fbef;
+  border-color: #70a5a0;
+  color: #316960;
+}
+.place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button:is(:active,[aria-pressed="true"]) {
+  box-shadow: 0 1px 0 #53734cb3, inset 0 0 0 2px #8bb180;
+}
+.place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button:focus-visible {
+  outline: 2px solid #526183;
+  outline-offset: 2px;
+}
+.cw-world-night .place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button,
+.cw-world-night .place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button[data-camp-terrain="water"] {
+  background: #263e4a;
+  border-color: #8fa79d;
+  box-shadow: 0 3px 0 #172c3b;
+  color: #f7efcd;
+}
+@media (prefers-reduced-motion: reduce) {
+  .camp-waterfall-area :is(.camp-fall-streams,.camp-valley-froth,.camp-valley-ripples) { animation: none; }
+}

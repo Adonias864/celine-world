@@ -127,7 +127,15 @@ function drawLegs(ctx,state,t){
 }
 function drawDressedArm(ctx,side,state,t){
  const k='braco_'+side,p=geometry(k,state),x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
- ctx.save();ctx.translate(x,y);ctx.rotate(-state.stride*(side==='esquerdo'?1:-1)*.18);ctx.translate(-x,-y);
+ const roasting=state.campRoast?.side===side;
+ const rotation=roasting?state.campRoast.angle:-state.stride*(side==='esquerdo'?1:-1)*.18;
+ if(roasting){
+  // Palm center in the lower, opaque area of the arm cutout.
+  const dx=p.x+p.w*(side==='esquerdo'?.45:.59)-x,dy=p.y+p.h*.88-y;
+  const cos=Math.cos(rotation),sin=Math.sin(rotation);
+  state.campRoast.hand={x:x+dx*cos-dy*sin,y:y+dx*sin+dy*cos+state.campRoast.bob};
+ }
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.translate(-x,-y);
  draw(ctx,k,state,t,true);
  if(!state.dress&&!state.swim)draw(ctx,side==='esquerdo'?'manga_esquerda':'manga_direita',state,t,true);
  draw(ctx,'luva_'+side,state,t,true);ctx.restore();
@@ -168,9 +176,20 @@ function frame(t){
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
   const state={character,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia'),swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,dining,mealReach:host.classList.contains('cw-meal-reach'),mealMouth:host.dataset.mealMouth,emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
-  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
+  const bob=-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit;
+  if(host.classList.contains('cw-camp-roasting')){
+   const side=host.dataset.campRoastSide==='left'?'esquerdo':'direito';
+   state.campRoast={side,angle:(side==='esquerdo'?1:-1)*.58,bob};
+  }
+  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,bob);
   drawAvatar(ctx,state,t);
   ctx.restore();
+  if(state.campRoast?.hand){
+   canvas.dataset.campGripX=String(state.campRoast.hand.x/520);
+   canvas.dataset.campGripY=String(state.campRoast.hand.y/640);
+  }else if(canvas.dataset.campGripX){
+   delete canvas.dataset.campGripX;delete canvas.dataset.campGripY;
+  }
  }
  requestAnimationFrame(frame);
 }

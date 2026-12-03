@@ -1,0 +1,35 @@
+/* The prop's origin is the on-screen palm, not the fire or avatar center. */
+#world-screen .place-scene[data-place="camp"] .camp-roast-prop {
+  position:absolute;
+  inset:0 auto auto 0;
+  width:0;
+  height:0;
+  pointer-events:none;
+  z-index:22;
+  visibility:hidden;
+}
+#world-screen .place-scene[data-place="camp"] .camp-roast-prop[data-ready="true"] { visibility:visible; }
+.camp-roast-prop svg { position:absolute;overflow:visible;display:block;max-width:none; }
+.camp-roast-toast { opacity:.13;transition:opacity .50s ease-out; }
+.camp-roast-golden .camp-roast-toast { opacity:1; }
+.cw-camp-roasting:not(.cw-modular)[data-camp-roast-side="right"] > .player-arm.arm-b {
+  animation:none!important;
+  transform:rotate(-36deg)!important;
+  transform-origin:50% 10%;
+}
+.cw-camp-roasting:not(.cw-modular)[data-camp-roast-side="left"] > .player-arm.arm-a {
+  animation:none!important;
+  transform:rotate(36deg)!important;
+  transform-origin:50% 10%;
+}
+.cw-camp-roasting .camp-roast-grip {
+  position:absolute;
+  width:0;
+  height:0;
+  left:50%;
+  top:88%;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .camp-roast-toast { transition:none; }
+}

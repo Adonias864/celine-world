@@ -41,7 +41,7 @@ Cada coleção tem quatro pijamas combináveis: a camisa aparece em **Camisas**,
 ## Acampamento no Parque e Lazer
 
 Escolha Parque e lazer no mapa para chegar à área externa. O acampamento tem entrada própria ao lado do parque e uma trilha nos dois sentidos.
-No cenário, toque ou arraste um personagem para os troncos e as barracas. A fogueira pode ser acesa ou apagada; acesa, libera a atividade de assar marshmallow. O céu e as paisagens seguem o ciclo de dia e noite da cidade.
+No cenário, toque ou arraste um personagem para os troncos e as barracas. A fogueira pode ser acesa ou apagada; o personagem usa uma mão livre para assar o marshmallow no palito. Arraste a câmera ou use o atalho para ir à cachoeira, tomar banho e subir nos dois morrinhos. O céu e as paisagens seguem o ciclo de dia e noite, com vaga-lumes na clareira depois que escurece.
 
 ## Bemol no Centro Comercial
 

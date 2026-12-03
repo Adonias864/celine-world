@@ -1,0 +1,44 @@
+#world-screen .place-panel:has(>.place-scene[data-place="camp"]) {
+ overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;min-width:0!important;
+ scrollbar-width:none;scroll-snap-type:none;overflow-anchor:none;
+}
+#world-screen .place-panel:has(>.place-scene[data-place="camp"])::-webkit-scrollbar{display:none}
+#world-screen .place-panel:has(>.place-scene[data-place="camp"]) .place-heading{position:fixed;inset:0 0 auto}
+#world-screen #place-scene[data-place="camp"] {
+ width:200%!important;max-width:none!important;min-width:200%!important;flex:1 0 0!important;
+ align-self:flex-start;touch-action:none;user-select:none;
+}
+#world-screen .camp-trail-nav{
+ position:absolute;z-index:23;top:45px;right:9px;display:flex;gap:5px;pointer-events:none;
+}
+#world-screen .camp-trail-nav button{
+ pointer-events:auto;touch-action:manipulation;min-height:33px;padding:4px 8px;white-space:nowrap;
+ color:#315e58;background:#fff1d5;border:1px solid #b8a67e;border-radius:999px;
+ box-shadow:0 2px 0 #3064544a;font:820 clamp(9px,2.15dvh,13px) system-ui;
+}
+#world-screen .camp-trail-nav button[aria-current="true"]{background:#d4ebd8;color:#305948;border-color:#8db69a}
+#world-screen .camp-trail-status{
+ position:absolute;z-index:24;top:84px;left:50%;translate:-50%;margin:0;max-width:67%;width:max-content;pointer-events:none;
+ padding:4px 9px;border:1px solid #93b4a8;border-radius:999px;background:#fff7e0;color:#395b58;
+ text-align:center;font:800 clamp(9px,2.23dvh,13px)/1.2 system-ui;box-shadow:0 2px 5px #34534b25;
+}
+#world-screen .place-scene[data-place="camp"]>.room-avatar.camp-water-actor .cw-modular-canvas {clip-path:inset(0 0 15%);}
+#world-screen .place-scene[data-place="camp"]>.room-avatar.camp-water-actor:not(.cw-modular) .player-leg {visibility:hidden;}
+#world-screen .place-scene[data-place="camp"]>.room-avatar.camp-water-actor::after {
+ content:"";position:absolute;pointer-events:none;bottom:12%;left:-13%;right:-13%;height:17%;z-index:20;
+ border:2px solid #dbfff3;border-left-color:transparent;border-right-color:transparent;
+ border-radius:50%;background:#9ee8e080;box-shadow:0 4px 0 -2px #75c9c5;
+ animation:camp-water-ripple 1.35s ease-in-out infinite alternate;
+}
+#world-screen .place-scene[data-place="camp"]>.room-avatar.camp-water-actor::before {
+ content:"";position:absolute;pointer-events:none;bottom:28%;left:1%;right:1%;height:30%;z-index:21;
+ background:radial-gradient(circle at 15% 86%,#edfff7 0 2px,transparent 2.6px),
+  radial-gradient(circle at 90% 48%,#edfff7 0 2px,transparent 2.6px),radial-gradient(circle at 74% 16%,#edfff7 0 1.5px,transparent 2px);
+ animation:camp-water-spray .74s ease-in-out infinite alternate;
+}
+@keyframes camp-water-ripple{from{transform:scaleX(.91);opacity:.78}to{transform:scaleX(1.1);opacity:1}}
+@keyframes camp-water-spray{from{transform:translateY(5px);opacity:.26}to{transform:translateY(-5px);opacity:.92}}
+@media(prefers-reduced-motion:reduce){#world-screen .place-scene[data-place="camp"]>.room-avatar.camp-water-actor::before,#world-screen .place-scene[data-place="camp"]>.room-avatar.camp-water-actor::after{animation:none}}
+/* The trail actions remain tappable if somebody stops beside a sign. */
+#world-screen .place-scene[data-place="camp"] .camp-waterfall-area .camp-terrain-button{z-index:14}
+#world-screen:has(.camp-trail-nav button:nth-child(2)[aria-current="true"]) .cw-speech-button{left:8px;right:auto}
