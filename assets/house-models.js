@@ -1,5 +1,6 @@
+import {extraHomeModels,extraHomePalettes,extraHomeFacade} from "./house-expansion.mjs?v=214";
 // Original modular illustrations. All models share a ground-level entry anchor;
-// the model number is also the persisted house model ID.
+// use homeArtIndex to translate a persisted house model ID.
 const entry=Object.freeze({left:43.4,top:65,width:13.2,height:27.5});
 export const houseModelInfo=Object.freeze([
  {name:"Vila Jasmin",theme:"jasmine",floors:1,porch:true,description:"Telhado lilás, varanda florida e janelas arredondadas."},
@@ -7,7 +8,8 @@ export const houseModelInfo=Object.freeze([
  {name:"Casa da Maré",theme:"beach",floors:1,porch:true,description:"Madeira azul, varanda ensolarada e decoração praiana."},
  {name:"Sobrado Aurora",theme:"aurora",floors:2,porch:false,description:"Dois andares, tijolinho claro e um janelão de leitura."},
  {name:"Casa Pátio de Coral",theme:"coral",floors:1,porch:false,description:"Volumes modernos, teto reto e jardim cheio de folhagens."},
- {name:"Sobrado Brisa",theme:"breeze",floors:2,porch:true,description:"Sobrado costeiro com varanda no andar de cima."}
+ {name:"Sobrado Brisa",theme:"breeze",floors:2,porch:true,description:"Sobrado costeiro com varanda no andar de cima."},
+ ...extraHomeModels
 ].map(model=>Object.freeze({...model,door:entry})));
 
 const palettes=[
@@ -16,7 +18,8 @@ const palettes=[
  {wall:"#bae2e4",sun:"#daf1e6",side:"#86bbbb",edge:"#6d9ea8",roof:"#e9aa8c",roofDark:"#c98981",trim:"#fff0d4",door:"#80b7bf",leaf:"#80b49d"},
  {wall:"#f3d8c8",sun:"#fff0db",side:"#d2a6a6",edge:"#a67d8d",roof:"#9c85bc",roofDark:"#7f699e",trim:"#fff0d6",door:"#bf91b1",leaf:"#93b58b"},
  {wall:"#edb7ab",sun:"#f5d2b9",side:"#c88e91",edge:"#a07583",roof:"#8ba393",roofDark:"#647f77",trim:"#fff1cf",door:"#9cad95",leaf:"#85aa9c"},
- {wall:"#d3e2df",sun:"#edf3dc",side:"#a7bdb7",edge:"#7c9a9b",roof:"#83aab9",roofDark:"#66899f",trim:"#fff2d6",door:"#79a6b1",leaf:"#88b69d"}
+ {wall:"#d3e2df",sun:"#edf3dc",side:"#a7bdb7",edge:"#7c9a9b",roof:"#83aab9",roofDark:"#66899f",trim:"#fff2d6",door:"#79a6b1",leaf:"#88b69d"},
+ ...extraHomePalettes
 ];
 const T=(x,y)=>`transform="translate(${x} ${y})"`;
 const rect=(x,y,w,h,r,color,stroke,sw=2.3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"${stroke?` stroke="${stroke}" stroke-width="${sw}"`:""}/>`;
@@ -77,7 +80,7 @@ function porch(p,x1,x2,y=141){
  ${post(x1)}${post(x2)}${rail(x1+7,128)}${rail(192,x2+1)}`;
 }
 function ground(p,kind){
- const sand=kind==="beach"||kind==="breeze";
+ const sand=kind==="beach"||kind==="breeze"||kind==="river";
  return `${ellipse(159,205,144,10,"#79546931")}${ellipse(154,204,137,6,sand?"#eeddb2":"#c0caa6")}
  ${line("M30 210q21-3 34-1m191 1q19-1 30 0",sand?"#d5b992":"#96b391",2)}
  ${[17,26,280,288,300].map((x,i)=>ellipse(x,205+i%2,2+i%2,1.2,i%2?p.wall:p.leaf)).join("")}`;
@@ -179,8 +182,9 @@ function breeze(p){
  path("M180 129q-2-13 4-13 4 3 3 9m3 4q-2-11 4-13 4 0 4 4l-5 9Z",p.leaf,p.edge,1.1);
 }
 const facades=[jasmine,forest,beach,aurora,coral,breeze];
+const art={base,roof,rect,path,line,circle,ellipse,windowBox,door,light,siding,plant};
 export function houseFacade(index=0){
  const i=Number.isInteger(Number(index))&&houseModelInfo[Number(index)]?Number(index):0;
  const model=houseModelInfo[i],p=palettes[i];
- return `<svg class="cw-house-facade cw-house-facade--${model.theme}" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${ground(p,model.theme)}${facades[i](p)}</svg>`;
+ return `<svg class="cw-house-facade cw-house-facade--${model.theme}" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${ground(p,model.theme)}${facades[i]?.(p)??extraHomeFacade(i-facades.length,p,art)}</svg>`;
 }

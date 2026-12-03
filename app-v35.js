@@ -1,6 +1,6 @@
-import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=212";
-import {demoHomeIds,homeArtIndex,offeredHomeIds} from "./assets/home-model-map.mjs?v=212";
-import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=212";
+import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=214";
+import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=214";
+import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=214";
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=209";
 import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,paintStockList} from "./assets/kitchen.js?v=210";
 import {renderFoodEffect} from "./assets/food-effects.js?v=210";
@@ -2608,6 +2608,27 @@ async function cwSyncOwnedPlotName(knownPlots){
 
 function houseGraphic(savedId){return houseFacade(homeArtIndex(savedId));}
 function modelInfo(savedId){return houseModelInfo[homeArtIndex(savedId)];}
+function homeCatalog(currentArt=-1){
+ const tabs=document.createElement("div");tabs.className="hm-collections";
+ tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Coleções de casas");
+ const grid=document.createElement("div");grid.className="cw-house-models";
+ const tabButtons=homeCollections.map(collection=>{
+   const b=document.createElement("button");b.type="button";b.textContent=collection.name;
+   tapSceneControl(b,()=>show(collection));tabs.append(b);return b;
+ });
+ let active=homeCollections.find(group=>group.ids.some(id=>homeArtIndex(id)===currentArt))||homeCollections[0];
+ function show(collection){
+   active=collection;grid.scrollTop=0;
+   const ids=new Set(collection.ids);
+   for(const b of grid.children)b.hidden=!ids.has(Number(b.dataset.homeModel));
+   tabButtons.forEach((b,i)=>b.setAttribute("aria-pressed",String(homeCollections[i]===collection)));
+ }
+ function add(id,b){b.dataset.homeModel=id;b.hidden=!active.ids.includes(id);grid.append(b);}
+ function lock(locked){tabButtons.forEach(b=>{b.disabled=locked;});}
+ show(active);
+ return {tabs,grid,add,lock};
+}
+
 function townHomeMarkup(savedId,doorClass){
  const door=modelInfo(savedId).door;
  const measures=[["x",door.left],["y",door.top],["w",door.width],["h",door.height]]
@@ -2629,7 +2650,7 @@ function choosePlot(i){const rec=cwIsPlotAvailable(residentialPlots[i])?null:res
     else gameAlert("Este terreno não está mais disponível.");
   }catch(error){console.error(error);gameAlert("Não foi possível restaurar a casa. Atualize o mapa e tente novamente.");}finally{use.disabled=false;}};
   plotDialog.append(title,detail,preview,use,cancel);plotDialog.showModal();return;
- }plotDialog.replaceChildren();const heading=document.createElement("h2");heading.textContent="Escolha sua casa • Terreno "+(i+1);plotDialog.append(heading);const grid=document.createElement("div");grid.className="cw-house-models";offeredHomeIds.forEach(index=>{const m=modelInfo(index),b=document.createElement("button");b.innerHTML=houseGraphic(index);const t=document.createElement("strong");t.textContent=m.name;const tag=document.createElement("small");tag.textContent=(m.floors===2?"2 andares":"Térrea")+" · "+(m.porch?"Com varanda":"Sem varanda");b.title=m.description;b.append(t,tag);b.onclick=async()=>{if(!await gameConfirm("Construir "+m.name+" neste terreno gratuitamente?"))return;const uid=currentUser?.uid;if(!uid||!onlineSession)return;grid.querySelectorAll("button").forEach(n=>n.disabled=true);try{if(cwLeaseEpoch){if(await cwClaimLeasePlot(i,index))plotDialog.close();else gameAlert("Terreno indisponível ou você já possui uma casa.");return;}const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>{if(old!==null)return;return {owner:uid,model:index,name:cwPrimaryName()||"Morador"};});if(!result.committed)gameAlert("Terreno indisponível ou você já possui uma casa.");else plotDialog.close();}catch(e){console.error(e);gameAlert("Não foi possível reservar. Confira as regras do Firebase.");}finally{grid.querySelectorAll("button").forEach(n=>n.disabled=false);}};grid.append(b);});plotDialog.append(grid);const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();plotDialog.append(close);plotDialog.showModal();}
+ }plotDialog.replaceChildren();const heading=document.createElement("h2");heading.textContent="Escolha sua casa • Terreno "+(i+1);plotDialog.append(heading);const catalog=homeCatalog(),{grid}=catalog;offeredHomeIds.forEach(index=>{const m=modelInfo(index),b=document.createElement("button");b.innerHTML=houseGraphic(index);const t=document.createElement("strong");t.textContent=m.name;const tag=document.createElement("small");tag.textContent=(m.floors===2?"2 andares":"Térrea")+" · "+(m.porch?"Com varanda":"Sem varanda");b.title=m.description;b.append(t,tag);tapSceneControl(b,async()=>{if(!await gameConfirm("Construir "+m.name+" neste terreno gratuitamente?"))return;const uid=currentUser?.uid;if(!uid||!onlineSession)return;catalog.lock(true);grid.querySelectorAll("button").forEach(n=>n.disabled=true);try{if(cwLeaseEpoch){if(await cwClaimLeasePlot(i,index))plotDialog.close();else gameAlert("Terreno indisponível ou você já possui uma casa.");return;}const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>{if(old!==null)return;return {owner:uid,model:index,name:cwPrimaryName()||"Morador"};});if(!result.committed)gameAlert("Terreno indisponível ou você já possui uma casa.");else plotDialog.close();}catch(e){console.error(e);gameAlert("Não foi possível reservar. Confira as regras do Firebase.");}finally{catalog.lock(false);grid.querySelectorAll("button").forEach(n=>n.disabled=false);}});catalog.add(index,b);});plotDialog.append(catalog.tabs,grid);const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();plotDialog.append(close);plotDialog.showModal();}
 setInterval(()=>{const uid=onlineSession?.uid||null;if(uid!==residentialUid){residentialUnsub?.();residentialUnsub=null;residentialUid=uid;residentialPlots={};cwLeaseTouchAt=0;if(uid)residentialUnsub=onValue(ref(db,"residential/v1/plots"),snap=>{residentialPlots=snap.val()||{};cwRefreshHomeIdentity();renderPlots();cwLeaseNotice(residentialPlots);cwRenewPlotIfOnline();cwSyncOwnedPlotName(residentialPlots).catch(error=>console.error("Nome da casa:",error));},e=>console.error("Terrenos:",e));}const enabled=!!uid&&district==="home";if(plotLayer.hidden===enabled||enabled&&sky.style.width!=="2900px")renderPlots();if(uid)cwRenewPlotIfOnline();},250);
 setInterval(()=>{if(cwLeaseEpoch&&onlineSession){renderPlots();cwLeaseNotice(residentialPlots);}},60_000);
 plotLayer.hidden=true;
@@ -2642,8 +2663,8 @@ function showOwnedHomeStyle(i){
  plotDialog.replaceChildren();
  const title=document.createElement("h2");title.textContent="Trocar estilo da casa";
  const summary=document.createElement("p");summary.className="hm-style-summary";
- summary.textContent="Escolha um modelo. O terreno, a decoração e o estoque continuam seus.";
- const grid=document.createElement("div");grid.className="cw-house-models";
+ summary.textContent=offeredHomeIds.length+" estilos. Seu terreno, sua decoração e seu estoque ficam como estão.";
+ const catalog=homeCatalog(oldArt);
  const status=document.createElement("p");status.className="hm-style-status";status.setAttribute("role","status");
  const row=document.createElement("div");row.className="hm-style-actions";
  const back=document.createElement("button");back.type="button";back.textContent="Cancelar";back.className="button button-light";
@@ -2656,14 +2677,14 @@ function showOwnedHomeStyle(i){
    const strong=document.createElement("strong");strong.textContent=model.name;
    const meta=document.createElement("small");meta.textContent=(model.floors===2?"2 andares":"Térrea")+" · "+(model.porch?"Com varanda":"Sem varanda");
    b.innerHTML=houseGraphic(id);b.append(strong,meta);
-   if(same){const current=document.createElement("small");current.className="hm-style-current";current.textContent="Estilo atual";b.append(current);}
-   tapSceneControl(b,()=>{if(busy)return;selectedModel=id;status.textContent=same?"Este já é o estilo da sua casa.":model.description;refresh();});
-   grid.append(b);return {id,b,same};
+   if(same){const current=document.createElement("small");current.className="hm-style-current";current.textContent=" • Atual";meta.append(current);}
+   tapSceneControl(b,()=>{if(busy)return;selectedModel=id;status.textContent=same?"Este já é o estilo da sua casa.":model.name+" · "+model.description;refresh();});
+   catalog.add(id,b);return {id,b,same};
  });
  function refresh(){
    const isCurrent=selectedModel!==null&&homeArtIndex(selectedModel)===oldArt;
    for(const {id,b,same} of cards){b.disabled=busy;b.setAttribute("aria-pressed",String(selectedModel===null?same:id===selectedModel));}
-   apply.disabled=busy||selectedModel===null||isCurrent;back.disabled=busy;
+   apply.disabled=busy||selectedModel===null||isCurrent;back.disabled=busy;catalog.lock(busy);
  }
  tapSceneControl(back,()=>{if(!busy)showOwnedHome(i);});
  tapSceneControl(apply,async()=>{
@@ -2688,7 +2709,8 @@ function showOwnedHomeStyle(i){
        "Não foi possível confirmar a troca. Confira a conexão e abra o terreno de novo.";
    }finally{busy=false;refresh();}
  });
- row.append(back,apply);plotDialog.append(title,summary,grid,status,row);plotDialog.scrollTop=0;refresh();
+ const header=document.createElement("header");header.className="hm-catalog-heading";header.append(title,summary);
+ row.append(status,back,apply);plotDialog.append(header,catalog.tabs,catalog.grid,row);plotDialog.scrollTop=0;refresh();
  if(!plotDialog.open)plotDialog.showModal();
 }
 function showOwnedHome(i,success=""){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid||cwIsPlotAvailable(rec))return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 "+cwPlotTitle(rec);plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);const subtitle=document.createElement("p");subtitle.textContent=modelInfo(rec.model).name+" · "+modelInfo(rec.model).description;plotDialog.append(art,subtitle);if(success){const note=document.createElement("p");note.className="hm-style-summary";note.setAttribute("role","status");note.textContent=success;plotDialog.append(note);}const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";tapSceneControl(enter,()=>{plotDialog.close();enterPrivateHome(i);});const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";tapSceneControl(release,async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração e o estoque da cozinha serão perdidos. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}const storagePlace=leaseLayoutKey(rec,i);localStorage.removeItem("celine-layout-v1-"+uid+"-"+storagePlace);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+storagePlace),null),set(ref(db,"users/"+uid+"/kitchenStock/"+storagePlace),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}});const close=document.createElement("button");close.textContent="Voltar";tapSceneControl(close,()=>plotDialog.close());const actions=document.createElement("div");actions.className="cw-home-actions";const restyle=document.createElement("button");restyle.type="button";restyle.className="hm-restyle-btn";restyle.textContent="Trocar estilo";tapSceneControl(restyle,()=>showOwnedHomeStyle(i));actions.append(enter,restyle,release,close);plotDialog.append(actions);if(!plotDialog.open)plotDialog.showModal();}

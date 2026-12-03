@@ -1,3 +1,4 @@
+import {extraHomeInteriors} from "./house-expansion.mjs?v=214";
 const svg=(vb,art)=>`<svg viewBox="${vb}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${art}</svg>`;
 const floral=svg("0 0 120 86",`<path d="M15 17h90v56H15z" fill="#f1c5a3" stroke="#ab7e73" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="23" width="76" height="44" rx="6" fill="#fff0d4"/><g fill="#dc9cb9" stroke="#a87793" stroke-width="1.5"><path d="M62 47q-20-4-13-14 8-9 13 3 7-12 14-3 7 10-14 14Z"/><path d="M38 54q-13-2-9-8 4-6 8 0 5-6 10 0 4 6-9 8Z"/></g><path d="M63 46v15m0-5q13-13 20-7-4 8-20 7m-25-3v8" fill="none" stroke="#82a388" stroke-width="2.8" stroke-linecap="round"/>`);
 const lodge=svg("0 0 120 114",`<path d="M21 37h78v68H21Z" fill="#d6ae91" stroke="#886a61" stroke-width="3"/><path d="M9 29h102v12H9z" fill="#bf8b70" stroke="#95695e" stroke-width="3" stroke-linejoin="round"/><path d="M41 100V73a19 19 0 0 1 38 0v27Z" fill="#8a6e70"/><path d="M43 93h34m-32-7 29 6" stroke="#b98d75" stroke-width="5" stroke-linecap="round"/><path d="M53 84q-6-7 5-20-1 8 4 10 5-3 5-7 9 14 1 17Z" fill="#ffce7e" stroke="#cf8961" stroke-width="2"/><path d="M17 103h86v7H17z" fill="#bb8c74" stroke="#8d6a5c" stroke-width="2"/><path d="M26 49h15m-15 10h11m46-9h11m-8 13h8" stroke="#ead0ac" stroke-width="2.7" stroke-linecap="round"/>`);
@@ -6,6 +7,11 @@ const coral=svg("0 0 125 118",`<path d="M61 58V31q0-12 10-12t10 12v21h6V41q0-8 7
 const gallery=svg("0 0 122 92",`<rect x="20" y="4" width="82" height="81" rx="11" fill="#c9abd2" stroke="#9d7caa" stroke-width="3"/><rect x="27" y="11" width="68" height="67" rx="6" fill="#fff2d7"/><circle cx="60" cy="37" r="13" fill="#edb983"/><path d="M30 68 52 42l17 21 12-16 12 21z" fill="#a7bfad"/><path d="m34 70 16-11 15 11Z" fill="#dfabb4"/><path d="M73 25h12m-6-6v12" stroke="#d4add5" stroke-width="2.6" stroke-linecap="round"/>`);
 const art={jasmine:floral,forest:lodge,beach:coastal,aurora:gallery,coral,breeze:coastal};
 export function homeSignature(theme){
+ const extra=extraHomeInteriors[theme];
+ if(extra){
+  const {wall,floor,accent,edge,icon}=extra;
+  return `<div class="hm-signature hm-signature--expansion" aria-hidden="true">${svg("0 0 105 88",`<rect x="12" y="7" width="81" height="73" rx="13" fill="${accent}" stroke="${edge}" stroke-width="3"/><rect x="19" y="14" width="67" height="59" rx="8" fill="${wall}"/><circle cx="52.5" cy="43" r="22" fill="${floor}"/><text x="52.5" y="55" text-anchor="middle" font-size="33" font-family="system-ui">${icon}</text>`)}</div>`;
+ }
  return `<div class="hm-signature hm-signature--${theme}" aria-hidden="true">${art[theme]||floral}</div>`;
 }
 const stair=svg("0 0 136 134",`<path d="M7 123h121V25h-23v20H82v20H59v20H36v20H7Z" fill="#cf9e83" stroke="#9a716b" stroke-width="3" stroke-linejoin="round"/><path d="M8 103h27m0-20h24m0-20h24m0-20h23m0-20h22" fill="none" stroke="#f9d7ac" stroke-width="6" stroke-linecap="round"/><path d="M12 87 121 7M17 83v28m24-47v25m24-43v21m24-40v20m26-38v22" fill="none" stroke="#9d7782" stroke-width="3.5" stroke-linecap="round"/><path d="M12 87 121 7" fill="none" stroke="#e9bec3" stroke-width="6" stroke-linecap="round"/>`);

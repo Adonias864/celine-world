@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {maxHomeModelId} from '../assets/home-model-map.mjs';
 import {LIMIT} from '../assets/home-lease.mjs';
 
 export const ownerRestyleRule=oldOwner=>{
@@ -11,7 +12,7 @@ export function patchExistingHomeStyleRules(base){
  const oldOwner="data.child('owner').val()";
  const marker="("+oldOwner+" === auth.uid && newData.child('model').val() === data.child('model').val() && ";
  if(typeof current!=='string'||!current.includes("newData.child('owner').val() === auth.uid")||
-    !current.includes("newData.child('model').val() <= 9")||current.split(marker).length!==2)
+    ![9,maxHomeModelId].some(max=>current.includes("newData.child('model').val() <= "+max+" &&"))||current.split(marker).length!==2)
    throw Error('A estrutura das regras de terrenos não é a versão conhecida. Revise manualmente.');
  const restyle=ownerRestyleRule(oldOwner);
  if(!current.includes(restyle))slot['.write']=current.replace(marker,restyle+" || "+marker);

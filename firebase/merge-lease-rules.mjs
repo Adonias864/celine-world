@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {maxHomeModelId} from '../assets/home-model-map.mjs';
 import {LIMIT} from '../assets/home-lease.mjs';
 import {ownerRestyleRule} from './add-home-style-rule.mjs';
 
@@ -31,7 +32,7 @@ export function mergeLeaseRules(base){
  const renameOrRenew="("+oldOwner+" === auth.uid && newData.child('model').val() === data.child('model').val() && "+layoutSame+" && ("+sameActive+" || "+fresh+"))";
  const preserve="("+copied+".child('plot').val() === $slot && "+copied+".child('model').val() === data.child('model').val() && "+copied+".child('layoutKey').val() === "+effective("data","$slot")+")";
  const take="(("+fresh+") && newData.child('layoutKey').exists() && (!data.exists() || ("+expiry("data")+" && ("+oldOwner+" === auth.uid || "+preserve+"))))";
- const required="(newData.hasChildren(['owner','model','name']) && newData.child('owner').isString() && newData.child('model').isNumber() && newData.child('model').val() >= 0 && newData.child('model').val() <= 9 && newData.child('model').val() % 1 === 0 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40 && (!newData.child('layoutKey').exists() || (newData.child('layoutKey').isString() && newData.child('layoutKey').val().matches(/^lot[0-9]$/))))";
+ const required="(newData.hasChildren(['owner','model','name']) && newData.child('owner').isString() && newData.child('model').isNumber() && newData.child('model').val() >= 0 && newData.child('model').val() <= "+maxHomeModelId+" && newData.child('model').val() % 1 === 0 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40 && (!newData.child('layoutKey').exists() || (newData.child('layoutKey').isString() && newData.child('layoutKey').val().matches(/^lot[0-9]$/))))";
  const wildcard=Object.keys(plots).find(k=>k.startsWith('$'));
  const legacy=wildcard?plots[wildcard]:{};
  if(Object.keys(legacy).some(k=>!['.write','.validate','.read'].includes(k)))throw Error('Há validações por campo nos terrenos atuais. Mescle manualmente sem apagar essas validações.');
