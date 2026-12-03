@@ -1,5 +1,5 @@
 import {marketItemArt} from "./market.js?v=219";
-import {mealDuration,mealMotion,mix} from "./meal-motion.mjs?v=219";
+import {mealDuration,mealMotion,mix,mealArm,pickupEnd} from "./meal-motion.mjs?v=220";
 export {mealDuration};
 const xy=(a,b,p)=>({x:mix(a.x,b.x,p),y:mix(a.y,b.y,p)});
 const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,13 +51,18 @@ export function renderFoodEffect(host,token,actor,getMouth,{drink=false,source=n
     const angle=mediaReduce?0:data.tilt,radians=angle*Math.PI/180,dx=(tip[0]-grip[0])*scale,dy=(tip[1]-grip[1])*scale;
     const liftTo=at(mouth.x-(dx*Math.cos(radians)-dy*Math.sin(radians)),mouth.y-(dx*Math.sin(radians)+dy*Math.cos(radians)));
     const origin=typeof source==="function"?source():source;
-    const pickup=origin&&Math.hypot(origin.x-rest.x,origin.y-rest.y)<Math.max(60,stroke*7)?origin:rest;
-    const hand=t<245?xy(rest,pickup,data.reach):xy(t<700?pickup:rest,liftTo,data.grip);
-    const elbow=at(Math.max(rest.x,shoulder.x,hand.x)+stroke*.8,Math.max(shoulder.y,hand.y)+stroke*.7);
-    const d=`M${shoulder.x},${shoulder.y} Q${elbow.x},${elbow.y} ${hand.x},${hand.y}`;
+    const span=Math.hypot(rest.x-shoulder.x,rest.y-shoulder.y);
+    const upper=Math.max(6,span*.57),lower=Math.max(6,span*.56);
+    const nearby=origin&&Math.hypot(origin.x-rest.x,origin.y-rest.y)<Math.max(55,span*4);
+    const pickup=nearby?mealArm(shoulder,origin,upper,lower).hand:rest;
+    // During pickup the plate stays the starting point; only an out-of-reach portion
+    // glides a little closer. The joint lengths do not change between phases.
+    const desired=t<pickupEnd?xy(rest,pickup,data.reach):xy(t<1150?pickup:rest,liftTo,data.grip);
+    const {hand,elbow}=mealArm(shoulder,desired,upper,lower);
+    const d=`M${shoulder.x},${shoulder.y} L${elbow.x},${elbow.y} L${hand.x},${hand.y}`;
     paths.forEach((p,i)=>{p.setAttribute("d",d);p.setAttribute("stroke-width",String(stroke+(1-i)*2));});
     fingers.setAttribute("cx",hand.x);fingers.setAttribute("cy",hand.y);fingers.setAttribute("r",stroke*.56);
-    const propPos=t<245?pickup:hand;
+    const propPos=t<pickupEnd&&nearby?xy(origin,pickup,data.pass):hand;
     prop.style.left=propPos.x+"px";prop.style.top=propPos.y+"px";
     prop.style.transformOrigin=`${grip[0]/48*100}% ${grip[1]/44*100}%`;
     prop.style.transform=`translate(${-grip[0]/48*100}%,${-grip[1]/44*100}%) rotate(${angle}deg) scale(${scale})`;

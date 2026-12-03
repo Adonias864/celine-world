@@ -3,7 +3,7 @@ import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=209";
 import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=219";
-import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=219";
+import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=220";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=219";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=211";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
@@ -1346,7 +1346,8 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    reconcile();tell("Lugar "+seat+" da mesa. Toque numa porção para comer.");
    return true;
  }
- chairButtons.forEach(chair=>chair.onclick=()=>chooseSeat(chair));
+ let ignoreChairClickUntil=0;
+ chairButtons.forEach(chair=>chair.onclick=()=>{if(performance.now()>=ignoreChairClickUntil)chooseSeat(chair);});
  function shareTable(){
    const tableData={};
    for(const slot of kitchenTableSlots)if(stock.table?.[slot])tableData[slot]={id:stock.table[slot],ticket:kitchenServingTicket(stock,slot)};
@@ -1410,24 +1411,27 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
      const button=document.createElement("button");button.type="button";button.className="home-dining-food";button.dataset.serving=slot;
      button.setAttribute("aria-label",(edibleItems.get(token)==="drink"?"Beber ":"Comer ")+label+" da mesa");
      button.innerHTML=marketItemArt(token);cell.append(button);
-     let start=null,ghost=null;
+     let start=null,ghost=null,dragged=false;
      const clear=()=>{ghost?.remove();ghost=null;button.style.opacity="";};
      tableReleases.push(dragPointer(button,{
-       start:e=>{if(busy||(!allowed()&&!visitActive()))return false;start={x:e.clientX,y:e.clientY};},
+       start:e=>{if(busy||(!allowed()&&!visitActive()))return false;dragged=false;start={x:e.clientX,y:e.clientY};},
        move:e=>{
          if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<5&&!ghost)return;
          if(!ghost){ghost=document.createElement("div");ghost.className="home-dining-ghost";ghost.innerHTML=marketItemArt(token);immersiveWorld.append(ghost);button.style.opacity=".35";}
          ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";
        },
        end:e=>{
-         const moved=Math.hypot(e.clientX-start.x,e.clientY-start.y)>=5;clear();
-         if(!moved){eatFromTable(slot,id,ticket);return;}
+         dragged=Math.hypot(e.clientX-start.x,e.clientY-start.y)>=5;clear();
+         if(!dragged)return;
+         ignoreChairClickUntil=performance.now()+220;
          const actor=foodTarget(scene,token,e.clientX,e.clientY);
          if(actor?.hasAttribute("data-character-index"))eatFromTable(slot,id,ticket,actor);
        },
        cancel:clear
      }));
-     button.addEventListener("click",e=>{if(e.detail===0)eatFromTable(slot,id,ticket);});
+     // For a tap, wait for click so the native event cannot land on a chair
+     // behind the just-removed serving.
+     button.addEventListener("click",e=>{if(e.detail===0||!dragged)eatFromTable(slot,id,ticket);});
      return cell;
    }));
  }
