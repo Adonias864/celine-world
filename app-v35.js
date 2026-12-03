@@ -12,8 +12,8 @@ import {petFacade,petRoom,setupPetShop} from "./assets/petshop.js?v=202";
 import {leaseStatus,restorationSource,claimUpdate,layoutKey as leaseLayoutKey,leasePath} from "./assets/home-lease.mjs?v=199";
 import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
-import {wardrobe,wardrobeReady,wardrobeForSex} from './assets/wardrobe.js?v=197';
-import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=218";
+import {wardrobe,wardrobeReady,wardrobeForSex,chosenVariant} from './assets/wardrobe.js?v=233';
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=233";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -96,7 +96,7 @@ function selectCharacter(index){
 const wardrobePanel=document.createElement("section");
 wardrobePanel.className="custom-group";wardrobePanel.id="modular-wardrobe";wardrobePanel.style.cssText="padding:12px;border:1px solid #efdde9;border-radius:14px;max-height:320px;overflow:auto";
 $("outfit-options").parentElement.after(wardrobePanel);
-const cwClothingGroups=[["Camisas",["camisa"]],["Calças",["calca_cintura","calca_perna_esquerda","calca_perna_direita"]],["Sapatos",["sapato_esquerdo","sapato_direito"]],["Cabelo",["cabelo_tras","cabelo_frente"]],["Acessórios",["flor"]],["Vestidos",["vestido"]],["Saias",["saia"]],["Luvas",["luva_esquerdo","luva_direito"]]];
+const cwClothingGroups=[["Camisas",["camisa"]],["Calças",["calca_cintura","calca_perna_esquerda","calca_perna_direita"]],["Sapatos",["sapato_esquerdo","sapato_direito"]],["Cabelo",["cabelo_tras","cabelo_frente"]],["Acessórios",["flor"]],["Vestidos",["vestido"]],["Saias",["saia"]],["Luvas",["luva_esquerdo","luva_direito"]],["Chapéus",["chapeu"]]];
 function cwGroupOptions(c,keys){
   const catalog=wardrobe.filter(v=>wardrobeForSex(v,c.sex));
   return [...new Set(catalog.filter(v=>v.part===keys[0]).map(v=>v.name))]
@@ -144,9 +144,14 @@ function preserveStudioHair(target){
   }
   return target;
 }
-const cwOutfitKinds={Camisas:"shirts",Vestidos:"dresses",Saias:"skirts",Calças:"pants",Sapatos:"shoes",Luvas:"gloves",Acessórios:"accessories"};
+const cwOutfitKinds={Camisas:"shirts",Vestidos:"dresses",Saias:"skirts",Calças:"pants",Sapatos:"shoes",Luvas:"gloves",Chapéus:"hats",Acessórios:"accessories"};
 const cwAtelierGroups=Object.keys(cwOutfitKinds).map(title=>cwClothingGroups.find(([name])=>name===title));
-const cwEmptyPiece={dresses:"Sem vestido",skirts:"Sem saia",gloves:"Sem luvas",accessories:"Flor original"};
+const cwHatKeys=["chapeu"];
+const cwClassicHats=document.createElement("div");
+cwClassicHats.className="custom-group";
+cwClassicHats.innerHTML='<span class="field-label">Chapéus</span><div role="group" aria-label="Chapéus"></div>';
+wardrobePanel.before(cwClassicHats);
+const cwEmptyPiece={hats:"Sem chapéu",dresses:"Sem vestido",skirts:"Sem saia",gloves:"Sem luvas",accessories:"Flor original"};
 function cwPieceOptions(c,kind,parts){
   const pieces=cwGroupOptions(c,parts).map(v=>[v,v]);
   if(!pieces.length)return [];
@@ -170,7 +175,7 @@ function cwVisualPicker(root,kind,options,active,variant,onPick){
     const cards=options.map(([value,label])=>{
       const b=document.createElement("button");b.type="button";b.className="cw-piece-card";b.title=label;b.setAttribute("aria-label",label);
       const image=document.createElement("canvas");image.width=144;image.height=kind==="models"?175:112;image.setAttribute("aria-hidden","true");b.append(image);
-      if(kind==="models"||(kind==="hair"&&root.classList.contains("salon-picks"))){const caption=document.createElement("span");caption.className="salon-hair-caption";caption.textContent=label;caption.setAttribute("aria-hidden","true");b.append(caption);}
+      if(kind==="models"||kind==="hats"||(kind==="hair"&&root.classList.contains("salon-picks"))){const caption=document.createElement("span");caption.className="salon-hair-caption";caption.textContent=label;caption.setAttribute("aria-hidden","true");b.append(caption);}
       b.addEventListener("click",()=>visualPickers.get(root)?.onPick(value));
       return {value,b,image};
     });
@@ -193,13 +198,13 @@ function cwSetHairLook(c,value){
 }
 function cwGuessMaleLook(c){
   return masculineLooks.find(({look})=>look.skin===c.skin&&look.hairColor===c.hairColor&&look.eyeStyle===c.eyeStyle&&look.hair===c.hair
-    &&Object.keys(c.wardrobe||{}).length===Object.keys(look.wardrobe).length
+    &&Object.keys(c.wardrobe||{}).filter(part=>part!=="chapeu").length===Object.keys(look.wardrobe).length
     &&Object.entries(look.wardrobe).every(([part,id])=>c.wardrobe?.[part]===id))?.key;
 }
 function cwApplyMaleLook(key){
   if(!creating)return;
   const preset=masculineLooks.find(p=>p.key===key);
-  if(preset){current={...current,...preset.look,wardrobe:{...preset.look.wardrobe}};fillEditor();}
+  if(preset){const hat=current.wardrobe?.chapeu;current={...current,...preset.look,wardrobe:{...preset.look.wardrobe,...(hat?{chapeu:hat}:{})}};fillEditor();}
 }
 function cwFitCatalog(look,sex){
   const fitted={...look,wardrobe:Object.fromEntries(Object.entries(look.wardrobe||{})
@@ -262,6 +267,10 @@ function cwRenderAtelier(){
   cwSyncStudioHair();
   const modular=current.model==="modular-v2";
   wardrobePanel.hidden=!modular;$("outfit-options").parentElement.hidden=modular;
+  cwClassicHats.hidden=modular;
+  if(!modular)cwVisualPicker(cwClassicHats.lastElementChild,"hats",cwPieceOptions(current,"hats",cwHatKeys),
+    cwGroupValue(current,cwHatKeys),v=>{const draft={...current};cwGroupPick(draft,cwHatKeys,v);return draft;},
+    v=>{cwGroupPick(current,cwHatKeys,v);updatePreview();});
   const models=$("cw-masculine-models"),showModels=creating&&modular&&current.sex==="M";
   models.parentElement.hidden=!showModels;
   if(showModels)cwVisualPicker(models,"models",masculineLooks.map(({key,label})=>[key,label]),cwGuessMaleLook(current),
@@ -368,7 +377,8 @@ function cwClassicRosterPortrait(host,character){
   const cloth=hex(palettes.outfit[character.outfit],palettes.outfit.Casual);
   const length=character.hair==="Curto"?56:80;
   const bun=character.hair==="Coque"?`<circle cx="57" cy="21" r="14" fill="${hair}" stroke="#635269" stroke-width="2"/>`:"";
-  host.innerHTML=`<svg aria-hidden="true" viewBox="0 0 110 138" focusable="false"><ellipse cx="55" cy="127" rx="37" ry="6" fill="#715c7c2b"/>
+  const hat=chosenVariant(character,"chapeu");
+  host.innerHTML=`<svg aria-hidden="true" viewBox="0 -8 110 146" focusable="false"><ellipse cx="55" cy="127" rx="37" ry="6" fill="#715c7c2b"/>
   <path d="M40 106v15m29-15v15" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
   <path d="M33 121q8-6 14 0m16 0q8-6 14 0" stroke="#75648d" stroke-width="7" stroke-linecap="round"/>
   <path d="m38 89-12 13m47-13 11 13" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
@@ -377,7 +387,8 @@ function cwClassicRosterPortrait(host,character){
   <path d="M23 59q15-4 29-20 14 16 35 16v10q0 24-32 24T23 65Z" fill="${skin}" stroke="#a47a78" stroke-width="1.8"/>
   <path d="M41 63h.1m28 0h.1" stroke="#574359" stroke-width="5.7" stroke-linecap="round"/>
   <ellipse cx="33" cy="72" rx="5" ry="2.8" fill="#e18f9a"/><ellipse cx="77" cy="72" rx="5" ry="2.8" fill="#e18f9a"/>
-  <path d="M50 73q5 6 10 0" fill="none" stroke="#9b6477" stroke-width="2" stroke-linecap="round"/></svg>`;
+  <path d="M50 73q5 6 10 0" fill="none" stroke="#9b6477" stroke-width="2" stroke-linecap="round"/>
+  ${hat?`<image href="${hat.image}" x="7" y="-6" width="96" height="51"/>`:""}</svg>`;
 }
 function renderSlots(){
   const root=$("character-slots");root.innerHTML="";
@@ -1262,10 +1273,10 @@ function openRoomWardrobe(actor,place){
  const modular=character.model==="modular-v2",classicPieces=Object.keys(palettes.outfit).map(name=>[name,name]);
  let active=modular?"Camisas":"Conjuntos",dirty=false,busy=false;
  function paintPreview(){applyWorldCharacter(draft,model);}
- function groups(){return modular?cwAtelierGroups.filter(([title,keys])=>cwPieceOptions(draft,cwOutfitKinds[title],keys).length):[["Conjuntos",[]]];}
+ function groups(){return modular?cwAtelierGroups.filter(([title,keys])=>cwPieceOptions(draft,cwOutfitKinds[title],keys).length):[["Conjuntos",[]],["Chapéus",cwHatKeys]];}
  function changePiece(value,kind,keys,label){
    if(busy)return;
-   if(!modular)draft.outfit=value;
+   if(kind==="classic")draft.outfit=value;
    else cwGroupPick(draft,keys,value);
    dirty=true;save.disabled=false;paintPreview();
    for(const card of grid.children)card.setAttribute("aria-pressed",String(card.dataset.lookValue===value));
@@ -1285,15 +1296,15 @@ function openRoomWardrobe(actor,place){
      return button;
    }));
    const keys=available.find(([group])=>group===active)?.[1]||[];
-   const kind=!modular?"classic":cwOutfitKinds[active];
-   const options=!modular?classicPieces:cwPieceOptions(draft,kind,keys);
-   const picked=!modular?draft.outfit:cwGroupValue(draft,keys);
+   const kind=active==="Conjuntos"?"classic":cwOutfitKinds[active];
+   const options=kind==="classic"?classicPieces:cwPieceOptions(draft,kind,keys);
+   const picked=kind==="classic"?draft.outfit:cwGroupValue(draft,keys);
    grid.replaceChildren(...options.map(([value,label])=>{
      const card=document.createElement("button");card.type="button";card.className="cw-look-card";
      card.dataset.lookValue=value;card.setAttribute("aria-label",label);card.setAttribute("aria-pressed",String(picked===value));card.disabled=busy;
      const art=document.createElement("span");art.className="cw-look-piece";art.setAttribute("aria-hidden","true");
      if(kind==="classic")art.innerHTML=classicWardrobeArt(value);
-     else if(!value&&["dresses","skirts","gloves"].includes(kind))art.innerHTML=emptyWardrobeArt;
+     else if(!value&&["dresses","skirts","gloves","hats"].includes(kind))art.innerHTML=emptyWardrobeArt;
      else{
        const canvas=document.createElement("canvas");canvas.width=144;canvas.height=112;art.append(canvas);
        const look={...draft,wardrobe:{...draft.wardrobe}};
@@ -1319,6 +1330,10 @@ function openRoomWardrobe(actor,place){
    if(busy||!dirty||!characters[index])return;
    const previous=characters[index],uid=currentUser?.uid;
    const next=modular?preserveSalonHair({...previous,wardrobe:{...draft.wardrobe}},previous):{...previous,outfit:draft.outfit};
+   if(!modular&&draft.wardrobe.chapeu!==previous.wardrobe?.chapeu){
+     next.wardrobe={...previous.wardrobe};
+     if(draft.wardrobe.chapeu)next.wardrobe.chapeu=draft.wardrobe.chapeu;else delete next.wardrobe.chapeu;
+   }
    busy=true;save.disabled=true;
    for(const button of [...tabs.children,...grid.children])button.disabled=true;
    message.textContent="Salvando o visual…";
@@ -1332,8 +1347,9 @@ function openRoomWardrobe(actor,place){
      console.warn("Guarda-roupa: não foi possível salvar",error);
      clearTimeout(wait);busy=false;
      if(currentUser?.uid!==uid||characters[index]!==next)return;
-     const field=modular?"wardrobe":"outfit";
-     if(Object.hasOwn(previous,field))next[field]=previous[field];else delete next[field];
+     for(const field of modular?["wardrobe"]:["outfit","wardrobe"]){
+       if(Object.hasOwn(previous,field))next[field]=previous[field];else delete next[field];
+     }
      const errorText="Não foi possível salvar o visual. Tente novamente.";
      if(roomWardrobeDialog===dialog){
        save.disabled=false;message.textContent=errorText;

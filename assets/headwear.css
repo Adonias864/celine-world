@@ -1,0 +1,12 @@
+/* Legacy CSS avatars use the same illustrated headwear as the modular canvas. */
+.cw-classic-hat {
+ position:absolute;display:block;top:0;left:50%;width:115%;height:auto;
+ max-width:none;transform:translate(-50%,-52%);pointer-events:none;
+}
+.avatar-preview .cw-classic-hat {transform:translate(-50%,-49%);}
+.cw-actor-bathing .cw-classic-hat {display:none;}
+#studio-screen .cw-piece-card .salon-hair-caption {
+ display:block;padding:0 2px 3px;color:#685079;font-size:10px;font-weight:850;line-height:1.2;
+}
+/* Keep the ears and pompom inside the illustrated editor frame. */
+#studio-screen .avatar-preview.cw-modular.cw-has-hat > .cw-modular-canvas {height:100%;}
