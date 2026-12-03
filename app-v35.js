@@ -1,5 +1,5 @@
-import {houseCutaway} from "./assets/house-cutaway.js?v=207";
-import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=207";
+import {houseCutaway,houseInteriorDoor} from "./assets/house-cutaway.js?v=208";
+import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=208";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=204";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=204";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
@@ -1392,7 +1392,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     if(!scene.querySelector(".room-bed"))scene.insertAdjacentHTML("beforeend",'<div class="room-bed"><div class="bed-pillow"></div><div class="bed-blanket"></div></div>');
     if(!scene.querySelector(".room-sofa"))scene.insertAdjacentHTML("beforeend",'<div class="room-sofa sofa-green"><i></i><b></b></div>');
   }
-  if(isHouse)scene.insertAdjacentHTML("beforeend",'<div class="cw-hygiene-entry"><button type="button" class="cw-bath-door" aria-label="Abrir banheiro"><span></span><i></i></button><small>Banheiro</small></div>');
+  if(isHouse)scene.insertAdjacentHTML("beforeend",`<div class="cw-hygiene-entry"><button type="button" class="cw-bath-door" aria-label="Abrir banheiro">${houseInteriorDoor("bath","BANHEIRO")}</button></div>`);
   scene._syncTableLamp=null;
   const tableLamp=scene.querySelector(".luna-table-lamp");
   if(tableLamp){
@@ -1456,6 +1456,13 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const highlightRoomExit=(actor,e)=>{if(roomExitMat)scene.classList.toggle(exitReadyClass,roomExitHit(actor,e));};
   const clearRoomExit=()=>{if(roomExitMat)scene.classList.remove(exitReadyClass);};
   const exitActor=(actor,e)=>{const ar=actor.getBoundingClientRect(),dr=exitDoor.getBoundingClientRect();if(roomExitMat?!roomExitHit(actor,e):!hit(e.clientX,e.clientY,dr)&&!hit(ar.left+ar.width/2,ar.bottom-12,dr))return false;const idx=Number(actor.dataset.characterIndex);if(!characters[idx])return false;delete characters[idx].location;roomActors.delete(idx);actor.style.display="none";if(actor!==avatar)actor.remove();activeActor=roomActors.values().next().value||avatar;saveCharacters().catch(console.error);refreshStreetActors();closePlace();const outside=sky.querySelector('.world-player[data-character-index="'+idx+'"]');const building=buildings.find(([,p])=>p===place);const venue=privateHome?plotLayer.querySelector('[data-lot="'+place.slice(3)+'"]'):building&&document.querySelector(building[0]);if(outside&&venue){standCityActor(outside);const door=venue.querySelector(".house-door,.shop-door,.extra-door,.cw-school-entry")||venue;const r=door.getBoundingClientRect(),b=sky.getBoundingClientRect(),road=sky.querySelector(".road").getBoundingClientRect();const x=clamp(r.left-b.left+r.width*.5-outside.offsetWidth/2,0,sky.clientWidth-outside.offsetWidth);outside.style.transition="none";outside.style.left=x+"px";outside.style.bottom=Math.max(0,b.bottom-(road.top+road.height*.45))+"px";void outside.offsetWidth;outside.style.removeProperty("transition");if(idx===0)worldX=x;$("world-character").value=String(idx);$("world-viewport").scrollLeft=Math.max(0,x-$("world-viewport").clientWidth*.5);syncCityPets();}return true;};
+  if(isHouse){
+    exitDoor.innerHTML=houseInteriorDoor("street","RUA");
+    exitDoor.setAttribute("role","button");exitDoor.tabIndex=0;exitDoor.setAttribute("aria-label","Sair da casa para a rua");
+    const leave=()=>{const r=exitDoor.getBoundingClientRect();if(!exitActor(activeActor,{clientX:r.left+r.width/2,clientY:r.top+r.height/2}))closePlace();};
+    tapSceneControl(exitDoor,leave);
+    exitDoor.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();leave();}});
+  }
   if(place==="salon")exitDoor.innerHTML=salonDoor;
   if(place==="market")exitDoor.innerHTML=marketDoor;
   if(roomExitMat){
@@ -1800,7 +1807,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       }
     };
     const oldDispose=scene._disposeRoom;scene._disposeRoom=()=>{closeBath();oldDispose?.();};
-    bathEntry.addEventListener("click",()=>{
+    tapSceneControl(bathEntry,()=>{
       if(bath)return;
       stopRoomWalk();closeEmotionMenu();bathActor=activeActor;
       previous={style:bathActor.style.cssText,className:bathActor.className,emotion:bathActor.dataset.emotion||"neutral"};
@@ -1814,7 +1821,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       const moveActor=x=>bathActor.style.setProperty("left",Math.max(5,Math.min(96,x))+"%","important");
       let bathDrag=null,bathPan=null;
       bath.addEventListener("pointerdown",e=>{
-        if(bathDrag||e.target.closest(".cw-bath-actions"))return;
+        if(bathDrag||e.target.closest(".cw-bath-actions,.cw-bath-exit"))return;
         const p=bathActor.getBoundingClientRect();
         const onActor=e.clientX>=p.left&&e.clientX<=p.right&&e.clientY>=p.top&&e.clientY<=p.bottom;
         if(!onActor&&e.target.closest("button"))return;if(!onActor){bathPan={id:e.pointerId,x:e.clientX,scroll:bathViewport.scrollLeft};bath.setPointerCapture(e.pointerId);e.preventDefault();return;}
@@ -1854,7 +1861,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
         }
         bathTimer=setTimeout(()=>{stopHygiene();feedback(type==="shower"?"Banho terminado!":type==="brush"?"Dentinhos limpos!":"Cabelo arrumadinho!");},type==="shower"?4500:3000);
       };
-      bath.querySelector(".cw-bath-exit").onclick=closeBath;bath.querySelector(".cw-bath-toilet").onclick=()=>action("toilet");
+      const bathExit=bath.querySelector(".cw-bath-exit");bathExit.innerHTML=houseInteriorDoor("room","CASA");bathExit.setAttribute("aria-label","Voltar para dentro da casa");tapSceneControl(bathExit,closeBath);bath.querySelector(".cw-bath-toilet").onclick=()=>action("toilet");
       bath.querySelector(".cw-bath-sink").onclick=()=>action("brush");
       bath.querySelector(".cw-bath-shower").onclick=()=>action("shower");
       bath.querySelectorAll("[data-hygiene]").forEach(b=>b.onclick=()=>action(b.dataset.hygiene));

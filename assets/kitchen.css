@@ -34,7 +34,6 @@
 .cut-bedroom-window::before,.cut-bedroom-window::after {content:"";position:absolute;background:#fff0d7;}
 .cut-bedroom-window::before {top:52%;left:0;right:0;height:3px;}
 .cut-bedroom-window::after {left:49%;top:0;bottom:0;width:3px;}
-.cut-sink {left:67.15%;width:6.2%;height:30%;bottom:31%;z-index:4;}
 .cut-cupboards {left:68%;width:11%;height:17%;top:20%;z-index:2;}
 .cut-end-post {left:79.6%;width:1%;top:14%;height:50%;border-inline:2px solid #b38373;background:#e2ba99;z-index:2;}
 .cut-runner {left:83%;width:10%;height:16%;bottom:21%;z-index:2}
@@ -88,3 +87,73 @@
 #world-screen #place-overlay:has(.cw-home-zoned) .place-heading>.cw-locate-self {position:fixed;left:7px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:91}
 #world-screen #place-overlay:has(.cw-home-zoned) #close-place {position:fixed;left:auto;right:7px;top:calc(env(safe-area-inset-top,0px) + 7px);z-index:91}
 #world-screen #place-overlay.cw-personal-home:has(.cw-home-zoned) .place-heading>div {position:fixed;z-index:91;top:calc(env(safe-area-inset-top,0px) + 6px)}
+
+/* Use the same measuring system for all three house interiors. Old props have
+   baked-in scaling elsewhere in the game; do not apply that a second time. */
+#world-screen .place-scene.cw-home-zoned {
+ --cut-door-h:clamp(104px,39dvh,163px);
+ --cut-door-w:calc(var(--cut-door-h) * .5125);
+ --cut-door-gap:clamp(18px,5dvh,27px);
+ --cut-entry-inset:3.7%;
+ --cut-window-h:clamp(53px,21dvh,91px);
+ --cut-contact:calc(100% - var(--cut-seam));
+}
+#world-screen .place-scene.cw-home-zoned > :is(.room-window,.room-bed,.room-sofa,.room-nightstand,.room-plant,.friend-desk,.toy-box,.garden-table,.garden-chair,.room-cat,.cat-bed,.room-cabinet,.luna-table-lamp) {scale:none;}
+#world-screen .cw-home-zoned>.room-window {left:32.6%;top:auto;bottom:calc(var(--cut-contact) + clamp(33px,13dvh,58px));width:calc(var(--cut-window-h) * 1.43);height:var(--cut-window-h);box-sizing:border-box;border:clamp(3px,1.35dvh,6px) solid #fff0d7;border-radius:13px 13px 5px 5px;box-shadow:0 0 0 2px #ba9580,0 4px 0 #c59d88;}
+#world-screen .cw-home-zoned>.room-window .cw-window-view {background:var(--cw-sky-base) url("sky/view-day.svg") center/100% 100% no-repeat;}
+#world-screen.cw-world-night .cw-home-zoned>.room-window .cw-window-view {background-image:url("sky/view-night.svg");}
+.cut-bedroom-window {left:7.9%;top:auto;bottom:calc(var(--cut-contact) + clamp(33px,13dvh,58px));width:calc(var(--cut-window-h) * 1.07);height:var(--cut-window-h);border-radius:28% 28% 10% 10% / 33% 33% 12% 12%;border-width:clamp(3px,1.35dvh,6px);}
+.cut-picture {left:45.8%;top:28%;width:4.9%;height:17%}
+.cut-shelf {left:16.2%;top:30%;width:7.3%;height:14%;}
+.cut-arch {height:54%;top:11.3%;}
+#world-screen .cw-home-zoned > .room-bed {left:4.3%;width:clamp(108px,41dvh,172px);height:clamp(48px,19dvh,82px);bottom:calc(var(--cut-contact) - 16%);border-radius:13px 13px 9px 9px;}
+#world-screen .cw-home-zoned > .room-bed::before {height:105%;left:-4px;width:12px;}
+#world-screen .cw-home-zoned > .room-sofa {left:31.2%;width:clamp(116px,43dvh,181px);height:clamp(48px,19dvh,82px);bottom:calc(var(--cut-contact) - 14%);}
+#world-screen .cw-home-zoned > .room-rug {left:29.7%;width:clamp(140px,53dvh,232px);height:clamp(25px,12dvh,54px);bottom:calc(var(--cut-contact) - 18%);}
+#world-screen .cw-home-zoned > .room-nightstand {left:18.6%;width:clamp(29px,10.5dvh,50px);height:clamp(38px,13dvh,57px);bottom:calc(var(--cut-contact) - 15%);}
+#world-screen .cw-home-zoned > .room-cabinet {left:20.1%;top:auto;bottom:calc(var(--cut-contact) - 2%);width:clamp(30px,10dvh,45px);height:clamp(55px,23dvh,105px);}
+#world-screen .cw-home-zoned > .room-plant {left:47.1%;bottom:calc(var(--cut-contact) - 1%);font-size:clamp(20px,8dvh,42px);}
+#world-screen .cw-home-zoned > .cat-bed {left:45.4%;bottom:calc(var(--cut-contact) - 13%);}
+#world-screen .cw-home-zoned > .room-cat {left:47%;bottom:calc(var(--cut-contact) - 7%);font-size:clamp(21px,8dvh,38px);}
+#world-screen .cw-home-zoned > .toy-box {left:46.5%;bottom:calc(var(--cut-contact) - 10%);}
+#world-screen .cw-home-zoned > .garden-table {left:71.9%;bottom:calc(var(--cut-contact) - 17%);max-width:8%;}
+#world-screen .cw-home-zoned > .garden-chair {left:74.5%;bottom:calc(var(--cut-contact) - 24%);}
+.cut-coffee-table {left:41.5%;bottom:calc(var(--cut-contact) - 16%);height:20%;width:clamp(53px,21dvh,108px);z-index:4;}
+.cut-runner {left:auto;right:var(--cut-entry-inset);width:calc(2 * var(--cut-door-w) + var(--cut-door-gap));height:11%;bottom:calc(var(--cut-contact) - 12%);}
+.cut-end-post {left:auto;right:calc(var(--cut-entry-inset) + 2 * var(--cut-door-w) + var(--cut-door-gap) + 1.2%);}
+.home-kitchen-units {left:54.2%;width:min(25%,calc(100% - 54.2% - var(--cut-entry-inset) - 2 * var(--cut-door-w) - var(--cut-door-gap) - 2.5%));bottom:calc(var(--cut-contact) - 3%);}
+.home-kitchen-units>.cut-sink {grid-column:3;align-self:end;pointer-events:none;}
+.home-kitchen-units>.cut-sink svg {display:block;width:100%;height:auto;}
+.cut-cupboards {left:67%;width:10.1%;}
+#world-screen .place-scene.cw-home-zoned > :is(.cw-street-door,.cw-hygiene-entry) {
+ top:auto!important;bottom:calc(var(--cut-contact) - 1px)!important;
+ width:var(--cut-door-w)!important;height:var(--cut-door-h)!important;
+ min-width:0;min-height:0;max-width:none;max-height:none;
+ background:none!important;border:0!important;border-radius:0;box-shadow:none;
+ box-sizing:border-box;scale:none;transform:none;cursor:pointer;pointer-events:auto;
+}
+#world-screen .place-scene.cw-home-zoned > .cw-hygiene-entry {right:var(--cut-entry-inset)!important;display:block}
+#world-screen .place-scene.cw-home-zoned > .cw-street-door {right:calc(var(--cut-entry-inset) + var(--cut-door-w) + var(--cut-door-gap))!important;}
+#world-screen .cw-home-zoned .cw-hygiene-entry .cw-bath-door,
+#world-screen .cw-home-zoned .cw-bathroom .cw-bath-exit {
+ display:block;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none;scale:none;overflow:visible;
+}
+#world-screen .cw-home-zoned .cw-bathroom .cw-bath-exit {
+ width:var(--cut-door-w)!important;height:var(--cut-door-h)!important;bottom:calc(30% - 1px)!important;max-height:none;min-height:0;min-width:0;
+}
+#world-screen .cw-home-zoned .cw-street-door::before,#world-screen .cw-home-zoned .cw-street-door::after,
+#world-screen .cw-home-zoned .cw-bath-door::before,#world-screen .cw-home-zoned .cw-bath-door::after,
+#world-screen .cw-home-zoned .cw-bath-exit::before,#world-screen .cw-home-zoned .cw-bath-exit::after {content:none}
+.cut-interior-door {height:100%;width:100%;display:block;pointer-events:none}
+.cut-door-glass {height:100%;width:100%;border-radius:50% 50% 7% 7% / 30% 30% 5% 5%;background:linear-gradient(128deg,transparent 29%,#f7fffa69 30% 39%,transparent 40%),linear-gradient(#e7f5ed,#9cc3bd);}
+.cut-door-glass--street {background:linear-gradient(128deg,transparent 29%,#f7fffa50 30% 39%,transparent 40%),url("sky/view-day.svg") 64% center/auto 100% no-repeat;}
+#world-screen.cw-world-night .cut-door-glass--street {background:linear-gradient(128deg,transparent 29%,#f7fffa3b 30% 39%,transparent 40%),url("sky/view-night.svg") 64% center/auto 100% no-repeat;}
+.cut-door-glass--bath {background:linear-gradient(128deg,#e8fff09a,transparent 69%),repeating-linear-gradient(90deg,#e9f6ed70 0 1px,transparent 1.5px 3.5px),#9dc5be;}
+#world-screen .place-scene.cw-home-zoned > .room-window {transform:none;}
+#world-screen .cw-home-zoned > .cw-trash-bin:not([style*="left:"]) {
+ left:52.4%;right:auto;bottom:calc(var(--cut-contact) - 9%);
+ width:clamp(26px,8.5dvh,40px);height:clamp(32px,11dvh,53px);
+}
+#world-screen .place-overlay:has(.cw-home-zoned) > .cw-decor-toggle {
+ top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:8px;right:auto;
+}

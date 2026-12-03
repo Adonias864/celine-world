@@ -1,3 +1,4 @@
+import {cutSink} from "./house-cutaway.js?v=208";
 import {marketName,marketItemArt} from "./market.js?v=204";
 const svg=(view,body)=>`<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
 const fridge=svg("0 0 94 144",`
@@ -40,6 +41,7 @@ export const kitchenScene=`
 <div class="home-kitchen-units">
  <button type="button" data-kitchen-unit="fridge" aria-label="Geladeira" title="Geladeira">${fridge}</button>
  <button type="button" data-kitchen-unit="stove" aria-label="Fogão" title="Fogão" aria-pressed="false">${stove}</button>
+ <div class="cut-sink" aria-hidden="true">${cutSink}</div>
  <button type="button" data-kitchen-unit="pantry" aria-label="Despensa" title="Despensa">${pantry}</button>
 </div>`;
 export const kitchenCatalog={

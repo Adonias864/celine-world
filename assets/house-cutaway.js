@@ -32,7 +32,7 @@ const picture=svg("0 0 74 85",`
 <path d="M37 59V33m0 16q-14 0-13-13 12 0 13 10m0 4q12 0 14-10-12-1-14 9" fill="none" stroke="#74a292" stroke-width="3" stroke-linecap="round"/>
 <path d="M37 40C24 34 24 25 31 25q4 0 6 5 5-10 10-3 3 6-10 13Z" fill="#dfa2b7"/>
 `);
-const sink=svg("0 0 121 117",`
+export const cutSink=svg("0 0 121 117",`
 <path d="M10 49h101v58q0 5-5 5H15q-5 0-5-5z" fill="#b0cab3" stroke="#7eaa9c" stroke-width="2.7"/>
 <path d="M18 61h40v41H18zm46 0h39v41H64z" fill="#cddfc3" stroke="#93b59f" stroke-width="2"/>
 <path d="M49 77v9m24-9v9" stroke="#688f88" stroke-width="3" stroke-linecap="round"/>
@@ -66,6 +66,23 @@ export const houseCutaway=`
  <div class="cut-pendant at-bed">${pendant}</div><div class="cut-pendant at-sofa">${pendant}</div><div class="cut-pendant at-stove">${pendant}</div>
  <div class="cut-arch at-bed">${arch}</div><div class="cut-arch at-kitchen">${arch}</div><div class="cut-end-post"></div>
  <div class="cut-shelf">${deskShelf}</div><div class="cut-picture">${picture}</div>
- <div class="cut-bedroom-window"></div><div class="cut-cupboards">${cupboards}</div><div class="cut-sink">${sink.replace("<svg","<svg preserveAspectRatio='xMidYMax meet'")}</div>
+ <div class="cut-bedroom-window"></div><div class="cut-cupboards">${cupboards}</div>
  <div class="cut-runner">${runner}</div><div class="cut-coffee-table">${livingTable}</div>
 </div>`;
+
+/* Same cabinetmaker/frame for all interior thresholds, with the glazing
+   changed according to what the doorway actually opens onto. */
+export const houseInteriorDoor=(kind,sign)=>svg("0 0 82 160",`
+<path d="M4 158V34Q4 6 41 3q37 3 37 31v124Z" fill="#ecc4a0" stroke="#ae816f" stroke-width="3"/>
+<path d="M11 154V34q0-23 30-24 30 1 30 24v120Z" fill="${kind==="bath"?"#aacbc0":"#a0b9c1"}" stroke="#859a98" stroke-width="2.7"/>
+<path d="M16 151V35q0-19 25-20 25 1 25 20v116Z" fill="${kind==="bath"?"#c9e3d9":"#bfd4d7"}" stroke="#e4eee0" stroke-width="1.7"/>
+<foreignObject x="20" y="20" width="42" height="65"><div class="cut-door-glass cut-door-glass--${kind}" xmlns="http://www.w3.org/1999/xhtml"></div></foreignObject>
+<path d="M20 81V39q0-18 21-19 21 1 21 19v42Z" fill="none" stroke="#7f9d9d" stroke-width="2"/>
+<path d="M41 21v59m-20-31h40" fill="none" stroke="#f3f1d9" stroke-width="1.9" opacity=".85"/>
+<rect x="19" y="85" width="44" height="13" rx="4" fill="#fff1cd" stroke="#bda184" stroke-width="1.4"/>
+<text x="41" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7.3" font-weight="900" fill="#585f57">${sign}</text>
+<rect x="22" y="110" width="38" height="32" rx="5" fill="${kind==="bath"?"#bbd8ce":"#adcacc"}" stroke="#97b6b1" stroke-width="1.5"/>
+<path d="M25 115h31" stroke="#e7e9d8" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="64" cy="102" r="4.1" fill="#f6d797" stroke="#ad8b66" stroke-width="1.3"/>
+<path d="M1 154h80v5H1z" fill="#b98878"/><path d="M5 154h72" stroke="#f2d3b0" stroke-width="1.5" stroke-linecap="round"/>
+`,"cut-interior-door");
