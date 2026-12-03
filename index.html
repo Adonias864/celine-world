@@ -92,6 +92,7 @@
 #world-screen .cw-home-nameplate{position:absolute;left:50%;top:-28px;transform:translateX(-50%);max-width:155px;padding:4px 9px;border:2px solid #fffaf0;border-radius:9px;background:#fff0d1;color:#6f4f75;box-shadow:0 2px #986b8063;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 11px/1.2 system-ui;z-index:5;pointer-events:none}
 #world-screen #place-overlay.cw-personal-home .place-heading>div{display:block;position:absolute;top:7px;left:50%;transform:translateX(-50%);max-width:38%;box-sizing:border-box;padding:4px 12px;border:1px solid #fffaf1;border-radius:14px;background:#fff8e9f2;color:#634e76;box-shadow:0 2px 0 #735a7825;pointer-events:none}
 #world-screen #place-overlay.cw-personal-home #place-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:800 clamp(11px,2vw,16px)/1.35 system-ui}
+#cw-lease-notice{background:#fff0c8;color:#62471f;border:1px solid #e7c980;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:700}
 </style>
   <link rel="stylesheet" href="assets/school.css?v=192">
   <link rel="stylesheet" href="assets/sky/sky.css?v=193">
@@ -127,6 +128,7 @@
         </div>
         <div class="studio-layout">
           <aside class="character-list-panel">
+            <p id="cw-lease-notice" role="status" hidden></p>
             <div id="character-slots" class="character-slots"></div>
             <p class="small-note">Toque na estrela para escolher o personagem que dá nome à sua casa. Você pode criar até 5 personagens.</p>
           </aside>
@@ -291,6 +293,6 @@
   }).observe(studio, {attributes:true,attributeFilter:["class"]});
 })();
 </script>
-  <script type="module" src="app-v35.js?v=198"></script>
+  <script type="module" src="app-v35.js?v=199"></script>
 </body>
 </html>

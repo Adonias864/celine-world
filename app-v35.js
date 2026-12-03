@@ -1,3 +1,4 @@
+import {leaseStatus,restorationSource,claimUpdate,layoutKey as leaseLayoutKey,leasePath} from "./assets/home-lease.mjs?v=199";
 import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
 import {wardrobe,wardrobeReady,wardrobeForSex} from './assets/wardrobe.js?v=197';
@@ -5,7 +6,7 @@ import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
-let onAuthStateChanged, signOut, getDatabase, ref, get, set, onValue, onDisconnect, serverTimestamp, runTransaction;
+let onAuthStateChanged, signOut, getDatabase, ref, get, set, update, onValue, onDisconnect, serverTimestamp, runTransaction;
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "celine-world-demo-v1";
@@ -62,6 +63,7 @@ async function loadCloudCharacters(user){
   characters=normalizeCharacters(snapshot.val());
   $("save-status").textContent="● Conta conectada";
   showStudio();
+  cwLoadLeaseSettings(user.uid).catch(console.error);
 }
 function showStudio(){
   $("welcome-screen").classList.add("hidden"); $("studio-screen").classList.remove("hidden");
@@ -404,7 +406,7 @@ async function initializeFirebase(){
     ({initializeApp}=appSdk);
     ({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,
       signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}=authSdk);
-    ({getDatabase,ref,get,set,onValue,onDisconnect,serverTimestamp,runTransaction}=databaseSdk);
+    ({getDatabase,ref,get,set,update,onValue,onDisconnect,serverTimestamp,runTransaction}=databaseSdk);
     const {firebaseConfig}=await import("./firebase-config.js");
     if(!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey==="SUA_API_KEY")throw new Error("Firebase config ainda não preenchida");
     const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);firebaseReady=true;
@@ -415,6 +417,7 @@ async function initializeFirebase(){
         try{await loadCloudCharacters(user);$("auth-dialog").close();}
         catch(error){console.error(error);message("Login concluído, mas não foi possível carregar os personagens. Confira as regras do Realtime Database.");}
       }else{
+        cwResetLeaseSettings();
         $("save-status").textContent=demoMode?"● Modo demonstração":"● Não conectado";
         if(!demoMode){characters=[];showWelcome();}
       }
@@ -1029,7 +1032,7 @@ function openRoomWardrobe(actor,place){
  dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
  body.append(preview,choices);actions.append(cancel,save);dialog.append(title,hint,body,message,actions);immersiveWorld.append(dialog);dialog.showModal();render();wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog)render();});
 }
-function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lot[0-9]$/.test(place);const visiting=privateHome&&residentialPlots[Number(place.slice(3))]?.owner!==currentUser?.uid;if(privateHome&&(!onlineSession||(visiting&&(!cwVisit||cwVisit.place!==place||!cwHostPresent(cwVisit.owner,place)||onlineSession.snapshot[cwVisit.owner]?.actors?.home?.grants?.[onlineSession.uid]!==cwVisit.token))))return;const template=privateHome?"house1":place;closeRoomWardrobe();closeEmotionMenu();
+function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lot[0-9]$/.test(place);const visiting=privateHome&&residentialPlots[Number(place.slice(3))]?.owner!==currentUser?.uid;if(privateHome&&(!onlineSession||cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])||(visiting&&(!cwVisit||cwVisit.place!==place||!cwHostPresent(cwVisit.owner,place)||onlineSession.snapshot[cwVisit.owner]?.actors?.home?.grants?.[onlineSession.uid]!==cwVisit.token))))return;const template=privateHome?"house1":place;closeRoomWardrobe();closeEmotionMenu();
   const data=placeData[place];if(!data)return;
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
   document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
@@ -1516,9 +1519,10 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   }
   $("place-overlay").querySelector(":scope > .cw-decor-toggle")?.remove();
   if(isHouse&&!visiting){const brush=document.createElement("button");brush.type="button";brush.className="cw-decor-toggle";brush.setAttribute("aria-label","Mover móveis");brush.setAttribute("aria-pressed","false");brush.title="Mover móveis";brush.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4-4 4 4-10 10-4-4z"/><path d="M8 12c-5 0-2 7-6 9 6 1 10-2 10-5"/></svg>';brush.onclick=()=>{decorating=!decorating;scene.classList.toggle("cw-decorating",decorating);brush.setAttribute("aria-pressed",String(decorating));brush.title=decorating?"Bloquear móveis":"Mover móveis";feedback(decorating?"Modo decoração: arraste os móveis!":"Móveis bloqueados!");};$("place-overlay").append(brush);}
-  const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+place;
+  const storagePlace=privateHome?leaseLayoutKey(residentialPlots[Number(place.slice(3))],place.slice(3)):place;
+  const layoutKey="celine-layout-v1-"+(currentUser?.uid||"demo")+"-"+storagePlace;
   let layout={};try{layout=visiting?JSON.parse(JSON.stringify(onlineSession.snapshot[cwVisit.owner]?.actors?.home?.layout||{})):JSON.parse(localStorage.getItem(layoutKey)||"{}")||{};}catch(_){}
-  const saveLayout=()=>{if(visiting)return;try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}if(privateHome&&currentUser&&db){const snapshot=JSON.parse(JSON.stringify(layout));set(ref(db,"users/"+currentUser.uid+"/homeLayout/"+place),snapshot).catch(e=>{console.error(e);feedback("Decoração salva neste aparelho; falha ao sincronizar.");});}};
+  const saveLayout=()=>{if(visiting)return;try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch(_){}if(privateHome&&currentUser&&db&&residentialPlots[Number(place.slice(3))]?.owner===currentUser.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])){const snapshot=JSON.parse(JSON.stringify(layout));set(ref(db,"users/"+currentUser.uid+"/homeLayout/"+storagePlace),snapshot).catch(e=>{console.error(e);feedback("Decoração salva neste aparelho; falha ao sincronizar.");});}};
   if(isHouse){
     const bin=document.createElement("div");bin.className="cw-trash-bin";bin.setAttribute("aria-label","Lixeira");bin.innerHTML='<div class="cw-trash-lid"></div><div class="cw-trash-body"><span>♡</span><i></i></div><div class="cw-trash-pedal"></div>';scene.append(bin);
     const positionBin=pos=>{if(Array.isArray(pos)){bin.style.left=(pos[0]*100)+"%";bin.style.top=(pos[1]*100)+"%";bin.style.right="auto";bin.style.bottom="auto";}};
@@ -1548,7 +1552,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     tableLamp.style.left=(r.left+r.width/2-b.left-tableLamp.offsetWidth/2)+"px";
     tableLamp.style.bottom=(b.bottom-r.top)+"px";
     let dx=0,dy=0,sx=0,sy=0,moved=false;
-    tableLamp.classList.toggle("lit",layout.lampLit!==false);scene.classList.toggle("cw-lights-off",layout.lampLit===false);let docked=layout.tableLampDocked===true||!Array.isArray(layout.tableLamp);
+    tableLamp.classList.toggle("lit",layout.lampLit!==false);tableLamp.setAttribute("aria-pressed",String(layout.lampLit!==false));scene.classList.toggle("cw-lights-off",layout.lampLit===false);let docked=layout.tableLampDocked===true||!Array.isArray(layout.tableLamp);
     const apply=()=>{tableLamp.style.translate=dx+"px "+dy+"px";};
     if(Array.isArray(layout.tableLamp)){dx=layout.tableLamp[0]*scene.clientWidth;dy=layout.tableLamp[1]*scene.clientHeight;apply();}
     const snap=()=>{const t=table.getBoundingClientRect(),l=tableLamp.getBoundingClientRect();dx+=(t.left+t.width/2)-(l.left+l.width/2);dy+=t.top-l.bottom+2;apply();};
@@ -1840,12 +1844,98 @@ const fail=error=>{if(onlineSession!==session)return;console.error(error);stopOn
 session.unsubscribe=onValue(ref(db,"publicWorld/v1"),snap=>{session.snapshot=snap.val()||{};renderOnline();cwCheckVisits();cwSyncVisitLayout();cwApplyLampRequests();},fail);
 session.connection=onValue(ref(db,".info/connected"),async snap=>{session.ready=false;if(!snap.val()||onlineSession!==session)return;try{session.disconnect=onDisconnect(node);await session.disconnect.remove();if(onlineSession!==session)return;session.ready=true;session.last="";}catch(e){fail(e);}},fail);
 session.timer=setInterval(async()=>{if(onlineSession!==session)return;if(!currentUser||currentUser.uid!==uid||$("world-screen").classList.contains("hidden")){stopOnline();return;}renderOnline();if(!session.ready||session.busy)return;const actors={};const inside=!$("place-overlay").classList.contains("hidden"),room=$("place-scene"),host=inside?room:sky,place=inside?room.dataset.place:"street";for(const actor of host.querySelectorAll(".world-player[data-character-index]")){const i=actor.dataset.characterIndex,c=characters[Number(i)];if(!c||!actor.getClientRects().length||actor.style.display==="none"||(!inside&&c.location?.place))continue;const actorBath=inside?actor.closest(".cw-bathroom"):null,actorHost=actorBath||host;const b=actorHost.getBoundingClientRect(),r=actor.getBoundingClientRect();actors[i]={speech:cwSpeechMessages.get(i)?.until>Date.now()?cwSpeechMessages.get(i):null,look:publicAppearance(c),emotion:actor.dataset.emotion||"neutral",place,bathroom:!!actorBath,bathing:!!actorBath&&actor.classList.contains("cw-actor-bathing"),sofaIndex:actor.classList.contains("room-sitting")&&actor.dataset.sofaIndex!==undefined?Number(actor.dataset.sofaIndex):-1,sofaSeat:Number(actor.dataset.sofaSeat)||0,x:inside?(r.left+r.width/2-b.left)/Math.max(1,b.width):actor.offsetLeft/(district==="home"?2900:Math.max(1,host.clientWidth)),y:inside?(b.bottom-r.bottom)/Math.max(1,b.height):(parseFloat(actor.style.bottom)||0)-streetGroundBottom(),facing:actor.dataset.facing||"right",pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",ride:actor.dataset.parkRide||"",rideSide:Number(actor.dataset.seesaw)||0,bench:actor.dataset.cityBench||"",slot:Number(actor.dataset.benchSlot)||0};}const pets={};let pi=0;for(const pet of cityPets.values()){if(pet.parentElement!==host||!pet.getClientRects().length)continue;const breed=pet.querySelector(".cw-pet-art")?.dataset.breed;if(!breed)continue;pets[pi++]={breed,place,owner:Number(pet.dataset.owner)||0,groundY:(parseFloat(pet.style.bottom)||0)-streetGroundBottom(),x:(parseFloat(pet.style.left)||0)/Math.max(1,host.clientWidth),y:(parseFloat(pet.style.bottom)||0)/Math.max(1,host.clientHeight),facing:pet.dataset.facing||"right",holding:pet.classList.contains("pet-in-arms"),moving:pet.classList.contains("pet-moving")};}if(pi)actors.pets={list:pets};cwVisitPayload(actors,place,inside);const payload={district,actors};const hash=JSON.stringify(payload);if(hash===session.last&&Date.now()-session.sent<10000)return;session.busy=true;try{await set(node,{...payload,updated:serverTimestamp()});session.last=hash;session.sent=Date.now();}catch(e){fail(e);}finally{session.busy=false;}},100);}
-onlineButton.addEventListener("click",()=>{if(!currentUser){gameAlert("Entre na sua conta para jogar online.");return;}if(!characters.length){gameAlert("Crie um personagem primeiro.");return;}enterWorld();startImmersive();startOnline();});
+onlineButton.addEventListener("click",()=>{if(!currentUser){gameAlert("Entre na sua conta para jogar online.");return;}if(!characters.length){gameAlert("Crie um personagem primeiro.");return;}enterWorld();startImmersive();startOnline();cwLoadLeaseSettings(currentUser.uid).catch(console.error);});
 $("enter-world").addEventListener("click",stopOnline);$("leave-world").addEventListener("click",stopOnline);
 
 /* v118 residential foundation: ten persistent plots, one claim per account */
 const houseModels=[["Encantada","#f5b6d1","#b878a4"],["Moderna","#bce8dd","#548e91"],["Campo","#ffe2a1","#b48b56"],["Sonhos","#d9c5f7","#8c77bd"],["Tropical","#ffc9a8","#de826a"],["Aconchego","#b8d9f7","#678fbd"],["Flor do sol","#f9e4a5","#dc9d45"],["Jardim","#cbe4a8","#77a368"],["Nuvem","#e4efff","#8eabd5"],["Doce lar","#f7c9c2","#bf777d"]];
 let residentialPlots={},residentialUnsub=null,residentialUid=null;
+let cwLeaseEpoch=0,cwLeaseOffset=null,cwLeaseArchive=null,cwLeaseArchiveUnsub=null,cwLeaseOffsetUnsub=null,cwLeaseSetFor=null,cwLeaseJob=null;
+let cwLeaseTouchAt=0,cwLeaseTouchBusy=false;
+function cwLeaseClock(){return cwLeaseOffset===null?null:Date.now()+cwLeaseOffset;}
+function cwLeaseState(rec){return leaseStatus(rec,cwLeaseEpoch,cwLeaseClock());}
+function cwIsPlotAvailable(rec){return !rec||cwLeaseState(rec).available;}
+function cwResetLeaseSettings(){
+ cwLeaseArchiveUnsub?.();cwLeaseOffsetUnsub?.();
+ cwLeaseArchiveUnsub=null;cwLeaseOffsetUnsub=null;cwLeaseEpoch=0;cwLeaseOffset=null;cwLeaseArchive=null;cwLeaseSetFor=null;cwLeaseJob=null;cwLeaseTouchAt=0;
+ const note=$("cw-lease-notice");if(note)note.hidden=true;
+}
+function cwLeaseDate(value){return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long",timeStyle:"short"}).format(value);}
+function cwLeaseNotice(plots){
+ const note=$("cw-lease-notice");
+ if(!note)return;
+ const own=Object.values(plots||{}).find(row=>row?.owner===currentUser?.uid);
+ const state=cwLeaseState(own);
+ let text="";
+ if(cwLeaseEpoch&&(state.warning||state.available&&own||cwLeaseArchive)){
+  if(state.warning)text="Seu terreno fica disponível em "+cwLeaseDate(state.expires)+" se você não entrar no Mundo online. Entrar renova o prazo.";
+  else text="Sua casa e a decoração estão guardadas. No Mundo online, escolha um terreno livre para restaurá-las.";
+ }
+ note.textContent=text;note.hidden=!text;
+}
+async function cwLoadLeaseSettings(uid){
+ if(!db||!uid||currentUser?.uid!==uid)return;
+ if(cwLeaseSetFor!==uid){cwResetLeaseSettings();cwLeaseSetFor=uid;}
+ if(cwLeaseJob)return cwLeaseJob;
+ const job=(async()=>{
+  const allowed=async path=>{try{return (await get(ref(db,path))).val();}catch{return null;}};
+  const enabled=await allowed(leasePath+"/leaseEnabled");
+  if(currentUser?.uid!==uid||enabled!==true)return;
+  const epochRef=ref(db,leasePath+"/leaseEpoch");
+  const original=await allowed(leasePath+"/leaseEpoch");
+  const epoch=original||(await runTransaction(epochRef,old=>old===null?serverTimestamp():undefined)).snapshot.val();
+  if(currentUser?.uid!==uid||!Number.isFinite(epoch)||epoch<=0)return;
+  cwLeaseEpoch=epoch;
+  const [offset,archive,plots]=await Promise.all([allowed(".info/serverTimeOffset"),allowed(leasePath+"/restores/"+uid),allowed(leasePath+"/plots")]);
+  if(currentUser?.uid!==uid)return;
+  if(typeof offset==="number")cwLeaseOffset=offset;
+  cwLeaseArchive=archive;
+  if(!cwLeaseOffsetUnsub)cwLeaseOffsetUnsub=onValue(ref(db,".info/serverTimeOffset"),snap=>{if(currentUser?.uid===uid&&typeof snap.val()==="number"){cwLeaseOffset=snap.val();cwLeaseNotice(onlineSession?residentialPlots:plots);}});
+  if(!cwLeaseArchiveUnsub)cwLeaseArchiveUnsub=onValue(ref(db,leasePath+"/restores/"+uid),snap=>{
+    if(currentUser?.uid!==uid)return;cwLeaseArchive=snap.val();if(onlineSession)cwLeaseNotice(residentialPlots);
+  });
+  cwLeaseNotice(plots);
+  if(onlineSession){renderPlots();cwRenewPlotIfOnline();}
+ })();
+ cwLeaseJob=job;try{await job;}finally{if(cwLeaseJob===job)cwLeaseJob=null;}
+}
+function cwRenewPlotIfOnline(){
+ const session=onlineSession,uid=session?.uid,now=cwLeaseClock();
+ if(!session?.ready||!uid||!cwLeaseEpoch||now===null||document.visibilityState!=="visible"||cwLeaseTouchBusy||now<cwLeaseTouchAt)return;
+ const owned=Object.entries(residentialPlots).find(([,rec])=>rec?.owner===uid);
+ if(!owned||cwIsPlotAvailable(owned[1]))return;
+ cwLeaseTouchAt=now+5*60_000;
+ cwLeaseTouchBusy=true;
+ runTransaction(ref(db,leasePath+"/plots/"+owned[0]),old=>{
+   if(old?.owner!==uid||onlineSession!==session||cwIsPlotAvailable(old))return;
+   return {...old,lastActive:serverTimestamp()};
+ },{applyLocally:false}).catch(e=>console.error("Renovar terreno:",e)).finally(()=>cwLeaseTouchBusy=false);
+}
+function cwRestorePlot(){
+ const uid=currentUser?.uid;
+ return restorationSource(residentialPlots,cwLeaseArchive,uid,cwLeaseEpoch,cwLeaseClock());
+}
+async function cwClaimLeasePlot(i,model){
+ const uid=currentUser?.uid;
+ if(!uid||!onlineSession||cwLeaseClock()===null)return false;
+ const [plotsSnap,archiveSnap]=await Promise.all([get(ref(db,leasePath+"/plots")),get(ref(db,leasePath+"/restores/"+uid))]);
+ if(currentUser?.uid!==uid||!onlineSession)return false;
+ const plots=plotsSnap.val()||{},archive=archiveSnap.val();
+ const restore=restorationSource(plots,archive,uid,cwLeaseEpoch,cwLeaseClock());
+ const patch=claimUpdate({plots,archive,uid,index:i,model,name:cwPrimaryName(),epoch:cwLeaseEpoch,now:cwLeaseClock(),stamp:serverTimestamp()});
+ if(!patch)return false;
+ await update(ref(db,leasePath),patch);
+ if(restore&&currentUser?.uid===uid){
+   const oldPlace="lot"+restore.plot;
+   for(const c of characters){
+     if(c.location?.place===oldPlace)delete c.location;
+     for(const pet of c.pets||[])if(pet.stay?.place===oldPlace)pet.stay.place="lot"+i;
+   }
+   refreshStreetActors();saveCharacters().catch(console.error);
+ }
+ return true;
+}
+
 const plotLayer=document.createElement("div");plotLayer.className="cw-residential-plots";sky.append(plotLayer);
 const plotDialog=document.createElement("dialog");plotDialog.className="cw-plot-dialog";document.body.append(plotDialog);
 function cwPlotTitle(plot){
@@ -1891,14 +1981,27 @@ async function cwSyncOwnedPlotName(knownPlots){
 }
 
 function houseGraphic(model){const m=houseModels[model]||houseModels[0];const themes=["♥","☀","☁","🍄","★","🌿","🌴","🎀","🐱","🌈"];const roof=["#f48da6","#f6ce63","#72b8e9","#f35f65","#b49ae3","#91cda4","#eac36f","#f7a7b9","#87c36b","#a7d8ef"][model]||"#f48da6";const arch=model===3?'M12 92 Q8 12 100 12 Q192 12 188 92 Q100 65 12 92Z':model===1?'M15 90 V44 Q15 22 45 22 H155 Q185 22 185 44 V90Z':model===4||model===8?'M10 90 Q20 20 100 20 Q180 20 190 90 Q175 106 155 87 Q130 106 100 87 Q70 106 45 87 Q25 106 10 90Z':'M10 86 L67 22 Q100 0 133 22 L190 86 Q190 99 176 99 L100 39 L24 99 Q10 99 10 86Z';return '<svg class="cw-lot-illustration" viewBox="0 0 200 168" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" stroke="#493b43" stroke-width="2.5" stroke-linejoin="round"><rect x="28" y="65" width="144" height="100" rx="9" fill="#fff1dd"/><rect x="142" y="15" width="15" height="40" rx="3" fill="'+roof+'"/><path d="'+arch+'" fill="'+roof+'"/><path d="M78 165 V120 A22 22 0 0 1 122 120 V165Z" fill="'+roof+'"/><circle cx="113" cy="143" r="3" fill="#ffe497"/>'+[40,132].map(x=>'<path d="M'+x+' 139 v-23 a14 14 0 0 1 28 0 v23Z" fill="#9edcf2" stroke="#775d62"/><path d="M'+(x+14)+' 103 v36 M'+x+' 121 h28" stroke="white"/><rect x="'+(x-3)+'" y="139" width="34" height="10" rx="4" fill="#b77e52"/>'+[0,1,2].map(k=>'<circle cx="'+(x+4+k*10)+'" cy="137" r="6" fill="'+(k===1?'#ffe69a':'#f6a6c5')+'" stroke="#69934f" stroke-width="1.5"/>').join('')).join('')+'<circle cx="100" cy="78" r="13" fill="#a7dcef"/><path d="M87 78h26 M100 65v26" stroke="white"/><text x="100" y="36" text-anchor="middle" font-size="28" stroke="none" fill="#fff1a6">'+themes[model]+'</text>'+(model===3?'<g fill="#fff4e5" stroke="none"><circle cx="55" cy="48" r="12"/><circle cx="137" cy="38" r="16"/><circle cx="100" cy="22" r="7"/></g>':'')+'<g fill="#8bc66d"><path d="M12 165 Q0 151 14 148 Q9 132 24 137 Q36 133 39 148 Q49 147 48 165Z"/><path d="M153 165 Q147 148 160 148 Q160 133 174 139 Q185 133 188 149 Q201 150 192 165Z"/></g><path d="M20 166 H181" stroke="#886f64" stroke-linecap="round"/></svg>';}
-async function enterPrivateHome(i){const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;placeData[place]={...placeData.house1,title:cwPlotTitle(residentialPlots[i]),description:"Seu cantinho particular. Use o pincel para decorar."};try{const snap=await get(ref(db,"users/"+uid+"/homeLayout/"+place));if(snap.exists())localStorage.setItem("celine-layout-v1-"+uid+"-"+place,JSON.stringify(snap.val()));}catch(e){console.error(e);}if(currentUser?.uid!==uid||!onlineSession)return;const chosen=$("world-character").value;const idx=chosen!==""&&characters[Number(chosen)]?Number(chosen):characters.findIndex(c=>!c.location?.place);openPlace(place,idx>=0?idx:null);}
-function renderPlots(){const enabled=!!onlineSession&&district==="home";plotLayer.hidden=!enabled;for(const [selector,place] of buildings)if(/^house[123]$/.test(place))document.querySelector(selector).style.display=enabled?"none":district==="home"?"":"none";if(!enabled)return;sky.style.width="2900px";plotLayer.replaceChildren();for(let i=0;i<10;i++){const rec=residentialPlots[i],b=document.createElement("button");b.type="button";b.className="cw-residential-lot";b.dataset.lot=String(i);b.style.left=(35+i*280)+"px";b.innerHTML=rec?houseGraphic(rec.model):vacantLotArt(i);const label=document.createElement("strong");label.textContent=rec?cwPlotTitle(rec):"Terreno "+(i+1);if(rec){label.className="cw-owner-tag";if(rec.owner===currentUser?.uid){label.classList.add("cw-owner-self");label.title=cwPlotTitle(rec);}}b.append(label);b.onclick=()=>choosePlot(i);plotLayer.append(b);}}
-function choosePlot(i){const rec=residentialPlots[i];if(rec){if(rec.owner!==currentUser?.uid){cwRingDoor(i,rec);return;}showOwnedHome(i);return;}if(Object.values(residentialPlots).some(p=>p.owner===currentUser?.uid)){gameAlert("Você já possui um terreno.");return;}plotDialog.replaceChildren();const heading=document.createElement("h2");heading.textContent="Escolha sua casa • Terreno "+(i+1);plotDialog.append(heading);const grid=document.createElement("div");grid.className="cw-house-models";houseModels.forEach((m,index)=>{const b=document.createElement("button");b.innerHTML=houseGraphic(index);const t=document.createElement("strong");t.textContent=m[0];b.append(t);b.onclick=async()=>{if(!await gameConfirm("Construir "+m[0]+" neste terreno gratuitamente?"))return;const uid=currentUser?.uid;if(!uid||!onlineSession)return;grid.querySelectorAll("button").forEach(n=>n.disabled=true);try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>{if(old!==null)return;return {owner:uid,model:index,name:cwPrimaryName()||"Morador"};});if(!result.committed)gameAlert("Terreno indisponível ou você já possui uma casa.");else plotDialog.close();}catch(e){console.error(e);gameAlert("Não foi possível reservar. Confira as regras do Firebase.");}finally{grid.querySelectorAll("button").forEach(n=>n.disabled=false);}};grid.append(b);});plotDialog.append(grid);const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();plotDialog.append(close);plotDialog.showModal();}
-setInterval(()=>{const uid=onlineSession?.uid||null;if(uid!==residentialUid){residentialUnsub?.();residentialUnsub=null;residentialUid=uid;residentialPlots={};if(uid)residentialUnsub=onValue(ref(db,"residential/v1/plots"),snap=>{residentialPlots=snap.val()||{};cwRefreshHomeIdentity();renderPlots();cwSyncOwnedPlotName(residentialPlots).catch(error=>console.error("Nome da casa:",error));},e=>console.error("Terrenos:",e));}const enabled=!!uid&&district==="home";if(plotLayer.hidden===enabled||enabled&&sky.style.width!=="2900px")renderPlots();},250);
+async function enterPrivateHome(i){const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid||cwIsPlotAvailable(residentialPlots[i]))return;const storagePlace=leaseLayoutKey(residentialPlots[i],i);placeData[place]={...placeData.house1,title:cwPlotTitle(residentialPlots[i]),description:"Seu cantinho particular. Use o pincel para decorar."};try{const snap=await get(ref(db,"users/"+uid+"/homeLayout/"+storagePlace));if(snap.exists())localStorage.setItem("celine-layout-v1-"+uid+"-"+storagePlace,JSON.stringify(snap.val()));}catch(e){console.error(e);}if(currentUser?.uid!==uid||!onlineSession)return;const chosen=$("world-character").value;const idx=chosen!==""&&characters[Number(chosen)]?Number(chosen):characters.findIndex(c=>!c.location?.place);openPlace(place,idx>=0?idx:null);}
+function renderPlots(){const enabled=!!onlineSession&&district==="home";plotLayer.hidden=!enabled;for(const [selector,place] of buildings)if(/^house[123]$/.test(place))document.querySelector(selector).style.display=enabled?"none":district==="home"?"":"none";if(!enabled)return;sky.style.width="2900px";plotLayer.replaceChildren();for(let i=0;i<10;i++){const rec=cwIsPlotAvailable(residentialPlots[i])?null:residentialPlots[i],b=document.createElement("button");b.type="button";b.className="cw-residential-lot";b.dataset.lot=String(i);b.style.left=(35+i*280)+"px";b.innerHTML=rec?houseGraphic(rec.model):vacantLotArt(i);const label=document.createElement("strong");label.textContent=rec?cwPlotTitle(rec):"Terreno "+(i+1);if(rec){label.className="cw-owner-tag";if(rec.owner===currentUser?.uid){label.classList.add("cw-owner-self");label.title=cwPlotTitle(rec);}}b.append(label);b.onclick=()=>choosePlot(i);plotLayer.append(b);}}
+function choosePlot(i){const rec=cwIsPlotAvailable(residentialPlots[i])?null:residentialPlots[i];if(rec){if(rec.owner!==currentUser?.uid){cwRingDoor(i,rec);return;}showOwnedHome(i);return;}if(Object.values(residentialPlots).some(p=>p?.owner===currentUser?.uid&&!cwIsPlotAvailable(p))){gameAlert("Você já possui um terreno.");return;}const restore=cwLeaseEpoch&&cwRestorePlot();if(restore){
+  plotDialog.replaceChildren();
+  const title=document.createElement("h2");title.textContent="Restaurar sua casa";
+  const detail=document.createElement("p");detail.textContent="Terreno "+(i+1)+". O modelo e a decoração que você guardou serão recuperados.";
+  const preview=document.createElement("div");preview.innerHTML=houseGraphic(restore.model);
+  const use=document.createElement("button");use.textContent="Restaurar neste terreno";
+  const cancel=document.createElement("button");cancel.textContent="Voltar";cancel.onclick=()=>plotDialog.close();
+  use.onclick=async()=>{use.disabled=true;try{
+    if(await cwClaimLeasePlot(i,restore.model)){plotDialog.close();gameAlert("Casa restaurada neste terreno!");}
+    else gameAlert("Este terreno não está mais disponível.");
+  }catch(error){console.error(error);gameAlert("Não foi possível restaurar a casa. Atualize o mapa e tente novamente.");}finally{use.disabled=false;}};
+  plotDialog.append(title,detail,preview,use,cancel);plotDialog.showModal();return;
+ }plotDialog.replaceChildren();const heading=document.createElement("h2");heading.textContent="Escolha sua casa • Terreno "+(i+1);plotDialog.append(heading);const grid=document.createElement("div");grid.className="cw-house-models";houseModels.forEach((m,index)=>{const b=document.createElement("button");b.innerHTML=houseGraphic(index);const t=document.createElement("strong");t.textContent=m[0];b.append(t);b.onclick=async()=>{if(!await gameConfirm("Construir "+m[0]+" neste terreno gratuitamente?"))return;const uid=currentUser?.uid;if(!uid||!onlineSession)return;grid.querySelectorAll("button").forEach(n=>n.disabled=true);try{if(cwLeaseEpoch){if(await cwClaimLeasePlot(i,index))plotDialog.close();else gameAlert("Terreno indisponível ou você já possui uma casa.");return;}const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>{if(old!==null)return;return {owner:uid,model:index,name:cwPrimaryName()||"Morador"};});if(!result.committed)gameAlert("Terreno indisponível ou você já possui uma casa.");else plotDialog.close();}catch(e){console.error(e);gameAlert("Não foi possível reservar. Confira as regras do Firebase.");}finally{grid.querySelectorAll("button").forEach(n=>n.disabled=false);}};grid.append(b);});plotDialog.append(grid);const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();plotDialog.append(close);plotDialog.showModal();}
+setInterval(()=>{const uid=onlineSession?.uid||null;if(uid!==residentialUid){residentialUnsub?.();residentialUnsub=null;residentialUid=uid;residentialPlots={};cwLeaseTouchAt=0;if(uid)residentialUnsub=onValue(ref(db,"residential/v1/plots"),snap=>{residentialPlots=snap.val()||{};cwRefreshHomeIdentity();renderPlots();cwLeaseNotice(residentialPlots);cwRenewPlotIfOnline();cwSyncOwnedPlotName(residentialPlots).catch(error=>console.error("Nome da casa:",error));},e=>console.error("Terrenos:",e));}const enabled=!!uid&&district==="home";if(plotLayer.hidden===enabled||enabled&&sky.style.width!=="2900px")renderPlots();if(uid)cwRenewPlotIfOnline();},250);
+setInterval(()=>{if(cwLeaseEpoch&&onlineSession){renderPlots();cwLeaseNotice(residentialPlots);}},60_000);
 plotLayer.hidden=true;
 
 /* v122 owner-controlled release of residential property */
-function showOwnedHome(i){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid)return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 "+cwPlotTitle(rec);plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);plotDialog.append(art);const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";enter.onclick=()=>{plotDialog.close();enterPrivateHome(i);};const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";release.onclick=async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração será perdida. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}localStorage.removeItem("celine-layout-v1-"+uid+"-"+place);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+place),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}};const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();const actions=document.createElement("div");actions.className="cw-home-actions";actions.append(enter,release,close);plotDialog.append(actions);plotDialog.showModal();}
+function showOwnedHome(i){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid||cwIsPlotAvailable(rec))return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 "+cwPlotTitle(rec);plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);plotDialog.append(art);const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";enter.onclick=()=>{plotDialog.close();enterPrivateHome(i);};const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";release.onclick=async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração será perdida. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}const storagePlace=leaseLayoutKey(rec,i);localStorage.removeItem("celine-layout-v1-"+uid+"-"+storagePlace);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+storagePlace),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}};const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();const actions=document.createElement("div");actions.className="cw-home-actions";actions.append(enter,release,close);plotDialog.append(actions);plotDialog.showModal();}
 
 /* v123 in-game modal queue, no browser alert/confirm */
 let gameNoticeQueue=[],gameNoticeActive=false;
@@ -1918,8 +2021,8 @@ new MutationObserver(cwSyncWakeLock).observe($("world-screen"),{attributes:true,
 let cwVisit=null,cwGrants={},cwHomePlace="",cwDoorBusy=false;
 const cwSeenRequests=new Set();
 function cwHostPresent(uid,place){const rec=onlineSession?.snapshot?.[uid];return !!rec&&Date.now()-Number(rec.updated)<30000&&rec.district==="home"&&Object.entries(rec.actors||{}).some(([k,v])=>/^\d+$/.test(k)&&v?.place===place);}
-function cwOwnHome(){const place=$("place-scene").dataset.place;return onlineSession&&!$("place-overlay").classList.contains("hidden")&&/^lot[0-9]$/.test(place)&&residentialPlots[Number(place.slice(3))]?.owner===onlineSession.uid&&$("place-scene").querySelector('.world-player[data-character-index]:not([style*="display: none"])')?place:"";}
-function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+own)||"{}");}catch(_){}const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
+function cwOwnHome(){const place=$("place-scene").dataset.place;return onlineSession&&!$("place-overlay").classList.contains("hidden")&&/^lot[0-9]$/.test(place)&&residentialPlots[Number(place.slice(3))]?.owner===onlineSession.uid&&!cwIsPlotAvailable(residentialPlots[Number(place.slice(3))])&&$("place-scene").querySelector('.world-player[data-character-index]:not([style*="display: none"])')?place:"";}
+function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};const storagePlace=leaseLayoutKey(residentialPlots[Number(own.slice(3))],own.slice(3));try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+storagePlace)||"{}");}catch(_){}const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
 async function cwRingDoor(i,rec){const place="lot"+i;if(!cwHostPresent(rec.owner,place)){gameAlert("O morador não está em casa.");return;}if(cwVisit){gameAlert("Você já tem uma visita em andamento.");return;}if(!await gameConfirm("Tocar a campainha de "+(rec.name||"Morador")+"?"))return;if(!onlineSession||!cwHostPresent(rec.owner,place))return;cwVisit={owner:rec.owner,place,token:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:Date.now(),entered:false};gameAlert("Campainha tocada! Aguarde a resposta.");}
 async function cwCheckVisits(){const session=onlineSession;if(!session)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){cwVisit=null;try{if(!$("place-overlay").classList.contains("hidden")&&$("place-scene").dataset.place===v.place)closePlace();}finally{for(const c of characters)if(c.location?.place===v.place)delete c.location;saveCharacters().catch(console.error);refreshStreetActors();cwVisitEndedToast();}}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:cwPlotTitle(residentialPlots[Number(v.place.slice(3))])};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
