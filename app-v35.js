@@ -1,4 +1,4 @@
-import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=223";
+import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=224";
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
@@ -1444,7 +1444,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
  };
  const canEat=actor=>atTable(actor)&&!actor.matches(".room-sleeping,.cw-eating,.cw-drinking");
  const eatFromTable=async(slot,id,ticket,actor=getActor())=>{
-   if(busy||(!allowed()&&!visitActive()))return;
+   if(busy||scene.classList.contains("cw-decorating")||(!allowed()&&!visitActive()))return;
    if(!canEat(actor)){tell("Escolha um personagem e espere ele ficar livre.");return;}
    if(visit){
      if(!actor.dataset.diningSeat||!actor.classList.contains("room-sitting")){tell("Sente em um dos três lugares para comer.");return;}
@@ -1493,7 +1493,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    }
  }
  function chooseSeat(chair,actor=getActor(),toggle=true){
-   if(!atTable(actor)||(!allowed()&&!visitActive()))return false;
+   if(scene.classList.contains("cw-decorating")||!atTable(actor)||(!allowed()&&!visitActive()))return false;
    const seat=chair.dataset.diningSeat;
    if(actor.dataset.diningSeat===seat&&actor.classList.contains("room-sitting")){
      if(toggle){standActor(actor);reconcile();tell("Você se levantou.");}
@@ -1634,7 +1634,8 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
  const stove=scene.querySelector('[data-kitchen-unit="stove"]');
  // Opening on pointer-up can retarget the same tap onto a product in the new dialog.
  buttons.forEach(b=>{b.onclick=()=>{
-   if(b!==stove){if(!(scene.classList.contains("cw-decorating")&&b.dataset.homeFurniture))open(b.dataset.kitchenUnit);return;}
+   if(scene.classList.contains("cw-decorating")&&b.dataset.homeFurniture)return;
+   if(b!==stove){open(b.dataset.kitchenUnit);return;}
    clearTimeout(stoveTimer);
    const on=stove.getAttribute("aria-pressed")!=="true";
    stove.setAttribute("aria-pressed",String(on));notice(on?"A panelinha está quentinha!":"Fogão desligado.");
@@ -2407,7 +2408,8 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       canMove:()=>decorating&&!visiting&&scene.dataset.houseLevel!=="upper"&&!scene.querySelector(".cw-bathroom"),
       read:()=>visiting?visitLayout()?.movableFurniture:layout.movableFurniture,
       write:(key,position)=>{layout.movableFurniture={...layout.movableFurniture,[key]:position};saveLayout();},
-      status:feedback
+      status:feedback,
+      onMove:key=>{if(key==="dining")kitchenUI?.reconcile();}
     });
     scene._syncHomeFurniture=()=>movable.restore();
   }

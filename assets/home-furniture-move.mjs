@@ -2,7 +2,12 @@
 const pieces={
  wardrobe:[".room-cabinet","Guarda-roupa"],
  fridge:['[data-kitchen-unit="fridge"]',"Geladeira"],
- coffeeTable:[".cut-coffee-table","Mesinha de centro"]
+ coffeeTable:[".cut-coffee-table","Mesinha de centro"],
+ stove:['[data-kitchen-unit="stove"]',"Fogão"],
+ sink:[".cut-sink","Pia"],
+ cupboards:[".cut-cupboards","Armário da cozinha"],
+ pantry:['[data-kitchen-unit="pantry"]',"Despensa"],
+ dining:[".home-dining","Mesa e cadeiras"]
 };
 export const furnitureOffset=value=>Array.isArray(value)&&value.length===2&&
  value.every(n=>typeof n==="number"&&Number.isFinite(n)&&Math.abs(n)<=1)?value:[0,0];
@@ -11,7 +16,9 @@ const measure=(scene,node)=>{
  const room=scene.getBoundingClientRect(),box=node.getBoundingClientRect();
  if(!box.width||!box.height||!room.width||!room.height)return null;
  const sx=room.width/Math.max(1,scene.clientWidth),sy=room.height/Math.max(1,scene.clientHeight);
- const [x,y]=node.style.translate.split(/\s+/).map(v=>parseFloat(v)||0);
+ const [x,y]=(node.dataset.homeFurniture==="dining"?
+  ["--cw-dining-x","--cw-dining-y"].map(key=>node.style.getPropertyValue(key)):
+  node.style.translate.split(/\s+/)).map(v=>parseFloat(v)||0);
  const previous=[x||0,y||0];
  const bounds=[
   [previous[0]+(room.left-box.left+3)/sx,previous[0]+(room.right-box.right-3)/sx],
@@ -19,7 +26,14 @@ const measure=(scene,node)=>{
  ];
  return {room,previous,sx,sy,bounds};
 };
-function position(node,x,y){node.style.translate=`${x}px ${y}px`;}
+function position(node,x,y){
+ if(node.dataset.homeFurniture==="dining"){
+  // Keep the group in its original stacking order: chairs behind the
+  // characters, tabletop in front and food hit targets above both.
+  node.style.setProperty("--cw-dining-x",x+"px");
+  node.style.setProperty("--cw-dining-y",y+"px");
+ }else node.style.translate=`${x}px ${y}px`;
+}
 function overlapsDoor(scene,node){
  const a=node.getBoundingClientRect();
  return [...scene.querySelectorAll(":scope > .cw-street-door,:scope > .cw-hygiene-entry,:scope > .hm-stair")].some(door=>{
@@ -27,9 +41,11 @@ function overlapsDoor(scene,node){
    return r.width>0&&r.height>0&&a.left<r.right-7&&a.right>r.left+7&&a.top<r.bottom-7&&a.bottom>r.top+7;
  });
 }
-export function bindMovableFurnishings(scene,{canMove,read,write,status,dragPointer}){
- const coffee=scene.querySelector(".cut-coffee-table");
- if(coffee)scene.append(coffee); // Give the table its own stacking/hit area.
+export function bindMovableFurnishings(scene,{canMove,read,write,status,dragPointer,onMove=()=>{}}){
+ for(const selector of [".cut-coffee-table",".cut-cupboards"]){
+  const piece=scene.querySelector(selector);
+  if(piece)scene.append(piece); // Give each piece its own stacking/hit area.
+ }
  const entries=Object.entries(pieces).flatMap(([key,[selector,name]])=>{
    const node=scene.querySelector(selector);if(!node)return [];
    node.dataset.homeFurniture=key;
@@ -40,7 +56,7 @@ export function bindMovableFurnishings(scene,{canMove,read,write,status,dragPoin
    let state=null;
    function stop(restore){
      if(!state)return;
-     if(restore)position(node,...state.previous);
+     if(restore){position(node,...state.previous);onMove(key);}
      node.classList.remove("cw-furniture-dragging");state=null;
    }
    releases.push(dragPointer(node,{
@@ -60,7 +76,7 @@ export function bindMovableFurnishings(scene,{canMove,read,write,status,dragPoin
        state.moved=true;
        const {bounds,previous}=state;
        state.current=[limit(previous[0]+dx,...bounds[0]),limit(previous[1]+dy,...bounds[1])];
-       position(node,...state.current);
+       position(node,...state.current);onMove(key);
      },
      end:()=>{
        if(!state)return;
@@ -80,7 +96,10 @@ export function bindMovableFurnishings(scene,{canMove,read,write,status,dragPoin
        if(node.classList.contains("cw-furniture-dragging"))continue;
        const m=measure(scene,node);if(!m)continue;
        const [x,y]=furnitureOffset(offsets[key]);
-       position(node,limit(x*scene.clientWidth,...m.bounds[0]),limit(y*scene.clientHeight,...m.bounds[1]));
+       const next=[limit(x*scene.clientWidth,...m.bounds[0]),limit(y*scene.clientHeight,...m.bounds[1])];
+       if(Math.abs(next[0]-m.previous[0])>.02||Math.abs(next[1]-m.previous[1])>.02){
+         position(node,...next);onMove(key);
+       }
      }
    },
    dispose(){for(const release of releases)release();}

@@ -7,3 +7,14 @@
 }
 #world-screen .cw-home-zoned.cw-decorating .cw-furniture-dragging {cursor:grabbing;z-index:16;filter:drop-shadow(0 5px 3px #61486b40);}
 #world-screen .cw-home-zoned.cw-decorating .home-kitchen-units:has(.cw-furniture-dragging){z-index:16;}
+
+/* Sink and upper cabinet don't intercept play gestures when the brush is off. */
+#world-screen .cw-home-zoned > .cut-cupboards {position:absolute;pointer-events:none;}
+#world-screen .cw-home-zoned > .cut-cupboards svg {display:block;width:100%;height:100%;pointer-events:none;}
+#world-screen .cw-home-zoned .home-dining[data-home-furniture="dining"] {
+ left:calc(68% - var(--dining-width) / 2 + var(--cw-dining-x,0px));
+ bottom:calc(1.6% - var(--cw-dining-y,0px));
+}
+#world-screen .cw-home-zoned.cw-decorating .home-dining :is(.home-dining-chair,.home-dining-food) {
+ pointer-events:none!important;
+}
