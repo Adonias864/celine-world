@@ -1,3 +1,4 @@
+import {bindHouseFloorInput} from "./assets/house-floor-input.mjs?v=235";
 import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=229";
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
@@ -1941,6 +1942,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   let psUI=null,salonStop=null,marketUI=null,kitchenUI=null,movable=null;scene._dining=null;scene._syncHomeFurniture=null;
   const roomActors=new Map(initialIndex<0?[]:[[initialIndex,avatar]]);let activeActor=avatar;
   const stairs=scene.querySelector(".hm-stair");
+  const floorInput=stairs?bindHouseFloorInput(scene):null;
   function displayHouseLevel(level){
     if(!stairs)return;
     scene.dataset.houseLevel=level==="upper"?"upper":"ground";
@@ -1962,6 +1964,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     actor.style.setProperty("left",upstairs?"48%":"23%","important");
     actor.style.setProperty("bottom","8px","important");
     actor.style.setProperty("transform","translateX(-50%) scale(.78)");
+    floorInput?.floorChanged();
     displayHouseLevel(upstairs?"upper":"ground");
     if(actor===avatar)roomX=upstairs?48:23;
     const panel=scene.closest(".place-panel"),v=panel.getBoundingClientRect(),r=actor.getBoundingClientRect();
@@ -2352,6 +2355,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   const seatResize=["salon","school"].includes(place)?new ResizeObserver(alignRoomSeats):null;
   seatResize?.observe(scene);
   const disposeRoom=()=>{
+    floorInput?.dispose();
     seatResize?.disconnect();
     extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();
     window.removeEventListener("pointerup",releaseRoom);
