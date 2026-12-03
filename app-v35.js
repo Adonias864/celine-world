@@ -32,13 +32,24 @@ function updateAccountButton(){
   }
 }
 function loadDemo(){ try{characters=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{characters=[];} if(!Array.isArray(characters))characters=[]; }
-async function saveCharacters(){
+function cwPrimaryIndex(){
+  const chosen=characters.findIndex(c=>c?.primary===true);
+  return chosen>=0?chosen:0;
+}
+function cwPrimaryName(){return String(characters[cwPrimaryIndex()]?.name||"").trim().slice(0,40)||"";}
+function cwHouseTitle(name){return name?"Casa de "+name:"Minha casa";}
+let cwPrimarySaving=false;
+async function saveCharacters(syncHome=false){
   if(currentUser && db){
     await set(ref(db, `users/${currentUser.uid}/characters`), characters);
     $("save-status").textContent="● Sincronizado na nuvem";
   }else{
     localStorage.setItem(STORAGE_KEY,JSON.stringify(characters));
     $("save-status").textContent=demoMode?"● Modo demonstração":"● Salvo neste dispositivo";
+  }
+  if(syncHome){
+    cwRefreshHomeIdentity();
+    cwSyncOwnedPlotName().catch(error=>console.error("Nome da casa:",error));
   }
 }
 function normalizeCharacters(value){
@@ -55,7 +66,7 @@ async function loadCloudCharacters(user){
 function showStudio(){
   $("welcome-screen").classList.add("hidden"); $("studio-screen").classList.remove("hidden");
   renderSlots();
-  if(!characters.length)newCharacter(); else selectCharacter(0);
+  if(!characters.length)newCharacter(); else selectCharacter(cwPrimaryIndex());
 }
 function showWelcome(){ $("studio-screen").classList.add("hidden"); $("welcome-screen").classList.remove("hidden"); }
 const cwSexDrafts=new Map();
@@ -268,12 +279,44 @@ function updatePreview(){
   hair.style.borderRadius=current.hair==="Curto"?"75% 75% 45% 25%":current.hair==="Coque"?"70% 70% 25% 25%":current.hair==="Cacheado"?"48% 48% 35% 35%":"75% 75% 25% 25%";
   hair.style.height=current.hair==="Curto"?"65px":current.hair==="Coque"?"95px":"85px";
 }
+async function cwChoosePrimary(index){
+  if(cwPrimarySaving||!characters[index]||cwPrimaryIndex()===index)return;
+  const previous=characters,uid=currentUser?.uid;
+  const next=characters.map((character,i)=>{
+    const copy={...character};delete copy.primary;if(i===index)copy.primary=true;return copy;
+  });
+  cwPrimarySaving=true;characters=next;renderSlots();
+  try{await saveCharacters(true);}
+  catch(error){
+    console.error(error);
+    if(characters===next)characters=previous;
+    if(currentUser?.uid===uid)gameAlert("Não foi possível salvar o personagem principal. Tente novamente.");
+  }finally{
+    cwPrimarySaving=false;
+    if(currentUser?.uid===uid){
+      renderSlots();
+      if(!$("studio-screen").classList.contains("hidden"))
+        $("character-slots").querySelector('[data-primary-index="'+index+'"]')?.focus({preventScroll:true});
+    }
+  }
+}
 function renderSlots(){
   const root=$("character-slots");root.innerHTML="";
+  const primaryIndex=cwPrimaryIndex();
   characters.forEach((character,index)=>{
     const b=document.createElement("button");b.className="character-slot"+(!creating&&selected===index?" active":"");
     b.innerHTML='<span class="slot-avatar">☺</span><span><span class="slot-name"></span><span class="slot-sub">Personagem '+(index+1)+'</span></span>';
-    b.querySelector(".slot-name").textContent=character.name||"Sem nome";b.querySelector(".slot-sub").textContent="Editar personagem";b.addEventListener("click",()=>selectCharacter(index));const row=document.createElement("div");row.className="cw-slot-row";const remove=document.createElement("button");remove.type="button";remove.className="cw-delete-character";remove.title="Excluir personagem";remove.setAttribute("aria-label","Excluir "+(character.name||"personagem"));remove.textContent="🗑";remove.onclick=async()=>{if(!await new Promise(resolve=>{const dialog=document.createElement("dialog");dialog.className="cw-delete-dialog";const title=document.createElement("h3");title.textContent="Excluir personagem?";const msg=document.createElement("p");msg.textContent="Você realmente deseja excluir "+(character.name||"este personagem")+"? Seus animais também serão excluídos. Esta ação não pode ser desfeita.";const actions=document.createElement("div");actions.className="cw-delete-actions";const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancelar";const yes=document.createElement("button");yes.type="button";yes.textContent="Excluir";yes.className="cw-confirm-delete";actions.append(cancel,yes);dialog.append(title,msg,actions);document.body.append(dialog);cancel.onclick=()=>dialog.close("no");yes.onclick=()=>dialog.close("yes");dialog.addEventListener("close",()=>{const ok=dialog.returnValue==="yes";dialog.remove();resolve(ok);},{once:true});dialog.showModal();cancel.focus();}))return;remove.disabled=true;const before=characters.slice();const prefix="cw-pet-"+(currentUser?.uid||"demo")+"-";const next=before.filter((_,i)=>i!==index).map(c=>({...c}));next.forEach((c,i)=>{const oldIndex=i>=index?i+1:i;if(!Array.isArray(c.pets)){const old=c.pet||localStorage.getItem(prefix+oldIndex);c.pets=old?[{id:"legacy-"+oldIndex,breed:petBreed(old),...(c.petStay?{stay:c.petStay}:{})}]:[];delete c.pet;delete c.petStay;}});characters=next;try{await saveCharacters();for(let i=0;i<before.length;i++)localStorage.removeItem(prefix+i);cityPets.forEach(p=>p.remove());cityPets.clear();if(characters.length)selectCharacter(Math.min(index,characters.length-1));else newCharacter();renderSlots();}catch(error){characters=before;remove.disabled=false;console.error(error);gameAlert("Não foi possível excluir. Tente novamente.");}};row.append(b,remove);root.append(row);
+    b.querySelector(".slot-name").textContent=character.name||"Sem nome";b.querySelector(".slot-sub").textContent=index===primaryIndex?"Principal · Editar":"Editar personagem";
+    b.addEventListener("click",()=>selectCharacter(index));
+    const row=document.createElement("div");row.className="cw-slot-row";row.classList.toggle("cw-primary-row",index===primaryIndex);
+    const star=document.createElement("button");star.type="button";star.className="cw-primary-character";star.dataset.primaryIndex=String(index);
+    const isPrimary=index===primaryIndex,name=character.name||"Personagem "+(index+1);
+    star.textContent=isPrimary?"★":"☆";star.disabled=cwPrimarySaving;
+    star.setAttribute("aria-pressed",String(isPrimary));
+    star.setAttribute("aria-label","Definir "+name+" como personagem principal");
+    star.title=isPrimary?"Personagem principal: "+name:"Definir "+name+" como principal";
+    star.onclick=()=>cwChoosePrimary(index);
+    const remove=document.createElement("button");remove.type="button";remove.disabled=cwPrimarySaving;remove.className="cw-delete-character";remove.title="Excluir personagem";remove.setAttribute("aria-label","Excluir "+(character.name||"personagem"));remove.textContent="🗑";remove.onclick=async()=>{if(!await new Promise(resolve=>{const dialog=document.createElement("dialog");dialog.className="cw-delete-dialog";const title=document.createElement("h3");title.textContent="Excluir personagem?";const msg=document.createElement("p");msg.textContent="Você realmente deseja excluir "+(character.name||"este personagem")+"? Seus animais também serão excluídos. Esta ação não pode ser desfeita.";const actions=document.createElement("div");actions.className="cw-delete-actions";const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancelar";const yes=document.createElement("button");yes.type="button";yes.textContent="Excluir";yes.className="cw-confirm-delete";actions.append(cancel,yes);dialog.append(title,msg,actions);document.body.append(dialog);cancel.onclick=()=>dialog.close("no");yes.onclick=()=>dialog.close("yes");dialog.addEventListener("close",()=>{const ok=dialog.returnValue==="yes";dialog.remove();resolve(ok);},{once:true});dialog.showModal();cancel.focus();}))return;remove.disabled=true;const oldPrimary=cwPrimaryName(),before=characters.slice();const prefix="cw-pet-"+(currentUser?.uid||"demo")+"-";const next=before.filter((_,i)=>i!==index).map(c=>({...c}));next.forEach((c,i)=>{const oldIndex=i>=index?i+1:i;if(!Array.isArray(c.pets)){const old=c.pet||localStorage.getItem(prefix+oldIndex);c.pets=old?[{id:"legacy-"+oldIndex,breed:petBreed(old),...(c.petStay?{stay:c.petStay}:{})}]:[];delete c.pet;delete c.petStay;}});characters=next;try{await saveCharacters(cwPrimaryName()!==oldPrimary);for(let i=0;i<before.length;i++)localStorage.removeItem(prefix+i);cityPets.forEach(p=>p.remove());cityPets.clear();if(characters.length)selectCharacter(Math.min(index,characters.length-1));else newCharacter();renderSlots();}catch(error){characters=before;remove.disabled=false;console.error(error);gameAlert("Não foi possível excluir. Tente novamente.");}};row.append(b,star,remove);root.append(row);
   });
   if(characters.length<5){const b=document.createElement("button");b.className="character-slot add-slot";b.innerHTML='<span class="slot-avatar">＋</span><span><span class="slot-name">Criar personagem</span><span class="slot-sub">'+characters.length+' de 5 utilizados</span></span>';b.addEventListener("click",newCharacter);root.append(b);}
 }
@@ -282,10 +325,23 @@ $("character-name").addEventListener("input",e=>{current.name=e.target.value;});
 $("save-character").addEventListener("click",async()=>{
   current.name=$("character-name").value.trim()||"Meu personagem";
   if(!ageProfiles[current.age])current.age="Criança";
-  if(creating){if(characters.length>=5)return gameAlert("Limite de 5 personagens atingido.");characters.push({...current});selected=characters.length-1;creating=false;}
-  else characters[selected]={...current};
-  try{await saveCharacters();$("editor-heading").textContent="Personalizar personagem";renderSlots();gameAlert("Personagem salvo! ♡");}
-  catch(error){console.error(error);gameAlert("Não foi possível salvar na nuvem. Verifique sua conexão e as regras do Firebase.");}
+  if(cwPrimarySaving)return;
+  const oldPrimary=cwPrimaryName(),before=characters,wasCreating=creating,oldSelected=selected;
+  const entry={...current};delete entry.primary;
+  if(creating){
+    if(characters.length>=5)return gameAlert("Limite de 5 personagens atingido.");
+    if(!characters.length)entry.primary=true;
+    characters=[...characters,entry];selected=characters.length-1;creating=false;
+  }else{
+    if(characters[selected]?.primary===true)entry.primary=true;
+    characters=characters.map((c,i)=>i===selected?entry:c);
+  }
+  const pending=characters;
+  try{await saveCharacters(cwPrimaryName()!==oldPrimary);$("editor-heading").textContent="Personalizar personagem";renderSlots();gameAlert("Personagem salvo! ♡");}
+  catch(error){
+    if(characters===pending){characters=before;creating=wasCreating;selected=oldSelected;}
+    console.error(error);gameAlert("Não foi possível salvar na nuvem. Verifique sua conexão e as regras do Firebase.");
+  }
 });
 $("start-button").addEventListener("click",()=>{if(!currentUser){loadDemo();demoMode=true;$("save-status").textContent="● Modo demonstração";}showStudio();});
 $("back-home").addEventListener("click",showWelcome);
@@ -379,9 +435,10 @@ let worldX=180, worldDirection=1, worldMoveTimer=null;
 function refreshStreetActors(){sky.querySelectorAll(".world-player[data-character-index]").forEach(a=>{a.style.display=characters[Number(a.dataset.characterIndex)]?.location?.place?"none":"";});const picker=$("world-character");Array.from(picker.options).forEach(o=>{if(o.value==="")return;const c=characters[Number(o.value)];if(c)o.textContent=(c.name||"Personagem")+(c.location?.place?" • "+(placeData[c.location.place]?.title||"Interior"):" • Rua");});}
 function streetGroundBottom(){const road=sky.querySelector(".road");if(!road)return 15;const b=sky.getBoundingClientRect(),r=road.getBoundingClientRect();return Math.max(0,b.bottom-r.top-r.height*.45);}
 function alignStreetSpawn(){sky.querySelectorAll(".world-player[data-character-index]").forEach(actor=>{if(!actor.classList.contains("room-sitting"))actor.style.setProperty("bottom",streetGroundBottom()+"px");});syncCityPets();}
-function renderWorldCharacter(){
+function renderWorldCharacter(preferred){
   const picker=$("world-character");
-  if(picker.value!=="")picker.dataset.lastIndex=picker.value;
+  if(Number.isInteger(preferred))picker.dataset.lastIndex=String(preferred);
+  else if(picker.value!=="")picker.dataset.lastIndex=picker.value;
   picker.replaceChildren();
   characters.forEach((character,index)=>{
     const option=document.createElement("option");
@@ -421,18 +478,25 @@ function enterWorld(){
   worldX=180;standCityActor(cityPlayer);
   $("world-player").style.left=worldX+"px";$("world-player").style.bottom=streetGroundBottom()+"px";
   closeEmotionMenu();emotionStates.clear();resetPortableItems();sky.querySelectorAll(".portable-ground").forEach(el=>el.remove());
-  const recoveryKey="cw-location-recovery-v83-"+(currentUser?.uid||"demo");if(!localStorage.getItem(recoveryKey)){characters.forEach(c=>{delete c.location;});localStorage.setItem(recoveryKey,"1");saveCharacters().catch(console.error);}renderWorldCharacter();restorePortable(sky);
+  const recoveryKey="cw-location-recovery-v83-"+(currentUser?.uid||"demo");if(!localStorage.getItem(recoveryKey)){characters.forEach(c=>{delete c.location;});localStorage.setItem(recoveryKey,"1");saveCharacters().catch(console.error);}cwRefreshHomeIdentity();renderWorldCharacter(cwPrimaryIndex());restorePortable(sky);
   requestAnimationFrame(()=>{alignStreetSpawn();$("world-viewport").scrollLeft=0;$("world-viewport").focus();});
 }
-let worldWalkVisual=null;
+let worldWalkVisual=null,worldWalkingActor=null;
 function moveWorld(direction, distance=7){
-  const player=$("world-player");if(characters[0]?.location?.place)return;standCityActor(player);player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
+  const pick=$("world-character").value;
+  const index=pick===""?cwPrimaryIndex():Number(pick);
+  const player=sky.querySelector('[data-character-index="'+index+'"]');
+  if(!player||characters[index]?.location?.place)return;
+  if(worldWalkingActor!==player)worldWalkingActor?.classList.remove("world-walking");
+  worldWalkingActor=player;
+  standCityActor(player);player.classList.add("world-walking");player.style.setProperty("--walk-direction",direction);
+  clearTimeout(worldWalkVisual);worldWalkVisual=setTimeout(()=>player.classList.remove("world-walking"),160);
   worldDirection=direction;
-  worldX=Math.max(25,Math.min(sky.clientWidth-90,worldX+direction*distance));
-  $("world-player").style.left=worldX+"px";
+  const x=Math.max(25,Math.min(sky.clientWidth-90,(parseFloat(player.style.left)||player.offsetLeft)+direction*distance));
+  if(player===cityPlayer)worldX=x;
+  player.style.left=x+"px";
   const viewport=$("world-viewport");
-  const target=Math.max(0,Math.min(sky.clientWidth-viewport.clientWidth,worldX-viewport.clientWidth*.42));
-  viewport.scrollLeft=target;
+  viewport.scrollLeft=Math.max(0,Math.min(sky.clientWidth-viewport.clientWidth,x-viewport.clientWidth*.42));
 }
 function startWorldMove(direction){
   stopWorldMove();moveWorld(direction);
@@ -440,7 +504,7 @@ function startWorldMove(direction){
   const frame=now=>{if(last!==null)moveWorld(direction,Math.min(32,now-last)*.20);last=now;worldMoveTimer=requestAnimationFrame(frame);};
   worldMoveTimer=requestAnimationFrame(frame);
 }
-function stopWorldMove(){if(worldMoveTimer){cancelAnimationFrame(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);$("world-player").classList.remove("world-walking");}
+function stopWorldMove(){if(worldMoveTimer){cancelAnimationFrame(worldMoveTimer);worldMoveTimer=null;}clearTimeout(worldWalkVisual);worldWalkingActor?.classList.remove("world-walking");worldWalkingActor=null;}
 // Entrada no mundo: pointerup responde de forma confiável ao toque em celulares.
 
 const immersiveWorld=$("world-screen");
@@ -542,7 +606,7 @@ function cwFitStreet(){const h=cwStreetViewport.clientHeight;if(!h)return;cwStre
 if(typeof ResizeObserver==="function")new ResizeObserver(cwFitStreet).observe(cwStreetViewport);
 window.addEventListener("resize",cwFitStreet);cwFitStreet();
 
-function cwLocateButton(){const b=document.createElement("button");b.type="button";b.className="cw-locate-self";b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Onde estou?';b.onclick=()=>{const picker=$("world-character");const idx=picker.value===""?0:Number(picker.value);locateCharacter(idx);};return b;}
+function cwLocateButton(){const b=document.createElement("button");b.type="button";b.className="cw-locate-self";b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Onde estou?';b.onclick=()=>{const picker=$("world-character");const idx=picker.value===""?cwPrimaryIndex():Number(picker.value);locateCharacter(idx);};return b;}
 document.querySelector(".world-topline").prepend(cwLocateButton());document.querySelector(".place-heading").prepend(cwLocateButton());
 const scaledRoom=$("place-scene");
 function resizeRoomContents(){
@@ -925,7 +989,7 @@ const placeData={
  market:{title:"Mercadinho",description:"Escolha frutas e lanches.",items:[]},
  salon:{title:"Salão de beleza",description:"Experimente novos penteados.",items:[]},
  pets:{title:"Pet shop",description:"Adote e cuide de um amiguinho.",items:[]},
-  house1:{title:"Casinha da Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
+  house1:{title:"Casa de Luna",description:"Uma casinha aconchegante para descansar e brincar.",items:[["🛋️","Sentar no sofá","Que sofá macio! Hora de relaxar. 🥰"],["🧸","Brincar","Que diversão! Seu personagem está feliz. 💖"],["🪴","Cuidar da plantinha","A plantinha agradece seu carinho! 🌱"]]},
   shop:{title:"Lojinha da Celine",description:"Um lugar cheio de novidades e coisinhas fofas!",items:[["🧸","Brinquedos","Uma prateleira cheia de brinquedos encantadores!"],["👗","Roupinhas","Que looks lindos! Em breve você poderá experimentar."],["🎀","Acessórios","Laços, bolsas e muitos acessórios fofos!"]]},
   house2:{title:"Casa da Amizade",description:"Um cantinho perfeito para receber os amigos.",items:[["🛏️","Descansar","Um soninho gostoso para recuperar as energias. 😴"],["📚","Ler um livro","Era uma vez uma aventura maravilhosa... 📖"],["🎨","Pintar","Uma obra de arte está nascendo! 🎨"]]},
   house3:{title:"Casinha do Jardim",description:"Uma casa alegre pertinho das árvores.",items:[["🌼","Ver as flores","Que jardim colorido e cheiroso! 🌼"],["🐱","Fazer carinho","Miau! Você ganhou um novo amiguinho. 🐾"],["🍓","Fazer um lanche","Hummm, que delícia! 🍓"]]}
@@ -970,6 +1034,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   stopWorldMove();worldReleases.forEach(fn=>fn({}));$("place-scene")._disposeRoom?.();cleanupRoom();
   document.querySelectorAll(".room-walk-controls").forEach(el=>el.remove());
   $("place-title").textContent=data.title;
+  $("place-overlay").classList.toggle("cw-personal-home",privateHome||place==="house1");
   $("place-description").textContent=data.description;
   const scene=$("place-scene");
   scene.dataset.place=place;
@@ -1576,7 +1641,7 @@ function openCityVenue(place){
 const placeShortcuts=document.createElement("div");
 placeShortcuts.className="place-shortcuts";
 placeShortcuts.setAttribute("aria-label","Entrar nos locais da cidade");
-[["🏡 Casinha da Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"],["🎠 Parque","park"],["🛒 Mercado","market"],["🏫 Escola","school"],["✂️ Salão","salon"],["🐾 Pet shop","pets"]].forEach(([label,place])=>{
+[["🏡 Casa de Luna","house1"],["🧸 Lojinha","shop"],["🏠 Casa da Amizade","house2"],["🌷 Casinha do Jardim","house3"],["🎠 Parque","park"],["🛒 Mercado","market"],["🏫 Escola","school"],["✂️ Salão","salon"],["🐾 Pet shop","pets"]].forEach(([label,place])=>{
   const button=document.createElement("button");
   button.type="button";
   button.className="place-shortcut";button.dataset.destination=place;
@@ -1783,15 +1848,57 @@ const houseModels=[["Encantada","#f5b6d1","#b878a4"],["Moderna","#bce8dd","#548e
 let residentialPlots={},residentialUnsub=null,residentialUid=null;
 const plotLayer=document.createElement("div");plotLayer.className="cw-residential-plots";sky.append(plotLayer);
 const plotDialog=document.createElement("dialog");plotDialog.className="cw-plot-dialog";document.body.append(plotDialog);
+function cwPlotTitle(plot){
+ const name=plot?.owner&&plot.owner===currentUser?.uid?cwPrimaryName()||plot.name:plot?.name;
+ return cwHouseTitle(name);
+}
+function cwRefreshHomeIdentity(){
+ const title=cwHouseTitle(cwPrimaryName());
+ placeData.house1.title=title;
+ const demoHouse=sky.querySelector(".house-one");
+ demoHouse.setAttribute("aria-label","Entrar em "+title);
+ demoHouse.querySelector(".cw-home-nameplate").textContent=title;
+ const shortcut=placeShortcuts.querySelector('[data-destination="house1"]');
+ if(shortcut)shortcut.textContent="🏡 "+title;
+ const opened=$("place-scene").dataset.place;
+ for(const [i,plot] of Object.entries(residentialPlots)){
+   if(!plot?.owner)continue;
+   placeData["lot"+i]={...placeData.house1,title:cwPlotTitle(plot),description:"Seu cantinho particular."};
+ }
+ if(opened==="house1"||/^lot[0-9]$/.test(opened||"")){
+   const data=placeData[opened];if(data)$("place-title").textContent=data.title;
+ }
+}
+const cwPendingPlotNames=new Map();
+async function cwSyncOwnedPlotName(knownPlots){
+ const uid=currentUser?.uid,name=cwPrimaryName();
+ if(!uid||!db||!name)return;
+ if(knownPlots&&!Object.values(knownPlots).some(p=>p?.owner===uid&&p.name!==name))return;
+ const key=JSON.stringify([uid,name]);
+ if(cwPendingPlotNames.has(key))return cwPendingPlotNames.get(key);
+ const work=(async()=>{
+   const records=knownPlots??(await get(ref(db,"residential/v1/plots"))).val()??{};
+   if(currentUser?.uid!==uid||cwPrimaryName()!==name)return;
+   const owned=Object.entries(records).find(([i,plot])=>/^\d$/.test(i)&&plot?.owner===uid);
+   if(!owned||owned[1].name===name)return;
+   await runTransaction(ref(db,"residential/v1/plots/"+owned[0]),old=>{
+     if(!old||old.owner!==uid||old.name===name||currentUser?.uid!==uid||cwPrimaryName()!==name)return;
+     return {...old,name};
+   },{applyLocally:false});
+ })();
+ cwPendingPlotNames.set(key,work);
+ try{await work;}finally{cwPendingPlotNames.delete(key);}
+}
+
 function houseGraphic(model){const m=houseModels[model]||houseModels[0];const themes=["♥","☀","☁","🍄","★","🌿","🌴","🎀","🐱","🌈"];const roof=["#f48da6","#f6ce63","#72b8e9","#f35f65","#b49ae3","#91cda4","#eac36f","#f7a7b9","#87c36b","#a7d8ef"][model]||"#f48da6";const arch=model===3?'M12 92 Q8 12 100 12 Q192 12 188 92 Q100 65 12 92Z':model===1?'M15 90 V44 Q15 22 45 22 H155 Q185 22 185 44 V90Z':model===4||model===8?'M10 90 Q20 20 100 20 Q180 20 190 90 Q175 106 155 87 Q130 106 100 87 Q70 106 45 87 Q25 106 10 90Z':'M10 86 L67 22 Q100 0 133 22 L190 86 Q190 99 176 99 L100 39 L24 99 Q10 99 10 86Z';return '<svg class="cw-lot-illustration" viewBox="0 0 200 168" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" stroke="#493b43" stroke-width="2.5" stroke-linejoin="round"><rect x="28" y="65" width="144" height="100" rx="9" fill="#fff1dd"/><rect x="142" y="15" width="15" height="40" rx="3" fill="'+roof+'"/><path d="'+arch+'" fill="'+roof+'"/><path d="M78 165 V120 A22 22 0 0 1 122 120 V165Z" fill="'+roof+'"/><circle cx="113" cy="143" r="3" fill="#ffe497"/>'+[40,132].map(x=>'<path d="M'+x+' 139 v-23 a14 14 0 0 1 28 0 v23Z" fill="#9edcf2" stroke="#775d62"/><path d="M'+(x+14)+' 103 v36 M'+x+' 121 h28" stroke="white"/><rect x="'+(x-3)+'" y="139" width="34" height="10" rx="4" fill="#b77e52"/>'+[0,1,2].map(k=>'<circle cx="'+(x+4+k*10)+'" cy="137" r="6" fill="'+(k===1?'#ffe69a':'#f6a6c5')+'" stroke="#69934f" stroke-width="1.5"/>').join('')).join('')+'<circle cx="100" cy="78" r="13" fill="#a7dcef"/><path d="M87 78h26 M100 65v26" stroke="white"/><text x="100" y="36" text-anchor="middle" font-size="28" stroke="none" fill="#fff1a6">'+themes[model]+'</text>'+(model===3?'<g fill="#fff4e5" stroke="none"><circle cx="55" cy="48" r="12"/><circle cx="137" cy="38" r="16"/><circle cx="100" cy="22" r="7"/></g>':'')+'<g fill="#8bc66d"><path d="M12 165 Q0 151 14 148 Q9 132 24 137 Q36 133 39 148 Q49 147 48 165Z"/><path d="M153 165 Q147 148 160 148 Q160 133 174 139 Q185 133 188 149 Q201 150 192 165Z"/></g><path d="M20 166 H181" stroke="#886f64" stroke-linecap="round"/></svg>';}
-async function enterPrivateHome(i){const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;placeData[place]={...placeData.house1,title:"Minha casa",description:"Seu cantinho particular. Use o pincel para decorar."};try{const snap=await get(ref(db,"users/"+uid+"/homeLayout/"+place));if(snap.exists())localStorage.setItem("celine-layout-v1-"+uid+"-"+place,JSON.stringify(snap.val()));}catch(e){console.error(e);}if(currentUser?.uid!==uid||!onlineSession)return;const chosen=$("world-character").value;const idx=chosen!==""&&characters[Number(chosen)]?Number(chosen):characters.findIndex(c=>!c.location?.place);openPlace(place,idx>=0?idx:null);}
-function renderPlots(){const enabled=!!onlineSession&&district==="home";plotLayer.hidden=!enabled;for(const [selector,place] of buildings)if(/^house[123]$/.test(place))document.querySelector(selector).style.display=enabled?"none":district==="home"?"":"none";if(!enabled)return;sky.style.width="2900px";plotLayer.replaceChildren();for(let i=0;i<10;i++){const rec=residentialPlots[i],b=document.createElement("button");b.type="button";b.className="cw-residential-lot";b.dataset.lot=String(i);b.style.left=(35+i*280)+"px";b.innerHTML=rec?houseGraphic(rec.model):vacantLotArt(i);const label=document.createElement("strong");label.textContent=rec?(rec.name||"Morador"):"Terreno "+(i+1);if(rec){label.className="cw-owner-tag";if(rec.owner===currentUser?.uid){label.classList.add("cw-owner-self");label.title="Minha casa";}}b.append(label);b.onclick=()=>choosePlot(i);plotLayer.append(b);}}
-function choosePlot(i){const rec=residentialPlots[i];if(rec){if(rec.owner!==currentUser?.uid){cwRingDoor(i,rec);return;}showOwnedHome(i);return;}if(Object.values(residentialPlots).some(p=>p.owner===currentUser?.uid)){gameAlert("Você já possui um terreno.");return;}plotDialog.replaceChildren();const heading=document.createElement("h2");heading.textContent="Escolha sua casa • Terreno "+(i+1);plotDialog.append(heading);const grid=document.createElement("div");grid.className="cw-house-models";houseModels.forEach((m,index)=>{const b=document.createElement("button");b.innerHTML=houseGraphic(index);const t=document.createElement("strong");t.textContent=m[0];b.append(t);b.onclick=async()=>{if(!await gameConfirm("Construir "+m[0]+" neste terreno gratuitamente?"))return;const uid=currentUser?.uid;if(!uid||!onlineSession)return;grid.querySelectorAll("button").forEach(n=>n.disabled=true);try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>{if(old!==null)return;return {owner:uid,model:index,name:String(characters[0]?.name||"Morador").slice(0,40)};});if(!result.committed)gameAlert("Terreno indisponível ou você já possui uma casa.");else plotDialog.close();}catch(e){console.error(e);gameAlert("Não foi possível reservar. Confira as regras do Firebase.");}finally{grid.querySelectorAll("button").forEach(n=>n.disabled=false);}};grid.append(b);});plotDialog.append(grid);const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();plotDialog.append(close);plotDialog.showModal();}
-setInterval(()=>{const uid=onlineSession?.uid||null;if(uid!==residentialUid){residentialUnsub?.();residentialUnsub=null;residentialUid=uid;residentialPlots={};if(uid)residentialUnsub=onValue(ref(db,"residential/v1/plots"),snap=>{residentialPlots=snap.val()||{};for(const [i,p] of Object.entries(residentialPlots)){if(p?.owner===uid)placeData["lot"+i]={...placeData.house1,title:"Minha casa",description:"Seu cantinho particular."};}renderPlots();},e=>console.error("Terrenos:",e));}const enabled=!!uid&&district==="home";if(plotLayer.hidden===enabled||enabled&&sky.style.width!=="2900px")renderPlots();},250);
+async function enterPrivateHome(i){const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;placeData[place]={...placeData.house1,title:cwPlotTitle(residentialPlots[i]),description:"Seu cantinho particular. Use o pincel para decorar."};try{const snap=await get(ref(db,"users/"+uid+"/homeLayout/"+place));if(snap.exists())localStorage.setItem("celine-layout-v1-"+uid+"-"+place,JSON.stringify(snap.val()));}catch(e){console.error(e);}if(currentUser?.uid!==uid||!onlineSession)return;const chosen=$("world-character").value;const idx=chosen!==""&&characters[Number(chosen)]?Number(chosen):characters.findIndex(c=>!c.location?.place);openPlace(place,idx>=0?idx:null);}
+function renderPlots(){const enabled=!!onlineSession&&district==="home";plotLayer.hidden=!enabled;for(const [selector,place] of buildings)if(/^house[123]$/.test(place))document.querySelector(selector).style.display=enabled?"none":district==="home"?"":"none";if(!enabled)return;sky.style.width="2900px";plotLayer.replaceChildren();for(let i=0;i<10;i++){const rec=residentialPlots[i],b=document.createElement("button");b.type="button";b.className="cw-residential-lot";b.dataset.lot=String(i);b.style.left=(35+i*280)+"px";b.innerHTML=rec?houseGraphic(rec.model):vacantLotArt(i);const label=document.createElement("strong");label.textContent=rec?cwPlotTitle(rec):"Terreno "+(i+1);if(rec){label.className="cw-owner-tag";if(rec.owner===currentUser?.uid){label.classList.add("cw-owner-self");label.title=cwPlotTitle(rec);}}b.append(label);b.onclick=()=>choosePlot(i);plotLayer.append(b);}}
+function choosePlot(i){const rec=residentialPlots[i];if(rec){if(rec.owner!==currentUser?.uid){cwRingDoor(i,rec);return;}showOwnedHome(i);return;}if(Object.values(residentialPlots).some(p=>p.owner===currentUser?.uid)){gameAlert("Você já possui um terreno.");return;}plotDialog.replaceChildren();const heading=document.createElement("h2");heading.textContent="Escolha sua casa • Terreno "+(i+1);plotDialog.append(heading);const grid=document.createElement("div");grid.className="cw-house-models";houseModels.forEach((m,index)=>{const b=document.createElement("button");b.innerHTML=houseGraphic(index);const t=document.createElement("strong");t.textContent=m[0];b.append(t);b.onclick=async()=>{if(!await gameConfirm("Construir "+m[0]+" neste terreno gratuitamente?"))return;const uid=currentUser?.uid;if(!uid||!onlineSession)return;grid.querySelectorAll("button").forEach(n=>n.disabled=true);try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>{if(old!==null)return;return {owner:uid,model:index,name:cwPrimaryName()||"Morador"};});if(!result.committed)gameAlert("Terreno indisponível ou você já possui uma casa.");else plotDialog.close();}catch(e){console.error(e);gameAlert("Não foi possível reservar. Confira as regras do Firebase.");}finally{grid.querySelectorAll("button").forEach(n=>n.disabled=false);}};grid.append(b);});plotDialog.append(grid);const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();plotDialog.append(close);plotDialog.showModal();}
+setInterval(()=>{const uid=onlineSession?.uid||null;if(uid!==residentialUid){residentialUnsub?.();residentialUnsub=null;residentialUid=uid;residentialPlots={};if(uid)residentialUnsub=onValue(ref(db,"residential/v1/plots"),snap=>{residentialPlots=snap.val()||{};cwRefreshHomeIdentity();renderPlots();cwSyncOwnedPlotName(residentialPlots).catch(error=>console.error("Nome da casa:",error));},e=>console.error("Terrenos:",e));}const enabled=!!uid&&district==="home";if(plotLayer.hidden===enabled||enabled&&sky.style.width!=="2900px")renderPlots();},250);
 plotLayer.hidden=true;
 
 /* v122 owner-controlled release of residential property */
-function showOwnedHome(i){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid)return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 Minha casa";plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);plotDialog.append(art);const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";enter.onclick=()=>{plotDialog.close();enterPrivateHome(i);};const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";release.onclick=async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração será perdida. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}localStorage.removeItem("celine-layout-v1-"+uid+"-"+place);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+place),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}};const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();const actions=document.createElement("div");actions.className="cw-home-actions";actions.append(enter,release,close);plotDialog.append(actions);plotDialog.showModal();}
+function showOwnedHome(i){const rec=residentialPlots[i];if(!rec||rec.owner!==currentUser?.uid)return;plotDialog.replaceChildren();const title=document.createElement("h2");title.textContent="🏡 "+cwPlotTitle(rec);plotDialog.append(title);const art=document.createElement("div");art.innerHTML=houseGraphic(rec.model);plotDialog.append(art);const enter=document.createElement("button");enter.textContent="Entrar na casa";enter.className="button button-primary";enter.onclick=()=>{plotDialog.close();enterPrivateHome(i);};const release=document.createElement("button");release.textContent="Liberar terreno";release.className="cw-release-home";release.onclick=async()=>{if(!await gameConfirm("Excluir sua casa e liberar este terreno para outro jogador? A decoração será perdida. Seus personagens e animais serão preservados."))return;const uid=currentUser?.uid,place="lot"+i;if(!uid||residentialPlots[i]?.owner!==uid)return;release.disabled=true;enter.disabled=true;try{const result=await runTransaction(ref(db,"residential/v1/plots/"+i),old=>old?.owner===uid?null:undefined);if(!result.committed){gameAlert("Não foi possível liberar este terreno.");return;}if(currentUser?.uid!==uid)return;if($("place-scene").dataset.place===place&&!$("place-overlay").classList.contains("hidden"))closePlace();for(const c of characters){if(c.location?.place===place)delete c.location;if(Array.isArray(c.pets))for(const p of c.pets)if(p.stay?.place===place)delete p.stay;}localStorage.removeItem("celine-layout-v1-"+uid+"-"+place);delete placeData[place];refreshStreetActors();plotDialog.close();const cleanup=await Promise.allSettled([set(ref(db,"users/"+uid+"/homeLayout/"+place),null),saveCharacters()]);if(cleanup.some(x=>x.status==="rejected"))gameAlert("Terreno liberado, mas parte da limpeza não foi sincronizada.");else gameAlert("Terreno liberado! Agora outro jogador pode adquiri-lo.");}catch(e){console.error(e);gameAlert("Não foi possível liberar o terreno. Confira as regras do Firebase.");}finally{release.disabled=false;enter.disabled=false;}};const close=document.createElement("button");close.textContent="Voltar";close.onclick=()=>plotDialog.close();const actions=document.createElement("div");actions.className="cw-home-actions";actions.append(enter,release,close);plotDialog.append(actions);plotDialog.showModal();}
 
 /* v123 in-game modal queue, no browser alert/confirm */
 let gameNoticeQueue=[],gameNoticeActive=false;
@@ -1814,7 +1921,7 @@ function cwHostPresent(uid,place){const rec=onlineSession?.snapshot?.[uid];retur
 function cwOwnHome(){const place=$("place-scene").dataset.place;return onlineSession&&!$("place-overlay").classList.contains("hidden")&&/^lot[0-9]$/.test(place)&&residentialPlots[Number(place.slice(3))]?.owner===onlineSession.uid&&$("place-scene").querySelector('.world-player[data-character-index]:not([style*="display: none"])')?place:"";}
 function cwVisitPayload(actors,place,inside){const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(own){let layout={};try{layout=JSON.parse(localStorage.getItem("celine-layout-v1-"+onlineSession.uid+"-"+own)||"{}");}catch(_){}const scene=$("place-scene");const positions={};scene.querySelectorAll("[data-message]").forEach((o,i)=>{const p=(o.style.translate||"").match(/-?[\d.]+/g);if(p?.length>=2)positions[i]=[Number(p[0])/Math.max(1,scene.clientWidth),Number(p[1])/Math.max(1,scene.clientHeight)];});const lamp=scene.querySelector(".luna-table-lamp");actors.home={place:own,grants:cwGrants,layout,positions,lampLit:layout.lampLit!==false};}if(cwVisit)actors.visit={owner:cwVisit.owner,place:cwVisit.place,token:cwVisit.token,...(cwVisit.lampRequest?{lampRequest:cwVisit.lampRequest}:{})};}
 async function cwRingDoor(i,rec){const place="lot"+i;if(!cwHostPresent(rec.owner,place)){gameAlert("O morador não está em casa.");return;}if(cwVisit){gameAlert("Você já tem uma visita em andamento.");return;}if(!await gameConfirm("Tocar a campainha de "+(rec.name||"Morador")+"?"))return;if(!onlineSession||!cwHostPresent(rec.owner,place))return;cwVisit={owner:rec.owner,place,token:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:Date.now(),entered:false};gameAlert("Campainha tocada! Aguarde a resposta.");}
-async function cwCheckVisits(){const session=onlineSession;if(!session)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){cwVisit=null;try{if(!$("place-overlay").classList.contains("hidden")&&$("place-scene").dataset.place===v.place)closePlace();}finally{for(const c of characters)if(c.location?.place===v.place)delete c.location;saveCharacters().catch(console.error);refreshStreetActors();cwVisitEndedToast();}}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:"Casa de "+(residentialPlots[Number(v.place.slice(3))]?.name||"Morador")};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
+async function cwCheckVisits(){const session=onlineSession;if(!session)return;const own=cwOwnHome();if(own!==cwHomePlace){cwHomePlace=own;cwGrants={};}if(cwVisit){const v=cwVisit,grant=session.snapshot[v.owner]?.actors?.home?.grants?.[session.uid];if(!cwHostPresent(v.owner,v.place)||grant==="no:"+v.token||(!v.entered&&Date.now()-v.time>60000)||(v.entered&&grant!==v.token)){if(v.entered){cwVisit=null;try{if(!$("place-overlay").classList.contains("hidden")&&$("place-scene").dataset.place===v.place)closePlace();}finally{for(const c of characters)if(c.location?.place===v.place)delete c.location;saveCharacters().catch(console.error);refreshStreetActors();cwVisitEndedToast();}}else{cwVisit=null;gameAlert(grant==="no:"+v.token?"O morador não aceitou a visita.":"O morador não está disponível.");}}else if(!v.entered&&grant===v.token){v.entered=true;placeData[v.place]={...placeData.house1,title:cwPlotTitle(residentialPlots[Number(v.place.slice(3))])};const idx=characters.findIndex(c=>!c.location?.place);if(idx<0){cwVisit=null;gameAlert("Leve um personagem para a rua antes de visitar.");return;}openPlace(v.place,idx);}}
 if(!own||cwDoorBusy)return;for(const [uid,record] of Object.entries(session.snapshot||{})){const req=record?.actors?.visit;if(uid===session.uid||!req||req.owner!==session.uid||req.place!==own||typeof req.token!=="string"||Date.now()-Number(record.updated)>30000)continue;const key=uid+":"+req.token;if(cwSeenRequests.has(key))continue;cwSeenRequests.add(key);cwDoorBusy=true;const name=Object.values(record.actors).find(v=>v?.look)?.look?.name||"Um jogador";try{const ok=await gameConfirm(name+" tocou a campainha. Aceitar visita?");if(onlineSession===session&&cwOwnHome()===own)cwGrants[uid]=ok?req.token:"no:"+req.token;}finally{cwDoorBusy=false;}break;}}
 setInterval(()=>{if(onlineSession)cwCheckVisits();},1000);
 
