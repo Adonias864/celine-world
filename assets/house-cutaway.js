@@ -1,14 +1,6 @@
 /* Original scenery. Walls are drawn in cross-section behind the playable
    floor; nothing in this layer intercepts a character or a portable item. */
 const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
-const arch=svg("0 0 124 221",`
-<path d="M4 211V16h116v196H94v-92Q94 83 62 77 29 82 29 120v92Z" fill="#c49984" opacity=".18" transform="translate(3 3)"/>
-<path d="M5 9h114v196H92v-93q0-28-30-34-30 6-30 34v93H5Z" fill="#f4ddbf" stroke="#b38373" stroke-width="2.6" stroke-linejoin="round"/>
-<path d="M14 16h97v187H92v-92q0-28-30-34-30 6-30 34v92H14Z" fill="#ddbb9d"/>
-<path d="M23 201v-89q0-33 39-42 39 9 39 42v89" fill="none" stroke="#fff0d0" stroke-width="6"/>
-<path d="M32 201v-89q0-28 30-34 30 6 30 34v89M12 24h98" fill="none" stroke="#b48977" stroke-width="2" stroke-linecap="round"/>
-<path d="M7 192h24v13H7Zm86 0h24v13H93Z" fill="#bb8c77"/>
-`,"cut-arch-art");
 const pendant=svg("0 0 70 72",`
 <path d="M35 0v34" stroke="#a37c82" stroke-width="2.5"/>
 <path d="M10 52Q15 29 35 28q20 1 25 24Z" fill="currentColor" stroke="#a98081" stroke-width="2.5"/>
@@ -59,12 +51,24 @@ const livingTable=svg("0 0 150 103",`
 <path d="M91 46q0-5 7-5h10q7 0 7 5t-7 6h-10q-7 0-7-6Z" fill="#c6a7c6" stroke="#987c9a" stroke-width="1.8"/>
 <path d="M98 45h11" stroke="#f9e8df" stroke-width="2" stroke-linecap="round"/>
 `);
+export const houseWardrobe=svg("0 0 82 131",`
+<ellipse cx="41" cy="125" rx="37" ry="4.5" fill="#865e5d30"/>
+<path d="M15 111v12m51-12v12" stroke="#967c78" stroke-width="6" stroke-linecap="round"/>
+<rect x="6" y="9" width="70" height="108" rx="8" fill="#cc99b0" stroke="#976f88" stroke-width="2.6"/>
+<rect x="4" y="4" width="74" height="10" rx="5" fill="#e9b9c9" stroke="#a5778e" stroke-width="2.4"/>
+<rect x="12" y="18" width="27" height="69" rx="4" fill="#efd0dc" stroke="#b586a0" stroke-width="1.9"/>
+<rect x="43" y="18" width="27" height="69" rx="4" fill="#efd0dc" stroke="#b586a0" stroke-width="1.9"/>
+<path d="M18 22h15m16 0h15" fill="none" stroke="#fff1e8" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M27 41l-8 6h17l-9-6v-3a3 3 0 0 1 5-2" fill="none" stroke="#ac7e93" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 56v10m18-10v10" fill="none" stroke="#895e75" stroke-width="3" stroke-linecap="round"/>
+<rect x="12" y="93" width="58" height="17" rx="4" fill="#e7b0c6" stroke="#af8097" stroke-width="2"/>
+<path d="M33 101h16" fill="none" stroke="#956780" stroke-width="2.7" stroke-linecap="round"/>
+`,"cut-wardrobe-art");
 export const houseCutaway=`
 <div class="cut-shell" aria-hidden="true">
  <div class="cut-wall"></div><div class="cut-ceiling"></div><div class="cut-floor"></div><div class="cut-baseboard"></div>
  <div class="cut-bedroom-detail"></div><div class="cut-living-detail"></div><div class="cut-kitchen-tiles"></div>
  <div class="cut-pendant at-bed">${pendant}</div><div class="cut-pendant at-sofa">${pendant}</div><div class="cut-pendant at-stove">${pendant}</div>
- <div class="cut-arch at-bed">${arch}</div><div class="cut-arch at-kitchen">${arch}</div><div class="cut-end-post"></div>
  <div class="cut-shelf">${deskShelf}</div><div class="cut-picture">${picture}</div>
  <div class="cut-bedroom-window"></div><div class="cut-cupboards">${cupboards}</div>
  <div class="cut-runner">${runner}</div><div class="cut-coffee-table">${livingTable}</div>

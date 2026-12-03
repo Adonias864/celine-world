@@ -1,11 +1,11 @@
-/* A continuous wooden floor in front of a dollhouse cutaway. The columns
-   and arches end at the far wall, never in the playable foreground. */
+/* A continuous wooden floor in front of a dollhouse cutaway. Furnishings
+   and wall finishes distinguish the rooms without decorative doorways. */
 #world-screen .place-scene.cw-home-zoned {
  --cut-seam:64%;--cut-wall:#f7e3c9;--cut-wood:#ebbf99;--cut-floor:#f1d2ae;
  --cut-accent:#d89bad;--cut-accent-dark:#ac778c;--cut-sofa:#d6a1bb;
  background:#f5dcc0;
 }
-#world-screen .place-scene.cw-home-zoned:not(:has(.cw-bathroom)) {width:clamp(820px,171%,1560px)!important}
+#world-screen .place-scene.cw-home-zoned:not(:has(.cw-bathroom)) {width:clamp(920px,171%,1560px)!important}
 #world-screen .cw-home-zoned[data-home-art="house2"] {--cut-wall:#e9eddb;--cut-wood:#dfbd9a;--cut-floor:#edcfac;--cut-accent:#9bbfc1;--cut-accent-dark:#73989f;--cut-sofa:#96bfc8;}
 #world-screen .cw-home-zoned[data-home-art="house3"] {--cut-wall:#f5ead0;--cut-wood:#eac8a0;--cut-floor:#f2d8b7;--cut-accent:#b2c1a2;--cut-accent-dark:#839d83;--cut-sofa:#a8c4a1;}
 #world-screen .cw-home-zoned>.room-wall,#world-screen .cw-home-zoned>.room-floor,#world-screen .cw-home-zoned>.room-decor {display:none}
@@ -18,14 +18,11 @@
 .cut-baseboard {top:calc(var(--cut-seam) - 3%);height:3.4%;left:0;right:0;background:linear-gradient(#fff0d3 0 32%,#ddb392 33% 63%,#b88874 64%);box-shadow:0 3px 0 #95635032;z-index:2}
 .cut-bedroom-detail {left:2.1%;width:20%;top:16%;bottom:38%;border-radius:18px 18px 0 0;background:radial-gradient(ellipse at 37% 33%,#fff2dd,transparent 66%),radial-gradient(circle,#db9fac6b 1px,transparent 2px) 2px 2px/19px 19px;opacity:.72;}
 .cut-living-detail {left:27.5%;width:22%;top:35%;bottom:38%;border-top:3px solid #e1b996;border-radius:5px;background:repeating-linear-gradient(90deg,#fff0d86e 0 20px,#d9a78835 21px 23px);}
-.cut-kitchen-tiles {left:54.3%;width:24%;top:31%;bottom:36%;border-top:3px solid #e4bd9e;border-bottom:2px solid #c7a890;background:repeating-conic-gradient(#e6e8cd 0 25%,#f6ebcd 0 50%,#e6e8cd 0 75%,#f6ebcd 0) 0 0/28px 28px;opacity:.85;}
-.cut-arch {width:clamp(57px,8.2%,114px);top:11%;height:56%;z-index:3;translate:-50% 0}
-.cut-arch.at-bed {left:25%}.cut-arch.at-kitchen {left:52.4%}
-.cut-arch svg {height:100%;width:100%;}
+.cut-kitchen-tiles {left:51.2%;width:27.1%;top:31%;bottom:36%;border-top:3px solid #e4bd9e;border-bottom:2px solid #c7a890;background:repeating-conic-gradient(#e6e8cd 0 25%,#f6ebcd 0 50%,#e6e8cd 0 75%,#f6ebcd 0) 0 0/28px 28px;opacity:.85;}
 .cut-pendant {top:13%;width:clamp(36px,5.2%,74px);height:24%;color:#dcb0a7;z-index:2;}
 .cut-pendant.at-bed {left:16.1%;color:var(--cut-accent)}
 .cut-pendant.at-sofa {left:43%;color:#e2b18d;}
-.cut-pendant.at-stove {left:58%;color:#bcaa95;}
+.cut-pendant.at-stove {left:56%;color:#bcaa95;}
 #world-screen.cw-world-night .cut-lamp-glow {filter:drop-shadow(0 0 4px #ffd48b)}
 .cut-shelf {left:14.2%;top:35%;width:10%;height:17%;z-index:2;}
 .cut-picture {left:45.8%;top:28%;width:5%;height:24%;z-index:2;}
@@ -35,7 +32,6 @@
 .cut-bedroom-window::before {top:52%;left:0;right:0;height:3px;}
 .cut-bedroom-window::after {left:49%;top:0;bottom:0;width:3px;}
 .cut-cupboards {left:68%;width:11%;height:17%;top:20%;z-index:2;}
-.cut-end-post {left:79.6%;width:1%;top:14%;height:50%;border-inline:2px solid #b38373;background:#e2ba99;z-index:2;}
 .cut-runner {left:83%;width:10%;height:16%;bottom:21%;z-index:2}
 .cut-coffee-table {left:42.4%;width:10.1%;height:26%;bottom:17%;z-index:2;}
 #world-screen .cw-home-zoned>.room-window {left:30%;top:23%;width:clamp(73px,12%,158px);height:clamp(52px,30%,139px);z-index:3;}
@@ -104,8 +100,7 @@
 #world-screen.cw-world-night .cw-home-zoned>.room-window .cw-window-view {background-image:url("sky/view-night.svg");}
 .cut-bedroom-window {left:7.9%;top:auto;bottom:calc(var(--cut-contact) + clamp(33px,13dvh,58px));width:calc(var(--cut-window-h) * 1.07);height:var(--cut-window-h);border-radius:28% 28% 10% 10% / 33% 33% 12% 12%;border-width:clamp(3px,1.35dvh,6px);}
 .cut-picture {left:45.8%;top:28%;width:4.9%;height:17%}
-.cut-shelf {left:16.2%;top:30%;width:7.3%;height:14%;}
-.cut-arch {height:54%;top:11.3%;}
+.cut-shelf {left:16.2%;top:25%;width:7.3%;height:12%;}
 #world-screen .cw-home-zoned > .room-bed {left:4.3%;width:clamp(108px,41dvh,172px);height:clamp(48px,19dvh,82px);bottom:calc(var(--cut-contact) - 16%);border-radius:13px 13px 9px 9px;}
 #world-screen .cw-home-zoned > .room-bed::before {height:105%;left:-4px;width:12px;}
 #world-screen .cw-home-zoned > .room-sofa {left:31.2%;width:clamp(116px,43dvh,181px);height:clamp(48px,19dvh,82px);bottom:calc(var(--cut-contact) - 14%);}
@@ -120,11 +115,27 @@
 #world-screen .cw-home-zoned > .garden-chair {left:74.5%;bottom:calc(var(--cut-contact) - 24%);}
 .cut-coffee-table {left:41.5%;bottom:calc(var(--cut-contact) - 16%);height:20%;width:clamp(53px,21dvh,108px);z-index:4;}
 .cut-runner {left:auto;right:var(--cut-entry-inset);width:calc(2 * var(--cut-door-w) + var(--cut-door-gap));height:11%;bottom:calc(var(--cut-contact) - 12%);}
-.cut-end-post {left:auto;right:calc(var(--cut-entry-inset) + 2 * var(--cut-door-w) + var(--cut-door-gap) + 1.2%);}
-.home-kitchen-units {left:54.2%;width:min(25%,calc(100% - 54.2% - var(--cut-entry-inset) - 2 * var(--cut-door-w) - var(--cut-door-gap) - 2.5%));bottom:calc(var(--cut-contact) - 3%);}
+.home-kitchen-units {
+ left:51.2%;width:min(28%,calc(100% - 51.2% - var(--cut-entry-inset) - 2 * var(--cut-door-w) - var(--cut-door-gap) - 1.4%));
+ top:17%;bottom:calc(var(--cut-contact) - 4%);
+ grid-template-columns:1.14fr 1.09fr .96fr 1.12fr;gap:clamp(3px,.8vw,10px);
+}
+#world-screen .home-kitchen-units button {height:max-content;min-height:0;justify-content:center;}
+#world-screen .home-kitchen-units button svg {width:100%;max-width:102px;max-height:49dvh;height:auto;}
+#world-screen .home-kitchen-units [data-kitchen-unit="fridge"] svg {max-width:105px;max-height:47dvh;}
+#world-screen .home-kitchen-units [data-kitchen-unit="pantry"] svg {max-width:100px;max-height:44dvh;}
+#world-screen .home-kitchen-units [data-kitchen-unit="stove"] {height:max-content;}
+#world-screen .home-kitchen-units [data-kitchen-unit="stove"] svg {max-height:37dvh;}
+#world-screen .cw-home-zoned > .room-cabinet {
+ left:22.3%;top:auto;bottom:calc(var(--cut-contact) - 6%);
+ width:clamp(47px,16.8dvh,70px);height:clamp(76px,27dvh,112px);
+ border:0;padding:0;margin:0;background:none;box-shadow:none;overflow:visible;
+}
+#world-screen .cw-home-zoned > .room-cabinet::before,#world-screen .cw-home-zoned > .room-cabinet::after {content:none;}
+.cut-wardrobe-art {width:100%;height:100%;display:block;pointer-events:none;}
 .home-kitchen-units>.cut-sink {grid-column:3;align-self:end;pointer-events:none;}
-.home-kitchen-units>.cut-sink svg {display:block;width:100%;height:auto;}
-.cut-cupboards {left:67%;width:10.1%;}
+.home-kitchen-units>.cut-sink svg {display:block;width:100%;height:auto;transform:scaleY(1.23);transform-origin:50% 100%;}
+.cut-cupboards {left:65.3%;width:12.1%;top:15.5%;}
 #world-screen .place-scene.cw-home-zoned > :is(.cw-street-door,.cw-hygiene-entry) {
  top:auto!important;bottom:calc(var(--cut-contact) - 1px)!important;
  width:var(--cut-door-w)!important;height:var(--cut-door-h)!important;
@@ -151,7 +162,7 @@
 .cut-door-glass--bath {background:linear-gradient(128deg,#e8fff09a,transparent 69%),repeating-linear-gradient(90deg,#e9f6ed70 0 1px,transparent 1.5px 3.5px),#9dc5be;}
 #world-screen .place-scene.cw-home-zoned > .room-window {transform:none;}
 #world-screen .cw-home-zoned > .cw-trash-bin:not([style*="left:"]) {
- left:52.4%;right:auto;bottom:calc(var(--cut-contact) - 9%);
+ left:49.5%;right:auto;bottom:calc(var(--cut-contact) - 9%);
  width:clamp(26px,8.5dvh,40px);height:clamp(32px,11dvh,53px);
 }
 #world-screen .place-overlay:has(.cw-home-zoned) > .cw-decor-toggle {

@@ -1,7 +1,7 @@
-import {cutSink} from "./house-cutaway.js?v=208";
+import {cutSink} from "./house-cutaway.js?v=209";
 import {marketName,marketItemArt} from "./market.js?v=204";
 const svg=(view,body)=>`<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
-const fridge=svg("0 0 94 144",`
+const fridge=svg("8 6 78 137",`
 <ellipse cx="47" cy="137" rx="43" ry="5" fill="#5e665e33"/>
 <rect x="12" y="10" width="70" height="124" rx="14" fill="#a4cbb8" stroke="#6c988c" stroke-width="3"/>
 <path d="M16 47h62" stroke="#6c988c" stroke-width="3"/>
@@ -11,7 +11,7 @@ const fridge=svg("0 0 94 144",`
 <path d="M54 73h8m-9 5h7" stroke="#ae876f" stroke-width="1.5" stroke-linecap="round"/>
 <circle cx="51" cy="65" r="3.3" fill="#d985a7"/><path d="M52 29c3-7 10-2 7 2 5-1 7 5 1 8-4 4-9 0-11-3-2-3 0-6 3-7Z" fill="#f3df9c"/>
 `);
-const pantry=svg("0 0 98 144",`
+const pantry=svg("4 10 90 133",`
 <ellipse cx="49" cy="137" rx="45" ry="5" fill="#5e665e33"/>
 <path d="M22 124v11m54-11v11" stroke="#a47768" stroke-width="7" stroke-linecap="round"/>
 <rect x="10" y="19" width="78" height="110" rx="9" fill="#d9ad86" stroke="#ad805f" stroke-width="3"/>
@@ -24,7 +24,7 @@ const pantry=svg("0 0 98 144",`
 <path d="M49 87v30m-10-16v6m18-6v6" stroke="#a97c67" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="7" y="16" width="84" height="8" rx="4" fill="#edc39d" stroke="#af8366" stroke-width="2"/>
 `);
-const stove=svg("0 0 110 126",`
+const stove=svg("5 6 100 120",`
 <ellipse cx="55" cy="120" rx="51" ry="5" fill="#5e665e33"/>
 <path d="M18 108v10m74-10v10" stroke="#877b9b" stroke-width="5" stroke-linecap="round"/>
 <rect x="9" y="39" width="92" height="74" rx="12" fill="#d6c0e2" stroke="#9882aa" stroke-width="3"/>

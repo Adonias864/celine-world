@@ -1,5 +1,5 @@
-import {houseCutaway,houseInteriorDoor} from "./assets/house-cutaway.js?v=208";
-import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=208";
+import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=209";
+import {kitchenScene,kitchenKeyFor,readKitchenStock,changeKitchenStock,paintStockList} from "./assets/kitchen.js?v=209";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=204";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=204";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
@@ -1915,8 +1915,8 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   });
   if(template==="house1"){
     const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet";
-    cabinet.innerHTML="<span>♡</span>";cabinet.setAttribute("aria-label","Armário");
-    cabinet.addEventListener("click",()=>openRoomWardrobe(activeActor,place));scene.append(cabinet);
+    cabinet.innerHTML=houseWardrobe;cabinet.setAttribute("aria-label","Armário");
+    tapSceneControl(cabinet,()=>openRoomWardrobe(activeActor,place));scene.append(cabinet);
   }
   $("place-overlay").querySelector(":scope > .cw-decor-toggle")?.remove();
   if(isHouse&&!visiting){const brush=document.createElement("button");brush.type="button";brush.className="cw-decor-toggle";brush.setAttribute("aria-label","Mover móveis");brush.setAttribute("aria-pressed","false");brush.title="Mover móveis";brush.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4-4 4 4-10 10-4-4z"/><path d="M8 12c-5 0-2 7-6 9 6 1 10-2 10-5"/></svg>';brush.onclick=()=>{decorating=!decorating;scene.classList.toggle("cw-decorating",decorating);brush.setAttribute("aria-pressed",String(decorating));brush.title=decorating?"Bloquear móveis":"Mover móveis";feedback(decorating?"Modo decoração: arraste os móveis!":"Móveis bloqueados!");};$("place-overlay").append(brush);}
