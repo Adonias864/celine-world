@@ -1,0 +1,106 @@
+/* Beauty salon. Percent-based stations and the shared day/night sky adapt to phone sizes. */
+#world-screen .world-town .cw-town-salon {
+  width:284px;height:199px;border:0;background:none;box-shadow:none;border-radius:0;
+}
+#world-screen .cw-town-salon > svg {display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+#world-screen .cw-town-salon .extra-door {position:absolute;left:65%;right:auto;top:53%;bottom:5%;width:19%;height:auto;border:0;background:transparent;box-shadow:none;pointer-events:none}
+#world-screen .cw-town-salon .extra-door::after,#world-screen .cw-town-salon .extra-door::before {content:none}
+#world-screen .cw-town-salon:focus-visible {outline:3px solid #74558d;outline-offset:4px;border-radius:18px}
+#world-screen.cw-world-night .salon-front-glass {fill:#efd2a4}
+#world-screen .place-scene[data-place="salon"] {--salon-floor:65%;--salon-sky-view:url("sky/view-day.svg");background:#f9e8da;isolation:isolate;}
+#world-screen .place-scene[data-place="salon"] .room-decor {display:none}
+#world-screen.cw-world-night .place-scene[data-place="salon"] {--salon-sky-view:url("sky/view-night.svg")}
+#world-screen.cw-world-night .place-scene[data-place="salon"]::after {background:#442f6518;z-index:3}
+.salon-wall,.salon-floor,.salon-rug,.salon-window,.salon-frames,.salon-furniture,.salon-plant,.salon-lights,.salon-mat,.salon-status,.salon-actions {position:absolute;box-sizing:border-box}
+.salon-wall,.salon-floor,.salon-rug,.salon-window,.salon-frames,.salon-furniture,.salon-plant,.salon-lights,.salon-mat,.salon-status {pointer-events:none}
+.salon-wall {inset:0 0 calc(100% - var(--salon-floor));background:radial-gradient(circle,#fff9ef99 1px,transparent 2px) 0 0/22px 22px,linear-gradient(180deg,#fae8ef,#f4d9e6 68%,#e5bfd7 68%,#e9cce0);border-bottom:5px solid #b484a2;box-shadow:inset 0 -3px #f8ddeb}
+.salon-wall::before {content:"";position:absolute;inset:69% 0 0;background:repeating-linear-gradient(90deg,transparent 0 35px,#cb9bb544 36px 38px,transparent 39px 45px);border-top:3px solid #edd3e3}
+.salon-floor {inset:var(--salon-floor) 0 0;background:repeating-linear-gradient(90deg,#f5d6bb 0 39px,#deb296 40px 41px,#f0ccb1 42px 81px,#dcb198 82px 83px);box-shadow:inset 0 6px 8px #8d557831}
+.salon-rug {z-index:1;left:31%;bottom:6%;width:42%;height:20%;display:grid;place-content:center;border-radius:50%;background:#dabde1;color:#9d729f;box-shadow:inset 0 0 0 2px #bc93c4,inset 0 0 0 5px #efd9ed,inset 0 0 0 8px #c8a2ce,0 4px 0 #b479a23b;font-size:clamp(13px,3vh,26px)}
+.salon-window {left:6%;top:22%;width:18%;height:29%;border:clamp(3px,1vh,7px) solid #fff3e7;border-radius:48% 48% 12% 12%/63% 63% 10% 10%;background:var(--cw-sky-base) var(--salon-sky-view) center 51%/100% 100% no-repeat;box-shadow:0 0 0 2px #ba88a8,0 4px 0 #bc8bae60;overflow:hidden;}
+.salon-window i {position:absolute;inset:0;background:linear-gradient(127deg,transparent 34%,#fff5 35% 43%,transparent 44% 53%,#fff4 54% 59%,transparent 60%);}
+.salon-window b {position:absolute;inset:51% 0 0;border-top:3px solid #fff1dd;}
+.salon-window b::after {content:"";position:absolute;bottom:0;left:49%;height:220%;width:4px;background:#fff1dd}
+.salon-frames {left:28%;top:23%;width:13%;height:18%}
+.salon-lights {left:41%;top:0;width:32%;height:23%}
+.salon-plant {left:1.6%;top:51%;width:7%;height:19%;z-index:2}
+.salon-furniture {z-index:2}
+.salon-furniture svg,.salon-plant svg,.salon-frames svg,.salon-lights svg{display:block;width:100%;height:100%;overflow:visible}
+.salon-furniture i {position:absolute;width:0;height:0;}
+.salon-bench {left:6%;top:47%;width:19%;height:23%}
+.salon-bench i {left:39%;top:62%}
+.salon-wash {left:25%;top:37%;width:22%;height:33%}
+.salon-wash i {left:39%;top:68%}
+.salon-style {left:44.5%;top:17.5%;width:25%;height:53%}
+.salon-style i {left:50%;top:71%}
+.salon-shelf {left:70%;top:28%;width:14.5%;height:42%}
+#world-screen .place-scene[data-place="salon"] .cw-street-door {position:absolute;right:2%;left:auto;bottom:calc(100% - var(--salon-floor));width:11%;height:42%;min-width:40px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:6}
+#world-screen .place-scene[data-place="salon"] .cw-street-door::before,#world-screen .place-scene[data-place="salon"] .cw-street-door::after {content:none}
+#world-screen .place-scene[data-place="salon"] .cw-street-door svg {width:100%;height:100%;display:block;pointer-events:none}
+#world-screen .place-scene[data-place="salon"] .salon-door-glass {width:100%;height:100%;border-radius:50% 50% 0 0/38.6% 38.6% 0 0;background:linear-gradient(126deg,transparent 32%,#fff5 33% 45%,transparent 46%),var(--cw-sky-base) var(--salon-sky-view) 74% center/auto 100% no-repeat;pointer-events:none}
+.salon-mat {right:1.4%;top:var(--salon-floor);width:12%;height:15%;min-height:34px;z-index:4;border:2px dashed #a87fa6;border-radius:5px 5px 35% 35%;background:repeating-linear-gradient(0deg,#e2bfd8 0 5px,#edcfe0 5px 10px);display:grid;place-content:center;justify-items:center;color:#684d70;font:900 clamp(10px,2.2vh,16px)/1 system-ui;}
+.salon-exit-ready .salon-mat {background:#e5eed0;border-color:#7daa8d;color:#41654e;box-shadow:0 0 0 3px #fff1d7}
+.salon-actions {inset:69% 14% auto 3%;display:grid;grid-template-columns:23% 25% 27% 25%;justify-items:center;pointer-events:none;z-index:11}
+#world-screen .salon-action {pointer-events:auto;padding:4px clamp(7px,1.25vw,17px);min-height:37px;box-sizing:border-box;white-space:nowrap;border:1px solid #ac7ea7;border-radius:999px;box-shadow:0 3px 0 #a8769a44;background:#fff3e7;color:#5d4268;font:850 clamp(11px,2.8vh,19px)/1 system-ui;cursor:pointer;touch-action:manipulation;}
+.salon-action span {display:inline-block;font-size:1.16em;margin-right:.32em;color:#955d91}
+#world-screen .salon-action--wash {background:#e4f1e8;border-color:#89b1a2}
+#world-screen .salon-action--wash span,#world-screen .salon-action--dry span {color:#5e938b}
+#world-screen .salon-action--look {background:#795386;border-color:#674173;color:#fff8ee}
+#world-screen .salon-action--look span {color:#ffe4a6}
+#world-screen .salon-action--dry {background:#eadff2}
+#world-screen .salon-action:active {translate:0 2px;box-shadow:none}
+#world-screen .salon-action:focus-visible,#world-screen .place-scene[data-place="salon"] .cw-street-door:focus-visible {outline:3px solid #73538a;outline-offset:2px}
+.salon-room-title {position:absolute;top:3%;left:50%;translate:-50% 0;z-index:4;color:#6b4874;font:900 clamp(11px,2.9vh,23px)/1.15 system-ui;white-space:nowrap;letter-spacing:.075em;text-shadow:0 1px #fffaf2;pointer-events:none}
+.salon-status {left:50%;top:11%;translate:-50% 0;width:max-content;max-width:62%;z-index:4;margin:0;padding:4px 10px;border:1px solid #d6adca;border-radius:999px;background:#fff6ebf5;color:#664d72;font:800 clamp(10px,2.25vh,16px)/1.2 system-ui;text-align:center;}
+#world-screen .place-scene[data-place="salon"] > .room-avatar {z-index:9;}
+#world-screen .place-scene[data-place="salon"] > .room-avatar.cw-grabbed {z-index:12!important;}
+#world-screen .place-scene[data-place="salon"] > .room-avatar[data-salon-seat] {transition:none!important}
+#world-screen .place-scene[data-place="salon"] .salon-fx {position:absolute;width:0;height:0;z-index:13;pointer-events:none}
+.salon-fx b {position:absolute;width:53px;height:39px;left:10px;top:-28px;animation:salon-tool 1.45s ease-in-out both;}
+.salon-fx b svg {display:block;width:100%;height:100%}
+.salon-fx i {position:absolute;left:var(--x);top:0;width:8px;height:8px;border-radius:50%;background:#edfdffbb;border:1px solid #74afc6;animation:salon-fleck .65s calc(var(--i)*.078s) ease-out both;}
+.salon-fx[data-salon-fx="dry"] i {height:3px;width:16px;border:0;background:#fff0d8;}
+.salon-fx[data-salon-fx="shine"] i {height:12px;width:12px;border:0;background:#ffe7a1;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%)}
+@keyframes salon-tool {0%,100%{opacity:0;transform:translateY(5px)}20%,72%{opacity:1;transform:rotate(-9deg)}46%{opacity:1;transform:translateY(-5px) rotate(8deg)}}
+@keyframes salon-fleck {0%{opacity:0;translate:0 -6px;scale:.3}30%{opacity:1}100%{opacity:0;translate:0 calc(-1 * var(--y));scale:1.2}}
+#world-screen .salon-dialog {position:fixed;inset:0;width:min(740px,94vw);height:min(480px,94dvh);max-width:none;max-height:none;overflow:hidden;box-sizing:border-box;border:2px solid #d2a5c9;border-radius:18px;padding:clamp(8px,2.4vh,17px);background:#fff3ef;color:#5d4268;box-shadow:0 12px 42px #381e4c77;font:750 14px/1.2 system-ui;}
+#world-screen .salon-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px}
+.salon-dialog::backdrop {background:#3c284c8c}
+.salon-dialog header {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.salon-dialog h2 {margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 clamp(16px,4.5vh,26px)/1.15 system-ui}
+.salon-dialog header button {flex:none}
+.salon-dialog .salon-body {min-height:0;display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,2.25fr);gap:9px}
+.salon-look-preview {position:relative;overflow:hidden;min-height:0;border:1px solid #d6b0ce;border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#fff6e6,#edd3e9 63%,#d6abd4);}
+.salon-look-preview::after {content:"";position:absolute;left:15%;right:15%;bottom:7%;height:12%;border-radius:50%;background:#9c70aa33;}
+.salon-look-preview .world-player {pointer-events:none;z-index:1;top:auto!important;left:50%!important;bottom:5%!important;translate:-50% 0;transform:none!important;width:min(83%,166px)!important;height:86%!important;transition:none!important;scale:1!important}
+.salon-options {display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;min-height:0;min-width:0;}
+.salon-tabs {display:flex;gap:5px}
+#world-screen .salon-dialog button:not(.cw-piece-card) {touch-action:manipulation;font:850 clamp(11px,2.8vh,16px)/1 system-ui;color:#603e69;border:1px solid #bf95b6;background:#fff9ec;border-radius:10px;padding:5px 10px;min-height:35px;cursor:pointer;}
+#world-screen .salon-dialog button[aria-pressed="true"]:not(.cw-piece-card),#world-screen .salon-dialog button.salon-save {background:#795087;color:#fff8ed;border-color:#795087;}
+.salon-dialog button:disabled {opacity:.58;cursor:default}
+.salon-picks {overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:3px;align-content:start;}
+.salon-picks.salon-swatches {display:grid;grid-template-columns:repeat(auto-fill,minmax(47px,1fr));gap:6px;}
+#world-screen .salon-dialog .salon-swatch {padding:3px;height:43px;}
+#world-screen .salon-dialog .salon-swatch span {display:block;height:100%;border-radius:6px;background:var(--salon-swatch);box-shadow:inset 0 0 0 1px #37284238;}
+#world-screen .salon-dialog .salon-picks.cw-piece-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px;}
+#world-screen .salon-dialog .cw-piece-card {min-width:0;min-height:56px;max-height:91px;}
+#world-screen .salon-dialog .cw-piece-card canvas {display:block;width:100%;height:auto;}
+.salon-dialog footer {display:flex;justify-content:flex-end;}
+#world-screen .salon-dialog p {margin:0;min-height:0;font-size:11px;}
+#world-screen .salon-dialog footer {min-height:0;padding:0;margin:0;background:none;box-shadow:none}
+#world-screen .salon-dialog .cw-piece-card {position:relative;padding:2px;border:1px solid #d4b5cf;border-radius:10px;background:#fff7e8;touch-action:manipulation;cursor:pointer;}
+#world-screen .salon-dialog .cw-piece-card:nth-child(3n+2) {background:#f0e4f5;}
+#world-screen .salon-dialog .cw-piece-card:nth-child(3n) {background:#e6f1e8;}
+#world-screen .salon-dialog .cw-piece-card[aria-pressed="true"] {border-color:#9261a4;box-shadow:inset 0 0 0 1px #9261a4;background:#edd6ec;}
+#world-screen .salon-dialog .cw-piece-card[aria-pressed="true"]::after {content:"✓";position:absolute;right:3px;top:3px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#775187;color:white;font:800 10px/1 system-ui;}
+#world-screen .salon-dialog .salon-swatch[aria-pressed="true"] {outline:2px solid #80598d;outline-offset:-2px}
+#world-screen .salon-dialog :focus-visible {outline:2px solid #76538a;outline-offset:2px;}
+@media(max-height:360px){.salon-actions{top:68%}#world-screen .salon-action {min-height:34px}.salon-status{top:12%;padding:3px 8px}}
+@media(prefers-reduced-motion:reduce){.salon-fx *{animation:none!important}}
+#world-screen .salon-action--dry {translate:-12px 0}
+#world-screen .salon-action--dry:active {translate:-12px 2px}
+#world-screen .salon-dialog button,#world-screen .salon-action {-webkit-tap-highlight-color:transparent}
+#world-screen .salon-dialog button.salon-swatch[aria-pressed="true"] {position:relative;background:#fff3e8;}
+#world-screen .salon-dialog .salon-swatch[aria-pressed="true"]::after {content:"✓";position:absolute;right:5px;bottom:4px;border-radius:50%;width:14px;height:14px;display:grid;place-items:center;background:#fff7e4;color:#5d4268;font:900 10px/1 system-ui;}
+.salon-fx[data-salon-fx="wash"] em {position:absolute;top:-23px;left:calc(4px + var(--d) * 6px);width:4px;height:8px;border-radius:50% 50% 60% 60%;background:#8dcbe4;animation:salon-drip .35s calc(.11s + var(--d) * .07s) 3 ease-in both}
+@keyframes salon-drip {from{opacity:0;translate:0 -5px}30%{opacity:1}to{opacity:0;translate:-7px 19px}}

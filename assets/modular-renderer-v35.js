@@ -87,8 +87,8 @@ function draw(ctx,k,state,t,grouped=false){
  ctx.save();ctx.translate(p.x+x,p.y+y);
  if(!grouped&&k.startsWith('braco'))ctx.rotate(-state.stride*(k.endsWith('esquerdo')?1:-1)*.18);
  if(expression(ctx,k,state,t,p)){ctx.restore();return;}
- const candidate=v&&variantImage(v);let i=candidate?.naturalWidth?candidate:imgs[k];if(state.character.customV1&&i?.naturalWidth&&(!v||v.tint==='hair')){const color=/^(cabeca|tronco|braco_|perna_)/.test(k)?state.character.skin:k.startsWith('cabelo')?state.character.hairColor:null;if(/^#[0-9a-f]{6}$/i.test(color||''))i=tintPart(i,candidate?.naturalWidth?v.id:k,color);}
- if(i&&(i.naturalWidth||i.width)){if(v&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
+ const candidate=v&&variantImage(v);let i=candidate?.naturalWidth?candidate:imgs[k];const salonTint=state.character.salonHairTint===true&&k.startsWith('cabelo');if(i?.naturalWidth&&(salonTint||(state.character.customV1&&(!v||v.tint==='hair')))){const color=/^(cabeca|tronco|braco_|perna_)/.test(k)?state.character.skin:k.startsWith('cabelo')?state.character.hairColor:null;if(/^#[0-9a-f]{6}$/i.test(color||''))i=tintPart(i,candidate?.naturalWidth?v.id:k,color);}
+ if(i&&(i.naturalWidth||i.width)){if(v&&!salonTint&&Number.isFinite(v.hue))ctx.filter='hue-rotate('+v.hue+'deg)';ctx.drawImage(i,-x,-y,p.w,p.h);}
  ctx.restore();
 }
 function legLayers(side,state){
