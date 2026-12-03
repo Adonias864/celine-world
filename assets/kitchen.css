@@ -235,3 +235,96 @@
 .home-dining-chair[data-dining-seat="2"]::before {
  content:"";position:absolute;left:8%;right:8%;top:-64%;height:64%;background:none;
 }
+
+/* Plush, dollhouse-style furniture; the existing pillow and two seat anchors
+   stay in the DOM so sleep, seating and saved furniture positions still work. */
+#world-screen .place-scene.cw-home-zoned>.room-bed {
+ --bed-edge:var(--cut-accent-dark,#a87892);
+ isolation:isolate;box-sizing:border-box;overflow:visible;
+ border:2px solid var(--bed-edge);border-radius:14px 16px 10px 10px;
+ background:linear-gradient(#fff9e7 0 73%,#f1d3bd 75% 82%,var(--cut-accent) 83%);
+ box-shadow:inset 0 2px #fffdf6,inset 0 -2px #ffffff44,0 5px var(--bed-edge),0 9px 4px #734f5940;
+}
+#world-screen .place-scene.cw-home-zoned>.room-bed::before {
+ content:"";display:block;pointer-events:none;position:absolute;z-index:-1;left:-5px;right:auto;bottom:-2px;
+ height:118%;width:19%;box-sizing:border-box;
+ border:2px solid var(--bed-edge);border-radius:45% 45% 6px 7px;
+ background:
+ radial-gradient(circle,#fff0d5 1px,transparent 1.5px) center/8px 8px,
+ linear-gradient(112deg,#fff0cd77,transparent 60%),var(--cut-accent);
+ box-shadow:inset 2px 0 #fff7de87;
+}
+#world-screen .place-scene.cw-home-zoned>.room-bed::after {
+ content:"";pointer-events:none;position:absolute;bottom:-9px;left:10%;right:11%;height:8px;
+ border-left:5px solid #976c67;border-right:5px solid #976c67;border-radius:3px;
+}
+#world-screen .place-scene.cw-home-zoned>.room-bed .bed-pillow {
+ left:9%;top:12%;box-sizing:border-box;width:30%;height:51%;z-index:1;
+ border:1.5px solid #d1a4ad;border-radius:31% 28% 28% 32%;
+ background:radial-gradient(ellipse at 28% 23%,#fffefa,transparent 64%),#f7d7e5;
+ box-shadow:inset 0 0 0 2px #fff4e9a1,0 2px 2px #aa75843e;
+}
+#world-screen .place-scene.cw-home-zoned>.room-bed .bed-pillow::after {
+ content:"";position:absolute;inset:12% 12%;border:1px dashed #c78ba17a;border-radius:24%;pointer-events:none;
+}
+#world-screen .place-scene.cw-home-zoned>.room-bed .bed-blanket {
+ left:41%;right:1%;top:5%;bottom:14%;border-radius:9px 12px 8px 8px;
+ border:1.5px solid var(--bed-edge);
+ background:
+ radial-gradient(circle,#fff4d8cc 1.3px,transparent 1.8px) 3px 2px/14px 14px,
+ repeating-linear-gradient(45deg,transparent 0 9px,#fff8e64d 10px,transparent 11px 19px),
+ repeating-linear-gradient(-45deg,transparent 0 9px,#fff8e64d 10px,transparent 11px 19px),
+ linear-gradient(176deg,#fff1d941,transparent 75%),var(--cut-accent);
+ box-shadow:inset 6px 0 #fff0d7ad,inset 0 -3px #75586925,0 2px #a0768429;
+}
+#world-screen .place-scene.cw-home-zoned>.room-bed .bed-blanket::after {
+ content:"";position:absolute;inset:2px 4px 3px 7px;border-bottom:1px dashed #fff1d9eb;border-radius:6px;pointer-events:none;
+}
+#world-screen .place-scene.cw-home-zoned>.room-sofa {
+ --sofa-edge:var(--cut-accent-dark,#a87892);
+ position:absolute;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;gap:3%;
+ overflow:visible;isolation:isolate;
+ border:2px solid var(--sofa-edge);border-radius:27% 27% 14px 14px;
+ background:
+ radial-gradient(ellipse at 20% 17%,#fff9de54,transparent 43%),
+ linear-gradient(#fff0dc2e 0 55%,#764c672a 56% 100%),var(--cut-sofa);
+ box-shadow:inset 0 0 0 2px #fff6df46,0 5px var(--sofa-edge),0 9px 4px #734f5940;
+}
+#world-screen .place-scene.cw-home-zoned>.room-sofa::before {
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ left:4px;right:4px;top:auto;bottom:4px;height:21%;
+ border:1px solid var(--sofa-edge);border-radius:9px;
+ background:linear-gradient(#fff2dc47,transparent),var(--cut-sofa);
+ box-shadow:inset 0 2px #fff7e97c;
+}
+#world-screen .place-scene.cw-home-zoned>.room-sofa::after {
+ content:"";position:absolute;bottom:-9px;left:9%;right:9%;height:8px;
+ border-inline:5px solid #956e65;border-radius:3px;pointer-events:none;
+}
+#world-screen .place-scene.cw-home-zoned>.room-sofa>i,
+#world-screen .place-scene.cw-home-zoned>.room-sofa>b {
+ position:relative;box-sizing:border-box;width:38%;height:48%;margin-top:8%;
+ border:1px solid var(--sofa-edge);border-radius:10px 10px 6px 6px;
+ background:
+ radial-gradient(circle at 33% 48%,var(--sofa-edge) 1px,transparent 1.8px),
+ radial-gradient(circle at 67% 48%,var(--sofa-edge) 1px,transparent 1.8px),
+ linear-gradient(#fff9e08c,#fbe5df50),var(--cut-sofa);
+ box-shadow:inset 0 2px #fff7e78a,0 2px #73526b35;
+}
+#world-screen .place-scene.cw-home-zoned>.room-sofa>i::before,
+#world-screen .place-scene.cw-home-zoned>.room-sofa>b::before {
+ content:"";position:absolute;top:35%;bottom:-15%;width:32%;min-width:12px;pointer-events:none;
+ border:1px solid #bb8b86;border-radius:7px;
+ box-shadow:inset 0 0 0 2px #fff4e37f,0 1px #99657334;
+ background:radial-gradient(circle,#fffae2 1px,transparent 1.6px) center/6px 6px,#e8b29e;
+}
+#world-screen .place-scene.cw-home-zoned>.room-sofa>i::before {left:-17%;rotate:-12deg;}
+#world-screen .place-scene.cw-home-zoned>.room-sofa>b::before {right:-17%;rotate:12deg;background:radial-gradient(circle,#fff6dc 1px,transparent 1.6px) center/6px 6px,#b4d2c4;border-color:#91ada4;}
+#world-screen .place-scene.cw-home-zoned>.room-cabinet {
+ left:calc(18.6% + clamp(29px,10.5dvh,50px) + 6px);
+ bottom:calc(var(--cut-contact) - 7%);width:min(clamp(68px,24dvh,102px),calc(8.65% - 8px));
+ height:clamp(106px,36dvh,144px);
+}
+#world-screen .place-scene.cw-home-zoned>.room-cabinet:focus-visible {
+ outline:2px dashed var(--cut-accent-dark);outline-offset:2px;border-radius:10px;
+}

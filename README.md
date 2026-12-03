@@ -29,3 +29,6 @@ Abra o site pelo GitHub Pages. Clique em **Começar a jogar** ou em **Entrar / C
 ## Direção visual do jogo
 - Priorize celular na horizontal e controles por toque. Confira entradas, áreas de interação e circulação também em telas pequenas.
 - Use Toca Life World como referência visual constante: cenários laterais de casa de bonecas, cores acolhedoras, contornos suaves e objetos bem reconhecíveis. Desenhe fachadas, móveis, personagens e interfaces originais para o CELINE WORLD.
+
+## Próxima etapa planejada: roupas compradas
+Repaginar a loja de roupas, permitir comprar peças e levar as compras em uma sacola. Ao guardar no guarda-roupa, as peças compradas deverão continuar disponíveis depois de voltar ao jogo. O provador visual atual não faz compras nem altera o acervo.

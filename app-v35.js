@@ -1,7 +1,7 @@
 import {houseFacade,houseModelInfo} from "./assets/house-models.js?v=215";
 import {demoHomeIds,homeArtIndex,homeCollections,offeredHomeIds} from "./assets/home-model-map.mjs?v=215";
 import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=215";
-import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=209";
+import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=222";
 import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=219";
 import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=220";
 import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=221";
@@ -116,23 +116,6 @@ function cwGroupPick(c,keys,name){
 function cwGroupValue(c,keys){
   if(!keys.some(k=>c.wardrobe?.[k]))return "";
   return cwGroupOptions(c,keys).find(name=>keys.every(k=>wardrobe.some(v=>v.part===k&&v.name===name&&v.id===c.wardrobe?.[k])))??null;
-}
-function cwGroupControls(root,c,refresh){
-  for(const [title,keys] of cwClothingGroups){
-    const kind=cwOutfitKinds[title];
-    const isHair=title==="Cabelo";
-    const choices=isHair?cwHairOptions(c):cwPieceOptions(c,kind,keys);
-    if(!choices.length)continue;
-    const label=document.createElement("label");label.className="field-label";label.textContent=title;
-    const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;border:1px solid #eadde9;border-radius:12px;background:#fff";
-    for(const [value,text] of choices){const o=document.createElement("option");o.value=value;o.textContent=text;sel.append(o);}
-    const active=isHair?cwActiveHair(c):cwGroupValue(c,keys);
-    if(!choices.some(([value])=>value===active)){
-      const o=document.createElement("option");o.value="_current";o.textContent="Visual atual";o.disabled=true;sel.prepend(o);sel.value=o.value;
-    }else sel.value=active;
-    sel.onchange=()=>{if(isHair)cwSetHairLook(c,sel.value);else cwGroupPick(c,keys,sel.value);refresh();};
-    label.append(sel);root.append(label);
-  }
 }
 const cwEyeStyles=["Original","Redondos","Ovais","Pequenos","Amendoados"];
 const cwHairKeys=cwClothingGroups[3][1];
@@ -1128,38 +1111,114 @@ const placeData={
 };
 let roomWardrobeDialog=null;
 function closeRoomWardrobe(){roomWardrobeDialog?.remove();roomWardrobeDialog=null;}
+const emptyWardrobeArt='<svg viewBox="0 0 76 60" aria-hidden="true"><path d="M38 17v-3c-4-1-5-6-2-8 3-2 7 0 7 3m-5 8-21 13c-3 2-2 6 2 6h38c4 0 5-4 2-6L38 17Z" fill="#f5ddd1" stroke="#a9819d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="m22 48 32-33" stroke="#89678d" stroke-width="3.3" stroke-linecap="round"/></svg>';
+function classicWardrobeArt(outfit){
+ const tone=palettes.outfit[outfit]||palettes.outfit.Casual;
+ return `<svg viewBox="0 0 76 60" aria-hidden="true"><path d="M27 31h22l4 23H40l-2-9-2 9H23z" fill="#aebfdb" stroke="#798aaa" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="m26 9 7-2q5 9 10 0l7 2 13 10-7 11-7-4v15H27V26l-7 4-7-11Z" fill="${tone}" stroke="#986d89" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M29 39h18m-10-25q-5 2-7-1m9 1q5 2 7-1" fill="none" stroke="#fff3e3" stroke-width="2" stroke-linecap="round"/>
+ <path d="M37 22q-5-5-7-1-2 4 7 8 9-4 7-8-2-4-7 1Z" fill="#fff0d9"/></svg>`;
+}
 function openRoomWardrobe(actor,place){
- closeRoomWardrobe();closeEmotionMenu();
+ if(!actor?.hasAttribute("data-character-index"))return;
  const index=actorIndex(actor),character=characters[index];if(!character)return;
- const dialog=document.createElement("dialog");roomWardrobeDialog=dialog;
- dialog.style.cssText="width:min(740px,94vw);height:min(560px,94dvh);max-height:94dvh;box-sizing:border-box;border:0;border-radius:20px;padding:16px;background:#fff7fc;color:#594669;box-shadow:0 8px 40px #51334f66;overflow:hidden;display:flex;flex-direction:column;gap:4px";
- dialog.setAttribute("aria-label","Guarda-roupa");
- const title=document.createElement("h2");title.style.cssText="font-size:clamp(14px,3vh,18px);margin:0;flex-shrink:0";title.textContent=(place==="shop"?"🛍️ Lojinha de roupas":"👗 Guarda-roupa")+" · "+(character.name||"Personagem");
- const hint=document.createElement("p");hint.style.cssText="font-size:12px;margin:0;flex-shrink:0";hint.textContent="Experimente as peças e salve quando gostar do visual.";
- const body=document.createElement("div");body.style.cssText="display:grid;grid-template-columns:minmax(100px,1fr) minmax(150px,2fr);gap:12px;align-items:stretch;flex:1 1 0;min-height:0;overflow:hidden";
- const preview=document.createElement("div");preview.style.cssText="height:100%;min-height:0;position:relative;overflow:hidden;background:#f2e3f3;border-radius:12px";
- const model=document.createElement("div");model.className="world-player";model.style.cssText="position:absolute;left:50%;bottom:5px;transform:translateX(-50%);height:90%;width:45%;pointer-events:none";preview.append(model);
- const choices=document.createElement("div");choices.style.cssText="display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px";
- const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;flex-shrink:0";
- const cancel=document.createElement("button");cancel.className="button button-light";cancel.textContent="Cancelar";
- const save=document.createElement("button");save.className="button button-primary";save.textContent="Vestir e salvar";
- const message=document.createElement("p");message.style.cssText="font-size:12px;margin:0;flex-shrink:0";message.setAttribute("role","status");
+ closeRoomWardrobe();closeEmotionMenu();
+ const dialog=document.createElement("dialog");dialog.className="cw-home-look";roomWardrobeDialog=dialog;
+ dialog.setAttribute("aria-labelledby","cw-home-look-title");
+ dialog.innerHTML=`<header>
+   <div><small>CANTINHO DOS LOOKS</small><h2 id="cw-home-look-title"></h2></div>
+   <button type="button" class="cw-look-close" aria-label="Fechar guarda-roupa">×</button>
+ </header>
+ <div class="cw-look-body">
+   <div class="cw-look-preview" aria-label="Prévia do personagem"><span>Provador</span></div>
+   <div class="cw-look-choices">
+     <div class="cw-look-tabs" role="group" aria-label="Tipos de peças"></div>
+     <div class="cw-look-grid" aria-label="Peças para experimentar"></div>
+   </div>
+ </div>
+ <footer><p class="cw-look-message" role="status">Toque numa peça para experimentar.</p><button type="button" class="cw-look-save">Vestir e salvar</button></footer>`;
+ const title=dialog.querySelector("h2");
+ title.textContent=(place==="shop"?"Lojinha de roupas":"Guarda-roupa")+" · "+(character.name||"Personagem");
+ const preview=dialog.querySelector(".cw-look-preview"),tabs=dialog.querySelector(".cw-look-tabs"),grid=dialog.querySelector(".cw-look-grid");
+ const close=dialog.querySelector(".cw-look-close"),save=dialog.querySelector(".cw-look-save"),message=dialog.querySelector(".cw-look-message");
+ const model=cityPlayer.cloneNode(true);model.className="world-player cw-look-model";
+ model.removeAttribute("id");for(const attr of Array.from(model.attributes))if(attr.name.startsWith("data-"))model.removeAttribute(attr.name);
+ model.querySelectorAll(".room-held,.cw-modular-canvas,.world-player-name").forEach(n=>n.remove());
+ model.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));model.removeAttribute("style");model.setAttribute("aria-hidden","true");preview.append(model);
  const draft={...character,wardrobe:{...character.wardrobe}};
- function refresh(){mountModular(model,draft);}
- function render(){
-  choices.replaceChildren();
-  if(character.model!=="modular-v2"){message.textContent="Escolha o modelo Modular no estúdio para usar estas peças.";save.disabled=true;return;}
-  refresh();
-  if(!wardrobe.length){message.textContent="Nenhuma peça nova publicada. O visual original está disponível.";return;}
-  cwGroupControls(choices,draft,refresh);
+ const modular=character.model==="modular-v2",classicPieces=Object.keys(palettes.outfit).map(name=>[name,name]);
+ let active=modular?"Camisas":"Conjuntos",dirty=false,busy=false;
+ function paintPreview(){applyWorldCharacter(draft,model);}
+ function groups(){return modular?[...cwAtelierGroups,["Cabelo",cwHairKeys]].filter(([title,keys])=>title==="Cabelo"?cwHairOptions(draft).length:cwPieceOptions(draft,cwOutfitKinds[title],keys).length):[["Conjuntos",[]]];}
+ function changePiece(value,kind,keys,label){
+   if(busy)return;
+   if(!modular)draft.outfit=value;
+   else if(kind==="hair")cwSetHairLook(draft,value);
+   else cwGroupPick(draft,keys,value);
+   dirty=true;save.disabled=false;paintPreview();
+   for(const card of grid.children)card.setAttribute("aria-pressed",String(card.dataset.lookValue===value));
+   message.textContent=label+" na prévia. Salve para vestir.";
  }
- cancel.onclick=closeRoomWardrobe;
- save.onclick=async()=>{save.disabled=true;const previous=characters[index];const next={...previous,hair:draft.hair,wardrobe:{...draft.wardrobe}};characters[index]=next;
-  try{await saveCharacters();document.querySelectorAll(".world-player").forEach(el=>{if(el.hasAttribute("data-character-index")&&actorIndex(el)===index)applyWorldCharacter(next,el);});if(!creating&&selected===index){current={...next};updatePreview();}portableFeedback("Visual salvo! ♡");closeRoomWardrobe();}
-  catch(error){characters[index]=previous;message.textContent="Não foi possível salvar. Tente novamente.";save.disabled=false;}
+ function paintPage(){
+   const available=groups();
+   if(!available.some(([title])=>title===active))active=available[0]?.[0]||"";
+   tabs.replaceChildren(...available.map(([group])=>{
+     const button=document.createElement("button");button.type="button";button.textContent=group;
+     button.setAttribute("aria-pressed",String(group===active));button.disabled=busy;
+     button.onclick=()=>{
+       if(busy||active===group)return;
+       active=group;paintPage();grid.scrollTop=0;
+       for(const item of tabs.children)if(item.textContent===group)item.scrollIntoView({behavior:"instant",block:"nearest",inline:"nearest"});
+     };
+     return button;
+   }));
+   const keys=available.find(([group])=>group===active)?.[1]||[];
+   const kind=!modular?"classic":active==="Cabelo"?"hair":cwOutfitKinds[active];
+   const options=!modular?classicPieces:kind==="hair"?cwHairOptions(draft):cwPieceOptions(draft,kind,keys);
+   const picked=!modular?draft.outfit:kind==="hair"?cwActiveHair(draft):cwGroupValue(draft,keys);
+   grid.replaceChildren(...options.map(([value,label])=>{
+     const card=document.createElement("button");card.type="button";card.className="cw-look-card";
+     card.dataset.lookValue=value;card.setAttribute("aria-label",label);card.setAttribute("aria-pressed",String(picked===value));card.disabled=busy;
+     const art=document.createElement("span");art.className="cw-look-piece";art.setAttribute("aria-hidden","true");
+     if(kind==="classic")art.innerHTML=classicWardrobeArt(value);
+     else if((!value&&["dresses","skirts","gloves"].includes(kind))||(kind==="hair"&&value==="Sem cabelo"))art.innerHTML=emptyWardrobeArt;
+     else{
+       const canvas=document.createElement("canvas");canvas.width=144;canvas.height=112;art.append(canvas);
+       const look={...draft,wardrobe:{...draft.wardrobe}};
+       if(kind==="hair")cwSetHairLook(look,value);else cwGroupPick(look,keys,value);
+       paintAtelierThumbnail(canvas,kind,look);
+     }
+     const name=document.createElement("span");name.textContent=label;name.className="cw-look-caption";
+     card.append(art,name);card.onclick=()=>changePiece(value,kind,keys,label);
+     return card;
+   }));
+   if(!options.length)message.textContent="Nenhuma peça desta categoria carregou.";
+ }
+ function dismiss(){if(!busy)closeRoomWardrobe();}
+ close.onclick=dismiss;
+ dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss();});
+ save.disabled=true;
+ save.onclick=async()=>{
+   if(busy||!dirty)return;
+   busy=true;save.disabled=true;close.disabled=true;
+   for(const button of [...tabs.children,...grid.children])button.disabled=true;
+   message.textContent="Salvando o visual…";
+   const previous=characters[index];
+   const next=modular?{...previous,hair:draft.hair,wardrobe:{...draft.wardrobe}}:{...previous,outfit:draft.outfit};
+   characters[index]=next;
+   try{
+     await saveCharacters();
+     document.querySelectorAll('.world-player[data-character-index="'+index+'"]').forEach(el=>applyWorldCharacter(next,el));
+     if(!creating&&selected===index){current={...next};updatePreview();}
+     portableFeedback("Visual salvo! ♡");if(roomWardrobeDialog===dialog)closeRoomWardrobe();
+   }catch(error){
+     characters[index]=previous;busy=false;save.disabled=false;close.disabled=false;
+     message.textContent="Não foi possível salvar. Tente novamente.";
+     for(const button of [...tabs.children,...grid.children])button.disabled=false;
+   }
  };
- dialog.addEventListener("cancel",e=>{e.preventDefault();closeRoomWardrobe();});
- body.append(preview,choices);actions.append(cancel,save);dialog.append(title,hint,body,message,actions);immersiveWorld.append(dialog);dialog.showModal();render();wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog)render();});
+ immersiveWorld.append(dialog);dialog.showModal();paintPreview();paintPage();
+ if(modular)wardrobeReady.then(()=>{if(roomWardrobeDialog===dialog&&!busy)paintPage();});
 }
 function openSalonLook(actor,index,onSaved){
  closeRoomWardrobe();closeEmotionMenu();
@@ -2268,10 +2327,10 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     el.addEventListener("click",e=>{e.stopPropagation();if(e.detail===0)use(activeActor);});
     el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();use(activeActor);}});
   });
-  if(template==="house1"){
+  if(isHouse){
     const cabinet=document.createElement("button");cabinet.type="button";cabinet.className="room-cabinet";
-    cabinet.innerHTML=houseWardrobe;cabinet.setAttribute("aria-label","Armário");
-    tapSceneControl(cabinet,()=>openRoomWardrobe(activeActor,place));scene.append(cabinet);
+    cabinet.innerHTML=houseWardrobe;cabinet.setAttribute("aria-label","Abrir guarda-roupa");
+    cabinet.addEventListener("click",()=>openRoomWardrobe(activeActor,place));scene.append(cabinet);
   }
   $("place-overlay").querySelector(":scope > .cw-decor-toggle")?.remove();
   if(isHouse&&!visiting){const brush=document.createElement("button");brush.type="button";brush.className="cw-decor-toggle";brush.setAttribute("aria-label","Mover móveis");brush.setAttribute("aria-pressed","false");brush.title="Mover móveis";brush.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4-4 4 4-10 10-4-4z"/><path d="M8 12c-5 0-2 7-6 9 6 1 10-2 10-5"/></svg>';brush.onclick=()=>{decorating=!decorating;scene.classList.toggle("cw-decorating",decorating);brush.setAttribute("aria-pressed",String(decorating));brush.title=decorating?"Bloquear móveis":"Mover móveis";feedback(decorating?"Modo decoração: arraste os móveis!":"Móveis bloqueados!");};$("place-overlay").append(brush);}

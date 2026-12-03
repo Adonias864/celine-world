@@ -51,18 +51,24 @@ const livingTable=svg("0 0 150 103",`
 <path d="M91 46q0-5 7-5h10q7 0 7 5t-7 6h-10q-7 0-7-6Z" fill="#c6a7c6" stroke="#987c9a" stroke-width="1.8"/>
 <path d="M98 45h11" stroke="#f9e8df" stroke-width="2" stroke-linecap="round"/>
 `);
-export const houseWardrobe=svg("0 0 82 131",`
-<ellipse cx="41" cy="125" rx="37" ry="4.5" fill="#865e5d30"/>
-<path d="M15 111v12m51-12v12" stroke="#967c78" stroke-width="6" stroke-linecap="round"/>
-<rect x="6" y="9" width="70" height="108" rx="8" fill="#cc99b0" stroke="#976f88" stroke-width="2.6"/>
-<rect x="4" y="4" width="74" height="10" rx="5" fill="#e9b9c9" stroke="#a5778e" stroke-width="2.4"/>
-<rect x="12" y="18" width="27" height="69" rx="4" fill="#efd0dc" stroke="#b586a0" stroke-width="1.9"/>
-<rect x="43" y="18" width="27" height="69" rx="4" fill="#efd0dc" stroke="#b586a0" stroke-width="1.9"/>
-<path d="M18 22h15m16 0h15" fill="none" stroke="#fff1e8" stroke-width="2.1" stroke-linecap="round"/>
-<path d="M27 41l-8 6h17l-9-6v-3a3 3 0 0 1 5-2" fill="none" stroke="#ac7e93" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M32 56v10m18-10v10" fill="none" stroke="#895e75" stroke-width="3" stroke-linecap="round"/>
-<rect x="12" y="93" width="58" height="17" rx="4" fill="#e7b0c6" stroke="#af8097" stroke-width="2"/>
-<path d="M33 101h16" fill="none" stroke="#956780" stroke-width="2.7" stroke-linecap="round"/>
+export const houseWardrobe=svg("0 0 96 146",`
+<ellipse cx="48" cy="139" rx="44" ry="5" fill="#8b5e692b"/>
+<path d="M17 126v12m62-12v12" stroke="#9a766e" stroke-width="7" stroke-linecap="round"/>
+<rect x="7" y="10" width="82" height="123" rx="11" fill="var(--cut-accent,#dfa5bc)" stroke="var(--cut-accent-dark,#aa778e)" stroke-width="2.8"/>
+<path d="M7 23V12Q7 6 18 6H78q11 0 11 6v11Z" fill="#fbe2c3" stroke="#b68d76" stroke-width="2.3"/>
+<path d="M17 11h62" stroke="#fff5de" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="13" y="23" width="33" height="79" rx="8" fill="#fff2dc" stroke="var(--cut-accent-dark,#aa778e)" stroke-width="2"/>
+<rect x="50" y="23" width="33" height="79" rx="8" fill="#fff2dc" stroke="var(--cut-accent-dark,#aa778e)" stroke-width="2"/>
+<path d="M17 36a6 6 0 0 1 6-6h13a6 6 0 0 1 6 6v29H17Zm37 0a6 6 0 0 1 6-6h13a6 6 0 0 1 6 6v29H54Z" fill="#b9ddd7" fill-opacity=".82" stroke="#a8a395" stroke-width="1.6"/>
+<path d="M18 63l20-31m16 29 19-29" stroke="#fffdf3" stroke-width="3" opacity=".48" stroke-linecap="round"/>
+<path d="M29.5 45v-3q0-3 3-3m-3 6-10 6h20Zm37 0v-3q0-3 3-3m-3 6-10 6h20Z" fill="none" stroke="#887485" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m26 49-6 4 3 6 3-2v7h8v-7l3 2 3-6-6-4q-4 4-8 0Z" fill="#dda0b8" stroke="#ab7895" stroke-width="1.35" stroke-linejoin="round"/>
+<path d="M64 49h5l1 8 6 8H58l6-8Z" fill="#dcc8f0" stroke="#9a87b4" stroke-width="1.35"/>
+<path d="M38 74v13m20-13v13" fill="none" stroke="#9d6c62" stroke-width="4" stroke-linecap="round"/>
+<path d="M16 93h24m16 0h24" fill="none" stroke="#e1bdad" stroke-width="1.65" stroke-linecap="round" stroke-dasharray="1.2 2.7"/>
+<rect x="13" y="108" width="70" height="18" rx="5" fill="#efd0a8" stroke="#b18872" stroke-width="2"/>
+<path d="M21 112h53m-33 6h14" stroke="#fff1d3" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M41 118h14" stroke="#9d6c62" stroke-width="2.8" stroke-linecap="round"/>
 `,"cut-wardrobe-art");
 export const houseCutaway=`
 <div class="cut-shell" aria-hidden="true">
