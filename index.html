@@ -70,6 +70,18 @@
 #studio-screen .cw-piece-grid .cw-piece-card[aria-pressed=true]{border-color:#8154a9;background:#f0e3ff;box-shadow:0 0 0 1px #8154a9}
 #studio-screen .cw-piece-card[aria-pressed=true]:after{content:"✓";position:absolute;top:2px;right:3px;background:#7049a1;color:white;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;font:700 10px/1 system-ui}
 #studio-screen .cw-piece-card canvas{display:block;width:100%;height:60px;object-fit:contain;pointer-events:none}
+#studio-screen .cw-models-section{background:linear-gradient(145deg,#fff8e9,#f5edff)}
+#studio-screen .cw-models-section h4{margin:0 0 4px}
+#studio-screen .cw-models-hint{margin:0 0 10px;font-size:12px;line-height:1.45;color:#5d4b70}
+#studio-screen #cw-masculine-models{grid-template-columns:repeat(4,minmax(0,1fr))}
+#studio-screen #cw-masculine-models .cw-piece-card{padding:7px 2px 6px;min-width:0;background:var(--model-wash,#f3e9ff)}
+#studio-screen #cw-masculine-models .cw-piece-card:nth-child(1){--model-wash:#e7f3ec}
+#studio-screen #cw-masculine-models .cw-piece-card:nth-child(2){--model-wash:#e9f5fa}
+#studio-screen #cw-masculine-models .cw-piece-card:nth-child(3){--model-wash:#efeafa}
+#studio-screen #cw-masculine-models .cw-piece-card:nth-child(4){--model-wash:#fff0df}
+#studio-screen #cw-masculine-models .cw-piece-card canvas{height:clamp(72px,10vw,105px)}
+#studio-screen #cw-masculine-models .cw-piece-card span{display:block;font-size:clamp(10px,1.5vw,13px);font-weight:800;line-height:1.3;color:#4d385b}
+@media(max-width:430px){#studio-screen #cw-masculine-models{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #studio-screen .preview-area{position:sticky;top:8px;z-index:5}
 @media(max-width:620px) and (max-height:650px){#studio-screen .preview-area{height:166px;min-height:166px}#studio-screen .preview-area .avatar-preview{scale:.44}}
 </style>
@@ -130,7 +142,12 @@
                   <button type="button" aria-controls="cw-editor-clothes" aria-pressed="false"><span aria-hidden="true">♡</span> Roupas</button>
                 </div>
                 <div id="cw-editor-look" class="cw-editor-options">
-                <div class="custom-group"><span class="field-label">Sexo do personagem</span><div id="sex-options" class="choice-row"></div></div><div class="custom-group"><span class="field-label">Estilo dos olhos</span><div id="eye-options" class="choice-row" role="group" aria-label="Estilo dos olhos"></div></div><div class="custom-group"><span class="field-label">Modelo gráfico</span><div id="model-options" class="choice-row"></div><small>Modular: personagem experimental com arte original. Cores e roupas alternativas ainda em preparação.</small></div>
+                <div class="custom-group"><span class="field-label">Sexo do personagem</span><div id="sex-options" class="choice-row" role="group" aria-label="Sexo do personagem"></div></div>
+                <section class="custom-group cw-models-section" hidden>
+                  <h4 class="field-label" id="cw-masculine-heading">Modelos masculinos</h4>
+                  <p class="cw-models-hint">Escolha um visual para começar. Depois, personalize cada peça.</p>
+                  <div id="cw-masculine-models" role="group" aria-labelledby="cw-masculine-heading"></div>
+                </section><div class="custom-group"><span class="field-label">Estilo dos olhos</span><div id="eye-options" class="choice-row" role="group" aria-label="Estilo dos olhos"></div></div><div class="custom-group"><span class="field-label">Modelo gráfico</span><div id="model-options" class="choice-row"></div><small>Modular: personagem experimental com arte original. Cores e roupas alternativas ainda em preparação.</small></div>
                 <div class="custom-group"><span class="field-label">Tom de pele</span><div id="skin-options" class="swatches"></div></div>
                 </div>
                 <div id="cw-editor-hair" class="cw-editor-options hidden">
@@ -266,6 +283,6 @@
   }).observe(studio, {attributes:true,attributeFilter:["class"]});
 })();
 </script>
-  <script type="module" src="app-v35.js?v=194"></script>
+  <script type="module" src="app-v35.js?v=195"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js?v=189';
+import {chosenVariant} from './wardrobe.js?v=195';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -111,20 +111,7 @@ function drawDressedArm(ctx,side,state,t){
  if(!state.dress&&!state.swim)draw(ctx,side==='esquerdo'?'manga_esquerda':'manga_direita',state,t,true);
  draw(ctx,'luva_'+side,state,t,true);ctx.restore();
 }
-function frame(t){
- for(const [host,record] of sprites){
-  if(!host.isConnected){sprites.delete(host);continue;}
-  if(!host.getClientRects().length)continue;
-  const {canvas,character}=record,ctx=canvas.getContext('2d');
-  const sleep=host.classList.contains('room-sleeping'),sitting=host.classList.contains('room-sitting');
-  const walk=!sleep&&!sitting&&!reducedMotion.matches&&host.matches('.cw-drag-walking,.room-walking,.world-walking');
-  const dt=Math.min(50,Math.max(0,t-(record.last??t)));record.last=t;
-  record.walk=approach(record.walk??0,walk?1:0,dt);
-  record.sit=host.closest('.cw-toileting')?1:approach(record.sit??0,sitting?1:0,dt);
-  record.phase=(record.phase??0)+dt/145;
-  const blinkTime=(t+(record.offset??0))%4300;
-  const state={character,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia'),swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
-  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
+function drawAvatar(ctx,state,t){
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
   for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','saia','camisa','vestido','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor']){
    if(k==='cabeca'&&state.swim){
@@ -141,6 +128,22 @@ function frame(t){
    }
    draw(ctx,k,state,t);
   }
+}
+function frame(t){
+ for(const [host,record] of sprites){
+  if(!host.isConnected){sprites.delete(host);continue;}
+  if(!host.getClientRects().length)continue;
+  const {canvas,character}=record,ctx=canvas.getContext('2d');
+  const sleep=host.classList.contains('room-sleeping'),sitting=host.classList.contains('room-sitting');
+  const walk=!sleep&&!sitting&&!reducedMotion.matches&&host.matches('.cw-drag-walking,.room-walking,.world-walking');
+  const dt=Math.min(50,Math.max(0,t-(record.last??t)));record.last=t;
+  record.walk=approach(record.walk??0,walk?1:0,dt);
+  record.sit=host.closest('.cw-toileting')?1:approach(record.sit??0,sitting?1:0,dt);
+  record.phase=(record.phase??0)+dt/145;
+  const blinkTime=(t+(record.offset??0))%4300;
+  const state={character,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia'),swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
+  drawAvatar(ctx,state,t);
   ctx.restore();
  }
  requestAnimationFrame(frame);
@@ -157,6 +160,8 @@ export function mountModular(host,character){
 }
 
 const thumbnails={
+ models:{box:[98,15,324,582],parts:['cabelo_tras','cabeca','sobrancelhas','olhos','boca','cabelo_frente','tronco','braco_esquerdo','braco_direito','manga_esquerda','manga_direita','camisa','calca_cintura','calca_perna_esquerda','calca_perna_direita','perna_esquerda','perna_direita','sapato_esquerdo','sapato_direito','flor','saia','vestido','luva_esquerdo','luva_direito']},
+
  eyes:{box:[172,155,176,96],parts:['cabeca','sobrancelhas','olhos']},
  hair:{box:[80,0,360,365],parts:['cabelo_tras','cabeca','sobrancelhas','olhos','boca','cabelo_frente']},
  shirts:{box:[149,261,224,160],parts:['manga_esquerda','manga_direita','camisa']},
@@ -186,7 +191,8 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  ctx.save();
  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-x-w/2,-y-h/2);
  const state={character,hair:character.hair,emotion:'neutral',stride:0,sit:0,blink:false};
- if(shot.gloves&&pending.length){
+ if(kind==='models')drawAvatar(ctx,{...state,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia')},0);
+ else if(shot.gloves&&pending.length){
   // Bring the pair together on its card; the avatar retains the actual hand positions.
   ctx.save();ctx.translate(42,0);draw(ctx,shot.parts[0],state,0,true);ctx.restore();
   ctx.save();ctx.translate(-42,0);draw(ctx,shot.parts[1],state,0,true);ctx.restore();

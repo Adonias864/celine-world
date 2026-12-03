@@ -1,6 +1,7 @@
+import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
-import {wardrobe,wardrobeReady} from './assets/wardrobe.js?v=189';
-import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=189";
+import {wardrobe,wardrobeReady} from './assets/wardrobe.js?v=195';
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=195";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -57,14 +58,15 @@ function showStudio(){
   if(!characters.length)newCharacter(); else selectCharacter(0);
 }
 function showWelcome(){ $("studio-screen").classList.add("hidden"); $("welcome-screen").classList.remove("hidden"); }
+let cwBeforeAutoMale=null;
 function newCharacter(){
   if(characters.length>=5)return gameAlert("Você já criou os 5 personagens disponíveis!");
-  creating=true; selected=characters.length; current={...defaults,model:"modular-v2",sex:"F",eyeStyle:"Original",customV1:true,age:"Criança",name:"Personagem "+(characters.length+1)};
+  cwBeforeAutoMale=null;creating=true; selected=characters.length; current={...defaults,model:"modular-v2",sex:"F",eyeStyle:"Original",customV1:true,age:"Criança",name:"Personagem "+(characters.length+1)};
   $("editor-heading").textContent="Novo personagem"; fillEditor(); renderSlots();
 }
 function selectCharacter(index){
   if(!characters[index])return;
-  selected=index; creating=false; current={...characters[index]};
+  cwBeforeAutoMale=null;selected=index; creating=false; current={...characters[index]};
   $("editor-heading").textContent="Personalizar personagem"; fillEditor(); renderSlots();
 }
 const wardrobePanel=document.createElement("section");
@@ -93,7 +95,8 @@ function cwVisualPicker(root,kind,options,active,variant,onPick){
   if(picker?.signature!==signature){
     const cards=options.map(([value,label])=>{
       const b=document.createElement("button");b.type="button";b.className="cw-piece-card";b.title=label;b.setAttribute("aria-label",label);
-      const image=document.createElement("canvas");image.width=144;image.height=112;image.setAttribute("aria-hidden","true");b.append(image);
+      const image=document.createElement("canvas");image.width=144;image.height=kind==="models"?175:112;image.setAttribute("aria-hidden","true");b.append(image);
+      if(kind==="models"){const caption=document.createElement("span");caption.textContent=label;caption.setAttribute("aria-hidden","true");b.append(caption);}
       b.addEventListener("click",()=>visualPickers.get(root)?.onPick(value));
       return {value,b,image};
     });
@@ -114,9 +117,44 @@ function cwSetHairLook(c,value){
     c.hair=value;cwGroupPick(c,cwHairKeys,"");
   }
 }
+function cwGuessMaleLook(c){
+  return masculineLooks.find(({look})=>look.skin===c.skin&&look.hairColor===c.hairColor&&look.eyeStyle===c.eyeStyle&&look.hair===c.hair
+    &&Object.keys(c.wardrobe||{}).length===Object.keys(look.wardrobe).length
+    &&Object.entries(look.wardrobe).every(([part,id])=>c.wardrobe?.[part]===id))?.key;
+}
+function cwApplyMaleLook(key){
+  const preset=masculineLooks.find(p=>p.key===key);
+  if(preset){current={...current,...preset.look,wardrobe:{...preset.look.wardrobe}};fillEditor();}
+}
+function cwRenderSex(){
+  const root=$("sex-options");
+  root.replaceChildren(...[["F","Feminino"],["M","Masculino"]].map(([value,label])=>{
+    const b=document.createElement("button");b.type="button";b.className="choice-chip";b.textContent=label;
+    const active=(current.sex||"F")===value;
+    b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));
+    b.onclick=()=>{
+      if((current.sex||"F")===value)return;
+      if(value==="M"&&creating&&current.model==="modular-v2"&&!Object.keys(current.wardrobe||{}).length){
+        cwBeforeAutoMale={...current};cwApplyMaleLook(masculineLooks[0].key);return;
+      }
+      if(value==="F"&&creating&&cwBeforeAutoMale&&cwGuessMaleLook(current)===masculineLooks[0].key){
+        current={...cwBeforeAutoMale,name:current.name};
+      }else{
+        current.sex=value;current.customV1=true;
+        if(!cwGroupValue(current,cwHairKeys))current.hair=value==="M"?"Curto":"Longo";
+      }
+      cwBeforeAutoMale=null;fillEditor();
+    };
+    return b;
+  }));
+}
 function cwRenderAtelier(){
   const modular=current.model==="modular-v2";
   wardrobePanel.hidden=!modular;$("outfit-options").parentElement.hidden=modular;
+  const models=$("cw-masculine-models"),showModels=modular&&current.sex==="M";
+  models.parentElement.hidden=!showModels;
+  if(showModels)cwVisualPicker(models,"models",masculineLooks.map(({key,label})=>[key,label]),cwGuessMaleLook(current),
+    key=>masculineLooks.find(p=>p.key===key).look,cwApplyMaleLook);
   const eyes=$("eye-options"),hair=$("hair-options");
   if(!modular){
     for(const root of [eyes,hair]){visualPickers.delete(root);root.classList.remove("cw-piece-grid");}
@@ -146,7 +184,7 @@ function cwRenderAtelier(){
 wardrobeReady.then(()=>cwRenderAtelier());
 function fillEditor(){
   $("character-name").value=current.name||"";
-  $("sex-options").parentElement.hidden=false;renderChoices("sex-options",["M","F"],current.sex||"F",v=>{current.sex=v;current.customV1=true;if(!cwGroupValue(current,cwHairKeys))current.hair=v==="M"?"Curto":"Longo";fillEditor();});
+  cwRenderSex();
   renderChoices("model-options",["Clássico","Modular"],current.model==="modular-v2"?"Modular":"Clássico",v=>{current.model=v==="Modular"?"modular-v2":"classic";updatePreview();});
   $("model-options").parentElement.hidden=!!current.customV1;$("outfit-options").parentElement.hidden=current.model==="modular-v2";
   renderSwatches("skin-options",palettes.skin,current.skin,v=>{current.skin=v;updatePreview();});
