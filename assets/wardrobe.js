@@ -12,3 +12,15 @@ export function chosenVariant(character,part){
  const id=sleeve&&typeof equipped.camisa==='string'?equipped.camisa.replace(/_camisa$/, '_'+part):equipped[part];
  return id?wardrobe.find(v=>v.part===part&&v.id===id):undefined;
 }
+
+// The original sets were designed for the girl model. Give curated masculine
+// sets explicit membership; rendering still accepts all previously saved IDs.
+const boySets=[
+ 'atelier2_espetado_', 'atelier2_polo_azul_', 'atelier2_cargo_caramelo_',
+ 'atelier2_oxford_canela_', 'atelier2_tenis_cano_azul_', 'atelier2_sem_dedos_', 'atelier2_esporte_luva_',
+];
+const boyLegacy=new Set(['encantado_camisa_oceano','encantado_sapato_esquerdo_mar','encantado_sapato_direito_mar']);
+export function wardrobeForSex(variant,sex){
+ const boy=variant.id.startsWith('mens1_')||boyLegacy.has(variant.id)||boySets.some(prefix=>variant.id.startsWith(prefix));
+ return (sex==='M')===boy;
+}
