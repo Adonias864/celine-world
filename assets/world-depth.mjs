@@ -21,6 +21,17 @@ export function depthLayer(y, top, height, order=0) {
  return 100+8*d+order;
 }
 
+// Pets are small enough to disappear completely behind tall props. Keep the
+// ordinary ground order unless nearby scenery would cover a loose pet.
+export function visiblePetLayer(rect, groundLayer, props) {
+ let z=groundLayer;
+ for(const [box,layer] of props) {
+   if(layer>=z&&rect.left<box.right&&rect.right>box.left&&
+      rect.top<box.bottom&&rect.bottom>box.top)z=layer+1;
+ }
+ return z;
+}
+
 export function mountWorldDepth() {
  const world=document.getElementById("world-screen");
  const sky=world?.querySelector(".world-sky"), room=world?.querySelector("#place-scene"), overlay=world?.querySelector("#place-overlay");
@@ -85,6 +96,7 @@ export function mountWorldDepth() {
      if(seat?.dataset.schoolSeat===key)next.set(seat,z+3);
    }
 
+   const props=[...next].map(([node,z])=>[box(node),z]).filter(([b])=>b);
    const actors=[...host.querySelectorAll(":scope > .world-player")].filter(box);
    const beds=[...host.querySelectorAll(".room-bed")].filter(box);
    const sofas=[...host.querySelectorAll(".room-sofa")];
@@ -117,7 +129,7 @@ export function mountWorldDepth() {
      const r=box(pet);if(!r)continue;
      const carrier=pet.classList.contains("pet-in-arms")?(pet.dataset.carrierKey?near(actors.filter(a=>a.classList.contains("cw-online-actor")),r):
        actors.find(a=>a.dataset.characterIndex===pet.dataset.owner)):null;
-     next.set(pet,carrier?next.get(carrier)+1:layer(r,3));
+     next.set(pet,carrier?next.get(carrier)+1:visiblePetLayer(r,layer(r,3),props));
    }
 
    const values=[...new Set(next.values())].sort((a,b)=>a-b);
