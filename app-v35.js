@@ -2311,7 +2311,13 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   };
   let grabX=0,grabY=0;
   if(stairs){
-    tapSceneControl(stairs,()=>useHouseStairs(activeActor));
+    // Change floors on the completed click, not on touch release. On mobile
+    // the browser can otherwise send that same click to what just appeared
+    // under the finger (for example, the fridge on the ground floor).
+    stairs.addEventListener("click",e=>{
+      e.stopPropagation();
+      useHouseStairs(activeActor);
+    });
     const seat=scene.querySelector(".hm-upper-seat");
     tapSceneControl(seat,()=>{if(!decorating&&activeActor?.dataset.houseLevel==="upper"&&activeActor.getClientRects().length)pose(seat,false,activeActor);});
   }
