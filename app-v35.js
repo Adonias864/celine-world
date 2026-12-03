@@ -1,5 +1,5 @@
-import {wardrobe,wardrobeReady} from './assets/wardrobe.js';
-import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=184";
+import {wardrobe,wardrobeReady} from './assets/wardrobe.js?v=185';
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=185";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -69,14 +69,22 @@ function selectCharacter(index){
 const wardrobePanel=document.createElement("section");
 wardrobePanel.className="custom-group";wardrobePanel.id="modular-wardrobe";wardrobePanel.style.cssText="padding:12px;border:1px solid #efdde9;border-radius:14px;max-height:320px;overflow:auto";
 $("outfit-options").parentElement.after(wardrobePanel);
-const cwClothingGroups=[["Camisas",["camisa"]],["Calças",["calca_cintura","calca_perna_esquerda","calca_perna_direita"]],["Sapatos",["sapato_esquerdo","sapato_direito"]],["Cabelo",["cabelo_tras","cabelo_frente"]],["Acessórios",["flor"]]];
+const cwClothingGroups=[["Camisas",["camisa"]],["Calças",["calca_cintura","calca_perna_esquerda","calca_perna_direita"]],["Sapatos",["sapato_esquerdo","sapato_direito"]],["Cabelo",["cabelo_tras","cabelo_frente"]],["Acessórios",["flor"]],["Vestidos",["vestido"]],["Saias",["saia"]],["Luvas",["luva_esquerdo","luva_direito"]]];
 function cwGroupOptions(keys){return [...new Set(wardrobe.filter(v=>v.part===keys[0]).map(v=>v.name))].filter(name=>keys.every(k=>wardrobe.some(v=>v.part===k&&v.name===name)));}
-function cwGroupPick(c,keys,name){c.wardrobe={...c.wardrobe};for(const k of keys){const v=wardrobe.find(v=>v.part===k&&v.name===name);if(v)c.wardrobe[k]=v.id;else delete c.wardrobe[k];}}
+function cwGroupPick(c,keys,name){
+  c.wardrobe={...c.wardrobe};
+  if(keys.includes("vestido")&&name)delete c.wardrobe.saia;
+  if(keys.includes("saia")&&name)delete c.wardrobe.vestido;
+  if(keys.includes("camisa"))delete c.wardrobe.vestido;
+  if(keys.includes("calca_cintura")){delete c.wardrobe.vestido;delete c.wardrobe.saia;}
+  for(const k of keys){const v=wardrobe.find(v=>v.part===k&&v.name===name);if(v)c.wardrobe[k]=v.id;else delete c.wardrobe[k];}}
 function cwGroupValue(c,keys){return cwGroupOptions(keys).find(name=>keys.every(k=>wardrobe.some(v=>v.part===k&&v.name===name&&v.id===c.wardrobe?.[k])))||"";}
-function cwGroupControls(root,c,refresh){for(const [title,keys] of cwClothingGroups){const label=document.createElement("label");label.className="field-label";label.textContent=title;const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;border:1px solid #eadde9;border-radius:12px;background:#fff";for(const name of ["",...cwGroupOptions(keys)]){const o=document.createElement("option");o.value=name;o.textContent=name||"Original";sel.append(o);}sel.value=cwGroupValue(c,keys);sel.onchange=()=>{cwGroupPick(c,keys,sel.value);refresh();};label.append(sel);root.append(label);}}
-const cwEyeStyles=["Original","Redondos","Ovais","Pequenos"];
+function cwGroupControls(root,c,refresh){for(const [title,keys] of cwClothingGroups){const label=document.createElement("label");label.className="field-label";label.textContent=title;const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;border:1px solid #eadde9;border-radius:12px;background:#fff";for(const name of ["",...cwGroupOptions(keys)]){const o=document.createElement("option");o.value=name;o.textContent=name||({Vestidos:"Sem vestido",Saias:"Sem saia",Luvas:"Sem luvas"}[title]||"Original");sel.append(o);}sel.value=cwGroupValue(c,keys);sel.onchange=()=>{cwGroupPick(c,keys,sel.value);refresh();};label.append(sel);root.append(label);}}
+const cwEyeStyles=["Original","Redondos","Ovais","Pequenos","Amendoados"];
 const cwHairKeys=cwClothingGroups[3][1];
-const cwOutfitKinds={Camisas:"shirts",Calças:"pants",Sapatos:"shoes",Acessórios:"accessories"};
+const cwOutfitKinds={Camisas:"shirts",Vestidos:"dresses",Saias:"skirts",Calças:"pants",Sapatos:"shoes",Luvas:"gloves",Acessórios:"accessories"};
+const cwAtelierGroups=Object.keys(cwOutfitKinds).map(title=>cwClothingGroups.find(([name])=>name===title));
+const cwEmptyPiece={dresses:"Sem vestido",skirts:"Sem saia",gloves:"Sem luvas"};
 const visualPickers=new WeakMap();
 function cwVisualPicker(root,kind,options,active,variant,onPick){
   const signature=JSON.stringify([kind,options]);
@@ -121,7 +129,7 @@ function cwRenderAtelier(){
   const hairOptions=[...basicHair,...cwGroupOptions(cwHairKeys).map(v=>["style:"+v,v])];
   const activeHair=current.hair==="Sem cabelo"?"Sem cabelo":pickedHair?"style:"+pickedHair:current.hair==="Curto"?"Curto":"Longo";
   cwVisualPicker(hair,"hair",hairOptions,activeHair,v=>{const draft={...current};cwSetHairLook(draft,v);return draft;},v=>{cwSetHairLook(current,v);updatePreview();});
-  for(const [title,parts] of cwClothingGroups){
+  for(const [title,parts] of cwAtelierGroups){
     const kind=cwOutfitKinds[title];if(!kind)continue;
     let group=wardrobePanel.querySelector('[data-piece-group="'+kind+'"]');
     if(!group){
@@ -129,8 +137,9 @@ function cwRenderAtelier(){
       group.className="custom-group";group.innerHTML='<span class="field-label"></span><div role="group"></div>';
       group.firstElementChild.textContent=title;group.lastElementChild.setAttribute("aria-label",title);wardrobePanel.append(group);
     }
-    const options=[["","Original"],...cwGroupOptions(parts).map(v=>[v,v])];
-    cwVisualPicker(group.lastElementChild,kind,options,cwGroupValue(current,parts),v=>{const draft={...current};cwGroupPick(draft,parts,v);return draft;},v=>{cwGroupPick(current,parts,v);updatePreview();});
+    const options=[["",cwEmptyPiece[kind]||"Original"],...cwGroupOptions(parts).map(v=>[v,v])];
+    const covered=kind==="shirts"&&current.wardrobe?.vestido||kind==="pants"&&(current.wardrobe?.vestido||current.wardrobe?.saia);
+    cwVisualPicker(group.lastElementChild,kind,options,covered?null:cwGroupValue(current,parts),v=>{const draft={...current};cwGroupPick(draft,parts,v);return draft;},v=>{cwGroupPick(current,parts,v);updatePreview();});
   }
 }
 wardrobeReady.then(()=>cwRenderAtelier());

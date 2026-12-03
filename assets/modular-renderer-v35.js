@@ -1,4 +1,4 @@
-import {chosenVariant} from './wardrobe.js';
+import {chosenVariant} from './wardrobe.js?v=185';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
 const editorOverrides={"sapato_esquerdo":{"x":188},"braco_esquerdo":{"x":157,"y":324,"w":58,"h":112},"braco_direito":{"x":303,"y":317,"w":63,"h":115,"px":10},"sobrancelhas":{"x":208,"y":152,"w":109,"h":14},"olhos":{"x":203,"y":189,"w":111,"h":32},"boca":{"y":236}};
@@ -38,7 +38,12 @@ function expression(ctx,k,state,t,p){
    if(e==='love'){
     ctx.fillStyle='#dc527e';ctx.beginPath();ctx.moveTo(x,y+12);ctx.bezierCurveTo(x-31,y-6,x-11,y-25,x,y-9);ctx.bezierCurveTo(x+11,y-25,x+31,y-6,x,y+12);ctx.fill();continue;
    }
-   if(e==='neutral'){const style=state.character.eyeStyle;const rx=style==='Pequenos'?6:style==='Redondos'?12:9,ry=style==='Pequenos'?8:style==='Redondos'?12:15;ellipse(x,y,rx,ry,'#493337');ellipse(x-3,y-4,2.8,3,'#fff');continue;}
+   if(e==='neutral'){const style=state.character.eyeStyle;
+    if(style==='Amendoados'){
+     ctx.beginPath();ctx.moveTo(x-15,y+3);ctx.bezierCurveTo(x-7,y-12,x+9,y-12,x+15,y-3);ctx.bezierCurveTo(x+9,y+7,x-6,y+11,x-15,y+3);ctx.fillStyle='#fff9ee';ctx.fill();ctx.lineWidth=2.6;ctx.strokeStyle='#493337';ctx.stroke();
+     ellipse(x+1,y,5.5,6.5,'#493337');ellipse(x-1,y-2,1.7,1.8,'#fff');continue;
+    }
+    const rx=style==='Pequenos'?6:style==='Redondos'?12:9,ry=style==='Pequenos'?8:style==='Redondos'?12:15;ellipse(x,y,rx,ry,'#493337');ellipse(x-3,y-4,2.8,3,'#fff');continue;}
    if(e==='happy'){ellipse(x,y,10,13,'#493337');ellipse(x-3,y-5,3,3,'#fff');continue;}
    if(e==='surprised'){ellipse(x,y,15,17,'#fff8ee');ellipse(x,y,9,13,'#493337');ellipse(x-3,y-5,3,4,'#fff');continue;}
    if(e==='sad'){ellipse(x,y+1,11,13,'#493337');ellipse(x-3,y-4,4,4,'#fff');ctx.fillStyle='#82c9ed';ctx.beginPath();ctx.moveTo(x+sign*10,y+10);ctx.quadraticCurveTo(x+sign*19,y+24,x+sign*10,y+25);ctx.quadraticCurveTo(x+sign*2,y+24,x+sign*10,y+10);ctx.fill();continue;}
@@ -70,7 +75,9 @@ function tintPart(i,k,color){const key=k+":"+color;if(tinted.has(key))return tin
 function draw(ctx,k,state,t,grouped=false){
  const v=chosenVariant(state.character,k),p=geometry(k,state);
  if(!p||v&&p.visible===false)return;
- if(state.swim&&/^(camisa|calca_|sapato_)/.test(k))return;
+ if(state.swim&&/^(camisa|calca_|sapato_|saia|vestido|luva_)/.test(k))return;
+ if(!grouped&&state.dress&&(k==='camisa'||k.startsWith('calca_')))return;
+ if(!grouped&&state.skirt&&k.startsWith('calca_'))return;
  if((k.startsWith('cabelo')||k==='flor')&&state.hair==='Sem cabelo')return;if(state.character.customV1&&state.hair==='Curto'&&k==='cabelo_tras')return;if(state.character.customV1&&state.character.sex==='M'&&k==='flor'&&!v)return;
  const x=p.w*p.px/100,y=p.h*p.py/100;
  ctx.save();ctx.translate(p.x+x,p.y+y);
@@ -88,10 +95,15 @@ function leg(ctx,side,state,t){
  ctx.save();ctx.translate(x+sign*9*sit,y);
  ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);
  ctx.scale(1,1-.52*sit);ctx.translate(-x,-y);
- draw(ctx,'perna_'+side,state,t,true);draw(ctx,k,state,t,true);ctx.restore();
+ draw(ctx,'perna_'+side,state,t,true);if(!state.dress&&!state.skirt)draw(ctx,k,state,t,true);ctx.restore();
  const shoe=geometry('sapato_'+suffix,state);
  const shoeX=sign*9*sit,shoeY=-((shoe.y+shoe.h*.3-y)*.52)*sit;
  ctx.save();ctx.translate(x+shoeX,y);ctx.rotate(state.stride*(side==='esquerda'?1:-1)*.17);ctx.translate(-x,-y);ctx.translate(0,shoeY);draw(ctx,'sapato_'+suffix,state,t,true);ctx.restore();
+}
+function drawDressedArm(ctx,side,state,t){
+ const k='braco_'+side,p=geometry(k,state),x=p.x+p.w*p.px/100,y=p.y+p.h*p.py/100;
+ ctx.save();ctx.translate(x,y);ctx.rotate(-state.stride*(side==='esquerdo'?1:-1)*.18);ctx.translate(-x,-y);
+ draw(ctx,k,state,t,true);draw(ctx,'luva_'+side,state,t,true);ctx.restore();
 }
 function frame(t){
  for(const [host,record] of sprites){
@@ -105,14 +117,21 @@ function frame(t){
   record.sit=host.closest('.cw-toileting')?1:approach(record.sit??0,sitting?1:0,dt);
   record.phase=(record.phase??0)+dt/145;
   const blinkTime=(t+(record.offset??0))%4300;
-  const state={character,swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
+  const state={character,dress:!!chosenVariant(character,'vestido'),skirt:!!chosenVariant(character,'saia'),swim:host.classList.contains('cw-actor-bathing'),hair:character.hair,sleep,eating:host.classList.contains('cw-eating'),drinking:host.classList.contains('cw-drinking'),emotion:sleep?'sleepy':host.dataset.emotion,stride:Math.sin(record.phase)*record.walk,sit:record.sit,blink:!reducedMotion.matches&&blinkTime>4150};
   ctx.clearRect(0,0,520,640);ctx.save();ctx.translate(0,-Math.abs(Math.sin(record.phase))*3*record.walk+48*record.sit);
   draw(ctx,'cabelo_tras',state,t);leg(ctx,'esquerda',state,t);leg(ctx,'direita',state,t);
-  for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','camisa','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor']){
+  for(const k of ['tronco','braco_esquerdo','braco_direito','calca_cintura','saia','camisa','vestido','cabeca','sobrancelhas','olhos','boca','cabelo_frente','flor']){
    if(k==='cabeca'&&state.swim){
     ctx.save();ctx.fillStyle='#73c9d2';ctx.strokeStyle='#439aa9';ctx.lineWidth=4;
     ctx.beginPath();ctx.moveTo(205,276);ctx.lineTo(235,276);ctx.quadraticCurveTo(260,300,285,276);ctx.lineTo(315,276);ctx.lineTo(330,427);ctx.lineTo(329,484);ctx.lineTo(266,484);ctx.lineTo(260,451);ctx.lineTo(254,484);ctx.lineTo(191,484);ctx.lineTo(190,427);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#fff4df';for(let y=315;y<475;y+=27)for(let x=211;x<320;x+=25){ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();}ctx.restore();
+   }
+   if(k==='braco_esquerdo'||k==='braco_direito'){drawDressedArm(ctx,k.slice(6),state,t);continue;}
+   if(k==='saia'&&state.dress)continue;
+   if(k==='vestido'||k==='saia'){
+    if(state.sit){ctx.save();ctx.translate(0,381);ctx.scale(1,1-.16*state.sit);ctx.translate(0,-381);draw(ctx,k,state,t);ctx.restore();}
+    else draw(ctx,k,state,t);
+    continue;
    }
    draw(ctx,k,state,t);
   }
@@ -136,7 +155,10 @@ const thumbnails={
  hair:{box:[80,0,360,365],parts:['cabelo_tras','cabeca','sobrancelhas','olhos','boca','cabelo_frente']},
  shirts:{box:[157,265,206,156],parts:['camisa']},
  pants:{box:[180,375,160,152],parts:['calca_perna_esquerda','calca_perna_direita','calca_cintura']},
- shoes:{box:[177,515,181,89],parts:['sapato_esquerdo','sapato_direito']},
+ shoes:{box:[177,510,181,94],parts:['sapato_esquerdo','sapato_direito']},
+ dresses:{box:[157,265,206,252],parts:['vestido']},
+ skirts:{box:[166,366,188,141],parts:['saia']},
+ gloves:{box:[191,386,138,72],parts:['luva_esquerdo','luva_direito'],gloves:true},
  accessories:{box:[308,64,87,75],parts:['flor']},
 };
 const thumbJobs=new WeakMap();
@@ -152,7 +174,15 @@ export async function paintAtelierThumbnail(canvas,kind,character){
  ctx.save();
  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-x-w/2,-y-h/2);
  const state={character,hair:character.hair,emotion:'neutral',stride:0,sit:0,blink:false};
- for(const key of shot.parts)draw(ctx,key,state,0,true);
+ if(shot.gloves&&pending.length){
+  // Bring the pair together on its card; the avatar retains the actual hand positions.
+  ctx.save();ctx.translate(42,0);draw(ctx,shot.parts[0],state,0,true);ctx.restore();
+  ctx.save();ctx.translate(-42,0);draw(ctx,shot.parts[1],state,0,true);ctx.restore();
+ }else for(const key of shot.parts)draw(ctx,key,state,0,true);
  ctx.restore();
+ if(!pending.length&&['dresses','skirts','gloves'].includes(kind)){
+  ctx.strokeStyle='#a58aae';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();
+  ctx.arc(canvas.width/2,canvas.height/2,22,0,Math.PI*2);ctx.moveTo(canvas.width/2-15,canvas.height/2+15);ctx.lineTo(canvas.width/2+15,canvas.height/2-15);ctx.stroke();
+ }
  canvas.dataset.painted='true';
 }
