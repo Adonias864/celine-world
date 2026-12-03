@@ -38,3 +38,22 @@
 .cw-school-message{position:absolute;left:67%;top:17%;width:15%;min-height:10%;box-sizing:border-box;padding:clamp(3px,1vw,11px);margin:0;border:2px solid #d4adcb;border-radius:10px;background:#fff8f1;color:#60446b;text-align:center;font-size:clamp(8px,1.28vw,15px);font-weight:750;line-height:1.2;z-index:2;box-shadow:0 3px #d4adcb55}
 
 #world-screen.cw-world-night .place-scene[data-place="school"]:after{background:#27375b15}
+
+
+.cw-school-view-day,.cw-school-view-night{transition:opacity .55s ease}
+.cw-school-view-night{opacity:0}
+#world-screen.cw-world-night .cw-school-view-night{opacity:1}
+#world-screen.cw-world-night .cw-school-view-day{opacity:0}
+@media(prefers-reduced-motion:reduce){.cw-school-view-day,.cw-school-view-night{transition:none}}
+.cw-school-desk-front{z-index:6}
+.place-scene[data-place="school"]:has(.room-sitting[data-school-seat="left"]) .cw-school-desk-front.desk-left,
+.place-scene[data-place="school"]:has(.room-sitting[data-school-seat="right"]) .cw-school-desk-front.desk-right{z-index:10}
+.cw-school-seat{position:absolute;z-index:7;bottom:17%;width:23%;height:13%;min-height:28px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cw-school-seat.seat-left{left:16%}.cw-school-seat.seat-right{left:43%}
+@media(hover:hover){.cw-school-seat:hover{background:#ffefbc28}}
+.cw-school-seat:focus-visible{outline:3px solid #805bad;outline-offset:2px}
+
+#world-screen .place-scene[data-place="school"] .room-avatar.room-sitting[data-school-seat]{transition:none!important}
+
+.place-scene[data-place="school"]:has(.room-sitting[data-school-seat="left"]) .cw-school-seat.seat-left,
+.place-scene[data-place="school"]:has(.room-sitting[data-school-seat="right"]) .cw-school-seat.seat-right{z-index:11}

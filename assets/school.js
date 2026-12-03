@@ -52,7 +52,12 @@ export const schoolDoor=`<svg class="cw-school-door-art" viewBox="0 0 114 204" p
  <path d="M12 201V43Q12 12 43 12h28q31 0 31 31v158Z" fill="#e8d9f2"/>
  <path d="M20 199V46q0-26 26-26h22q26 0 26 26v153Z" fill="url(#school-door-panel)" stroke="#679c95" stroke-width="3"/>
  <path d="M32 87V51a25 25 0 0 1 50 0v36Z" fill="#d4f3f1" stroke="#f0f7e8" stroke-width="4"/>
- <path d="M35 74q11-13 20-4 14-22 24-7v20H35Z" fill="#b6d8ac"/>
+ <g class="cw-school-view-day"><path d="M35 74q11-13 20-4 14-22 24-7v20H35Z" fill="#b6d8ac"/></g>
+ <g class="cw-school-view-night">
+  <path d="M35 85V51a22 22 0 0 1 44 0v34Z" fill="#5b709f"/>
+  <path d="M35 76q11-14 20-5 13-17 24-6v20H35Z" fill="#526d75"/>
+  <path d="M46 51h4m-2-2v4m16 4h4m-2-2v4" stroke="#fff0c1" stroke-width="1.2" stroke-linecap="round"/>
+ </g>
  <path d="M57 32v54M34 64h46" stroke="#f0f7e8" stroke-width="2.5"/>
  <rect x="31" y="105" width="52" height="21" rx="5" fill="#fff2d5" stroke="#afd1c3" stroke-width="2"/>
  <text x="57" y="119" font-family="system-ui,sans-serif" text-anchor="middle" font-size="11" font-weight="850" fill="#526983">RUA</text>
@@ -64,8 +69,16 @@ export const schoolDoor=`<svg class="cw-school-door-art" viewBox="0 0 114 204" p
 
 const windowArt=`<svg viewBox="0 0 112 118" aria-hidden="true">
  <path d="M5 108V55a51 51 0 0 1 102 0v53Z" fill="#fcf5df" stroke="#ba957f" stroke-width="5"/>
- <path d="M13 100V55a43 43 0 0 1 86 0v45Z" fill="#a4dce7"/>
- <circle cx="68" cy="42" r="10" fill="#ffe8a2"/><path d="M13 74q20-16 42 0 22-23 44-13v39H13Z" fill="#b6d5a4"/>
+ <defs><clipPath id="cw-school-view-clip"><path d="M13 100V55a43 43 0 0 1 86 0v45Z"/></clipPath></defs>
+ <g clip-path="url(#cw-school-view-clip)">
+  <g class="cw-school-view-day"><rect x="12" y="10" width="89" height="92" fill="#a4dce7"/><circle cx="68" cy="42" r="10" fill="#ffe8a2"/><path d="M13 74q20-16 42 0 22-23 44-13v39H13Z" fill="#b6d5a4"/></g>
+  <g class="cw-school-view-night"><rect x="12" y="10" width="89" height="92" fill="#526598"/>
+   <path d="M71 33a11 11 0 1 0 9 16 10 10 0 0 1-9-16Z" fill="#fff0bb"/>
+   <path d="M40 36h6m-3-3v6m7 10h5m-2.5-2.5v5m26 6h5m-2.5-2.5v5" fill="none" stroke="#f5edff" stroke-width="1.5" stroke-linecap="round"/>
+   <circle cx="47" cy="61" r="1.1" fill="#fff4d6"/><circle cx="67" cy="66" r="1.2" fill="#fff4d6"/><circle cx="63" cy="30" r="1" fill="#fff4d6"/>
+   <path d="M13 76q20-18 42 0 22-23 44-13v39H13Z" fill="#536d79"/><path d="M12 88q24-12 45 3 26-12 43-10v24H12Z" fill="#425b6b"/>
+  </g>
+ </g>
  <path d="M56 14v86M13 61h86" stroke="#fff4dc" stroke-width="4"/>
  <path d="M19 54Q27 25 42 20q-2 27-23 51Z" fill="#e4a6c4" stroke="#b981a4" stroke-width="2"/>
  <path d="M93 54Q85 25 70 20q2 27 23 51Z" fill="#e4a6c4" stroke="#b981a4" stroke-width="2"/>
@@ -73,14 +86,16 @@ const windowArt=`<svg viewBox="0 0 112 118" aria-hidden="true">
  <rect x="2" y="101" width="108" height="12" rx="5" fill="#deba91" stroke="#c19c83" stroke-width="2"/>
  </svg>`;
 
-const desk=(chair,edge,bag,notebook)=>`<svg viewBox="0 0 182 133" aria-hidden="true">
+const desk=(chair,edge,bag,notebook,front)=>`<svg viewBox="0 0 182 133" aria-hidden="true">
+ ${front?"":`
  <ellipse cx="90" cy="119" rx="76" ry="8" fill="#875b6c" opacity=".16"/>
  <path d="M62 36V19q0-9 10-9h36q10 0 10 9v31H62Z" fill="${chair}" stroke="${edge}" stroke-width="4"/>
  <rect x="69" y="15" width="42" height="24" rx="7" fill="#fff" opacity=".22"/>
  <path d="M79 27h22" stroke="${edge}" opacity=".55" stroke-width="3" stroke-linecap="round"/>
  <path d="m70 69-6 43m45-43 5 44" stroke="${edge}" stroke-width="5" stroke-linecap="round"/>
  <rect x="67" y="62" width="46" height="15" rx="7" fill="${chair}" stroke="${edge}" stroke-width="3"/>
- <path d="M25 65 20 113m139-48 5 48" stroke="#a88175" stroke-width="8" stroke-linecap="round"/>
+ <rect class="cw-school-seat-pin" x="88" y="68" width="5" height="1" fill="transparent" pointer-events="none"/>`}
+ ${front?`<path d="M25 65 20 113m139-48 5 48" stroke="#a88175" stroke-width="8" stroke-linecap="round"/>
  <path d="M21 109v9m143-9v9" stroke="#837195" stroke-width="8" stroke-linecap="round"/>
  <path d="M37 62h110v12q0 10-10 10H46q-9 0-9-10Z" fill="#d8a981" stroke="#ac806e" stroke-width="3"/>
  <path d="M55 73h70" stroke="#f4d5ab" stroke-width="3" stroke-linecap="round"/>
@@ -91,7 +106,7 @@ const desk=(chair,edge,bag,notebook)=>`<svg viewBox="0 0 182 133" aria-hidden="t
  <path d="M74 46v9m-21-6 15 1m13 0 13-1" stroke="${notebook}" stroke-width="1.4" opacity=".75"/>
  <path d="m112 53 14-7" stroke="#af82a5" stroke-width="4" stroke-linecap="round"/><path d="m125 47 4-2" stroke="#fef0be" stroke-width="2" stroke-linecap="round"/>
  <path d="M122 87q0-10 10-10h12q11 0 11 10v20q0 5-5 5h-23q-5 0-5-5Z" fill="${bag}" stroke="#8c6c97" stroke-width="3"/>
- <path d="M132 78v-3q5-7 12 0v3m-15 17h19v8h-19Z" stroke="#fff0d6" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+ <path d="M132 78v-3q5-7 12 0v3m-15 17h19v8h-19Z" stroke="#fff0d6" stroke-width="2.5" stroke-linejoin="round" fill="none"/>`:""}
  </svg>`;
 
 const shelf=`<svg viewBox="0 0 130 133" aria-hidden="true">
@@ -108,6 +123,15 @@ const shelf=`<svg viewBox="0 0 130 133" aria-hidden="true">
  <rect x="23" y="82" width="37" height="14" rx="5" fill="#e8c0d9" stroke="#ad86a8" stroke-width="2"/><path d="M36 87h11" stroke="#fbecd1" stroke-width="2" stroke-linecap="round"/>
  </svg>`;
 
+const desks=[
+ ["left","esquerda","#b7a9e7","#8875b1","#e7b2cb","#bb83a3"],
+ ["right","direita","#9ecfc3","#6f9fa3","#c0b5ed","#8c8abe"]
+];
+const classroomDesks=desks.map(([side,label,...colors])=>`
+ <div class="cw-school-desk desk-${side}" data-school-desk="${side}">${desk(...colors,false)}</div>
+ <div class="cw-school-desk desk-${side} cw-school-desk-front">${desk(...colors,true)}</div>
+ <button type="button" class="cw-school-seat seat-${side}" data-school-seat="${side}" aria-label="Sentar na carteira da ${label}"></button>`).join("");
+
 export const schoolRoom=`
  <div class="room-wall"></div><div class="room-floor"></div>
  <div class="cw-school-class-banner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -117,7 +141,6 @@ export const schoolRoom=`
   <i class="school-chalk-tray" aria-hidden="true"><b></b><b></b><em></em></i>
  </button>
  <button class="cw-school-books" type="button" data-school-activity="books" aria-label="Explorar a estante de livros">${shelf}</button>
- <p class="cw-school-message" role="status">Toque no quadro ou na estante.</p>
+ <p class="cw-school-message" role="status">Toque numa carteira para sentar.</p>
  <div class="cw-school-rug" aria-hidden="true"></div>
- <div class="cw-school-desk desk-left">${desk("#b7a9e7","#8875b1","#e7b2cb","#bb83a3")}</div>
- <div class="cw-school-desk desk-right">${desk("#9ecfc3","#6f9fa3","#c0b5ed","#8c8abe")}</div>`;
+ ${classroomDesks}`;
