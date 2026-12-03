@@ -174,3 +174,41 @@
 #world-screen .salon-look-preview .world-player[data-age="teen"] {--classic-preview-height:158px;}
 #world-screen .salon-look-preview .world-player[data-age="elder"] {--classic-preview-width:76px;--classic-preview-height:166px;}
 #world-screen .salon-look-preview .world-player[data-age="baby"] {--classic-preview-width:65px;--classic-preview-height:92px;}
+
+/* The three work areas stay at the same coordinates while the hand-drawn salon
+   gets a distinct lilac, apricot and sage finish throughout. */
+#world-screen .place-scene[data-place="salon"] {background:#fce4d7;}
+.salon-wall {
+ background:repeating-linear-gradient(90deg,#fff6e942 0 2px,transparent 2px 22px),
+ linear-gradient(#fff0e1,#f8dbe0 59%,#e9cadc 59%,#e5bed4);
+ border-bottom:5px solid #bb90aa;box-shadow:inset 0 -2px #fff0e2;
+}
+.salon-wall::before {
+ inset:60% 0 0;background:repeating-linear-gradient(90deg,#ffffff35 0 2px,transparent 2px 34px,#c595ad80 34px 36px),
+ repeating-linear-gradient(0deg,#b988a72c 0 2px,transparent 2px 16px);border-top:4px solid #f8dede;
+}
+.salon-floor {
+ background:repeating-linear-gradient(0deg,transparent 0 17px,#bb8c812d 18px 19px),
+ repeating-linear-gradient(90deg,#f2d1b3 0 36px,#daac94 37px 39px,#f7d8ba 40px 76px,#deb299 77px 79px);
+ box-shadow:inset 0 5px 6px #96677e34;
+}
+.salon-wash-bay,.salon-towel-rail,.salon-finish-card {position:absolute;pointer-events:none;box-sizing:border-box;}
+.salon-wash-bay {left:24.7%;top:27%;width:22.5%;height:38%;border:2px solid #90b5ab;border-radius:25% 25% 6px 6px/16% 16% 6px 6px;
+ background:repeating-linear-gradient(0deg,#79aa9b4d 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#7caa9a55 0 1px,transparent 1px 13px),linear-gradient(#e2f1d5,#b5dcca);
+ box-shadow:inset 0 0 0 3px #eef0dabb,0 3px #b698a557;}
+.salon-towel-rail {z-index:1;left:29.8%;top:29%;width:12%;height:18%;}
+.salon-finish-card {z-index:1;left:75%;top:14%;width:7.2%;height:15%;}
+.salon-towel-rail svg,.salon-finish-card svg,.salon-rug svg {width:100%;height:100%;display:block;}
+.salon-frames {display:none;}
+.salon-window {border-color:#fff4d9;box-shadow:0 0 0 2px #c399ad,0 4px 0 #ce9d9a62;}
+.salon-window::after {content:"";position:absolute;left:5%;right:5%;height:18%;bottom:0;border-top:3px solid #e9aaab;
+ background:repeating-linear-gradient(115deg,#f8d3c2 0 8px,#fff0dd 8px 15px);border-radius:18% 18% 16px 16px;}
+.salon-rug {left:26%;width:51%;height:21%;bottom:7%;display:block;background:none;box-shadow:none;}
+.salon-room-title {padding:3px 14px 4px;background:#fff4da;border:1.5px solid #c995ab;border-radius:10px 10px 14px 14px;
+ box-shadow:0 2px 0 #9d748e38;letter-spacing:.1em}
+.salon-room-title::before,.salon-room-title::after {content:"✦";color:#a16d9a;font-size:.66em;vertical-align:middle;margin:0 5px;}
+#world-screen .salon-action {border-radius:11px;background:#fff0db;box-shadow:inset 0 2px #fffdf2,0 3px #a8769a44;}
+#world-screen .salon-action--wash {background:#dff2e3;}
+#world-screen .salon-action--look {background:#795386;box-shadow:inset 0 2px #a477ab,0 3px #8d618d66;}
+#world-screen .salon-action--dry {background:#eae0f3;}
+.salon-mat {border-radius:4px 4px 16px 16px;background:repeating-linear-gradient(0deg,#bee1cc 0 5px,#d9ebd6 5px 10px);border-color:#719c90;color:#43685e;}

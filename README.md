@@ -26,3 +26,6 @@ O cadastro/login real e o salvamento em nuvem ainda não estão ativados. O arqu
 
 ## Testar
 Abra o site pelo GitHub Pages. Clique em **Começar a jogar** ou em **Entrar / Criar conta → Experimentar sem conta**. O modo demonstração salva os personagens somente no navegador/dispositivo atual.
+## Direção visual do jogo
+- Priorize celular na horizontal e controles por toque. Confira entradas, áreas de interação e circulação também em telas pequenas.
+- Use Toca Life World como referência visual constante: cenários laterais de casa de bonecas, cores acolhedoras, contornos suaves e objetos bem reconhecíveis. Desenhe fachadas, móveis, personagens e interfaces originais para o CELINE WORLD.

@@ -76,3 +76,45 @@
 #world-screen [data-market-food][data-market-qty]::after {content:attr(data-market-qty);position:absolute;top:2px;right:2px;display:grid;place-items:center;background:#638075;color:#fff9df;border-radius:999px;width:15px;height:15px;font:900 9px/1 system-ui;pointer-events:none}
 #world-screen .market-basket-dialog button {-webkit-tap-highlight-color:transparent}
 #world-screen .market-basket-dialog button:focus-visible {outline:2px solid #678d80;outline-offset:2px}
+
+/* Illustrated fixtures sit on the back wall; the front aisle stays open for touch. */
+#world-screen .place-scene[data-place="market"] {background:#fff0cc;}
+.market-wall {
+ background:repeating-linear-gradient(90deg,transparent 0 28px,#e8ad9131 29px 30px),
+ linear-gradient(#fff4d8 0 68%,#d0e6c5 68%);
+ border-bottom-color:#86ab91;box-shadow:inset 0 -3px #eff0cc,inset 0 5px #fff9e6;
+}
+.market-wall::after {inset:72% 0 0;border-top:3px solid #fcf2ca;background:repeating-linear-gradient(90deg,#82ab8a26 0 1px,transparent 2px 25px);}
+.market-floor {
+ background: repeating-linear-gradient(0deg,#cfa78330 0 1px,transparent 2px 28px),
+ repeating-linear-gradient(90deg,#e4be9b74 0 1px,transparent 2px 57px),
+ linear-gradient(#f6d9aa,#f8e7bd);box-shadow:inset 0 5px 0 #bc8a7461;
+}
+.market-mats {
+ left:16%;width:49%;bottom:8%;height:15%;border-radius:40px;
+ background:#e6dce5;border:3px solid #c1abae;
+ box-shadow:inset 0 0 0 3px #fcebd7,0 2px #bb9c9650;opacity:.58;
+}
+.market-title {color:#765772;text-shadow:0 2px #fff2d8;letter-spacing:.09em;}
+.market-status {background:#fff7df;border-color:#ddbd9a;color:#65634e;}
+.market-window {top:28.5%;width:15%;height:22%;left:71%;border-color:#fff3cc;border-radius:35% 35% 10% 10%;box-shadow:0 0 0 2px #9ebaaa,0 3px 0 #7e9d7e38;}
+.market-lamps {position:absolute;top:0;right:1%;width:16.8%;height:14%;pointer-events:none;opacity:.82;}
+.market-lamps svg {width:100%;height:100%;}
+.market-shelf {
+ position:relative;gap:2px;padding:clamp(3px,1.05vh,8px);
+ border-radius:12px 12px 7px 7px;
+ background:linear-gradient(#fff9e288,var(--shelf-wall));
+ box-shadow:0 4px 0 #876a5b44,inset 0 0 0 2px #fff8;
+}
+.market-shelf-awning {position:absolute;left:-3%;right:-3%;top:-15%;height:28%;pointer-events:none;}
+.market-shelf-awning svg {width:100%;height:100%;overflow:visible;}
+.market-shelf h3 {position:relative;border-radius:5px;background:#fff5da;box-shadow:inset 0 0 0 1px var(--shelf-tag);}
+.market-display {gap:3px;}
+#world-screen [data-market-food] {background:linear-gradient(#fff8e4,#fff0d3);border-color:var(--shelf-edge);border-radius:7px;box-shadow:inset 0 -3px var(--shelf-tag);}
+#world-screen [data-market-food]:active {background:#ffe2b5;}
+.market-register {height:30%;top:30%;left:71%;width:18.4%;}
+#world-screen [data-market-action] {background:#ffeac6;border-color:#c9a77b;color:#5e5d49;box-shadow:0 2px #a77a6a59;}
+#world-screen [data-market-action="checkout"] {background:#669485;border-color:#587e74;color:#fff9de;}
+#world-screen [data-market-action="taste"] {background:#f1deea;border-color:#c6a2c1;color:#665273;}
+.market-exit-mat {border-color:#8fac9b;background:#e3ebbd;}
+@media(max-height:350px){.market-shelf-awning {top:-12%;height:23%;}.market-mats{border-width:2px}}

@@ -5,30 +5,41 @@ const plant=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d=
 const bottle=(x,y,c,wide=13)=>`<g transform="translate(${x} ${y})"><rect x="3" width="${wide-6}" height="6" rx="2" fill="#94667e"/><rect y="5" width="${wide}" height="20" rx="4" fill="${c}" stroke="#996d85" stroke-width="1.3"/><path d="M3 12h${wide-6}v6H3Z" fill="#fff5df"/><path d="M5 15h${wide-10}" stroke="#a16d8e" stroke-linecap="round"/></g>`;
 const scissors=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="-4" cy="6" r="3.5"/><circle cx="4" cy="6" r="3.5"/><path d="M-2 3L7-10M2 3L-7-10"/></g>`;
 
+// The block is shaped like a jewel box: a scalloped canopy, brass trim and a bow on the roof.
+const bow=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#a86483" stroke-width="2.4" stroke-linejoin="round"><path d="M-4 5q-13 17-19 15l5-17m23 2q12 17 19 15l-5-17" fill="#f195ac"/><path d="M-1 0Q-28-20-28-5v8q0 13 27 2m3-5q27-20 27-5v8q0 13-27 2" fill="#f7a9c0"/><path d="M-20-4l16 6m24-6L4 2" stroke="#ffdae2" stroke-width="3" stroke-linecap="round"/><rect x="-6" y="-5" width="12" height="13" rx="4" fill="#f9c0cd"/></g>`;
+const curl=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect x="-7" y="-14" width="14" height="28" rx="6" fill="${c}" stroke="#9d738b" stroke-width="1.5"/><path d="M-5-8h10m-10 5h10m-10 5h10m-10 5h10" stroke="#fffaf0" stroke-width="1.25" opacity=".72"/></g>`;
+const storefrontWaves=Array.from({length:9},(_,i)=>`<path d="M${14+i*32} 93q-2 9-5 18h34q-2-9-5-18Z" fill="${i%2?'#f7cfb7':'#ade2cc'}" stroke="${i%2?'#e4a792':'#80b3a6'}" stroke-width="1.3"/><path d="M${15+i*32} 97h14" stroke="#fff5da" stroke-width="2.2" stroke-linecap="round"/>`).join("");
 export const salonFacade=art(320,224,`
-<defs><linearGradient id="salon-front" x2="0%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#f9d9cf"/><stop offset="1" stop-color="#e9a5b5"/></linearGradient><pattern id="salon-awning" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="#9a78ab"/><path d="M0 0H19V38H0Z" fill="#f7e3ef"/><path d="M0 30H38V38H0Z" fill="#68466b" opacity=".14"/></pattern></defs>
-<ellipse cx="160" cy="211" rx="146" ry="10" fill="#6d5e7439"/>
-<path d="M24 91H296V198Q296 208 288 208H32Q24 208 24 198Z" fill="url(#salon-front)" stroke="#976885" stroke-width="4"/>
-<path d="M30 111H290V196H30Z" fill="none" stroke="#ffe4d8" stroke-width="3"/>
-<path d="M24 90V64Q24 53 39 50L118 27Q160 12 202 27L281 50Q296 54 296 64V90Z" fill="#b791c5" stroke="#815c95" stroke-width="4"/>
-<path d="M33 69Q41 57 59 54L125 35Q160 24 195 35L261 54Q279 57 287 69" fill="none" stroke="#e2c4df" stroke-width="4" stroke-linecap="round"/>
-<rect x="76" y="48" width="168" height="35" rx="17.5" fill="#fff5e8" stroke="#8d648e" stroke-width="3"/>
-<text x="174" y="71" text-anchor="middle" fill="#694771" font-family="system-ui,sans-serif" font-size="17" font-weight="900" letter-spacing="2">SALÃO</text><g color="#a06b9b">${scissors(116,65,.95)}</g>${star(222,65,"#db9d80")}
-<path d="M22 86H298L312 115Q304 126 293 120Q282 130 269 120Q258 130 245 120Q234 130 221 120Q210 130 197 120Q186 130 173 120Q162 130 149 120Q138 130 125 120Q114 130 101 120Q90 130 77 120Q66 130 53 120Q42 130 29 120Q18 126 8 115Z" fill="url(#salon-awning)" stroke="#88638e" stroke-width="3"/>
-<path d="M18 109H302" stroke="#fff4f4" opacity=".36" stroke-width="3"/>
-<rect x="45" y="127" width="150" height="61" rx="9" fill="#fff0df" stroke="#a77291" stroke-width="3"/>
-<rect class="salon-front-glass" x="52" y="134" width="136" height="47" rx="4" fill="#bee6e4"/>
-<path d="M58 159l23-23h11l-37 36m113-31-31 37" stroke="#f4fffa" stroke-width="5" opacity=".7"/>
-<path d="M56 175H182M119 135v45" stroke="#a06d8d" stroke-width="3"/>
-${bottle(66,150,"#e8a4cb")}${bottle(89,150,"#f7c989",17)}${bottle(137,150,"#a7cbbb",17)}${bottle(162,150,"#d1a9db")}
-<rect x="41" y="184" width="158" height="8" rx="4" fill="#b57da1"/>
-<path d="M207 207v-60a32 32 0 0 1 64 0v60Z" fill="#895e90"/>
-<path d="M214 207v-60a25 25 0 0 1 50 0v60Z" fill="#b68fc4"/>
-<path class="salon-front-glass" d="M220 170v-22a19 19 0 0 1 38 0v22Z" fill="#bee6e4"/>
-<path d="M222 159l24-23m-7 34 17-18" stroke="#e8faf2" opacity=".78" stroke-width="4"/>
-<path d="M239 130v41" stroke="#926c9b" stroke-width="2.6"/><circle cx="224" cy="183" r="4" fill="#ffe3a4"/>
-<rect x="201" y="206" width="76" height="8" rx="4" fill="#d8a4a5"/>
-${plant(33,172,.62)}${plant(284,172,.64)}
+<ellipse cx="161" cy="215" rx="150" ry="7" fill="#78586c40"/>
+<path d="M22 89h276v116q0 5-7 5H29q-7 0-7-6Z" fill="#f9c6b5" stroke="#906779" stroke-width="3.4"/>
+<path d="M30 110h260v88H30z" fill="#ffdeca"/>
+<path d="M30 130h260m-260 25h260m-260 25h260" stroke="#efbcaf" stroke-width="2"/>
+<path d="M14 93V67q0-12 13-16l42-8q14-25 43-26h95q30 3 44 25l43 11q11 4 11 14v26Z" fill="#a697c9" stroke="#7e648f" stroke-width="3.5"/>
+<path d="M20 74q3-11 17-14l51-11q8-23 28-26h85q23 2 31 26l52 11q11 3 13 13" fill="none" stroke="#ddc9e4" stroke-width="4" stroke-linecap="round"/>
+<path d="M71 81V59q0-16 17-16h143q16 0 16 16v22Z" fill="#f9dfb5" stroke="#a47883" stroke-width="3"/>
+<rect x="78" y="49" width="162" height="27" rx="11" fill="#fff4de"/>
+<text x="159" y="67.5" text-anchor="middle" fill="#694b78" font-family="system-ui,sans-serif" font-size="16" font-weight="900" letter-spacing="1.6">SALÃO</text>
+<g color="#9d6493">${scissors(103,62,.7)}</g>${star(214,62,"#dc9c7f")}${bow(158,23,.78)}
+<path d="M15 86h289l12 27q1 8-12 8H17q-13-1-13-8Z" fill="#e0efd7" stroke="#827c85" stroke-width="3"/>
+${storefrontWaves}
+<path d="M8 113h304v5q0 9-15 8-9 0-15-6-7 9-16 7-9 0-15-7-7 8-16 7-9-1-15-7-7 8-16 7-9-1-15-7-7 8-16 7-9-1-15-7-7 8-16 7-9-1-15-7-7 8-16 7-9-1-15-7-7 8-16 7-9-1-15-7-7 8-16 7-9-1-15-7-7 7-16 6-10 0-10-9Z" fill="#86c9b4" stroke="#76998c" stroke-width="2"/>
+<rect x="41" y="133" width="149" height="61" rx="14" fill="#fff4dc" stroke="#ad798b" stroke-width="3"/>
+<rect x="47" y="139" width="137" height="49" rx="9" class="salon-front-glass" fill="#c3e7e5" stroke="#9bb9ba" stroke-width="2"/>
+<path d="M56 167l22-26h13l-35 42m112-40-27 41" stroke="#f9fffa" stroke-width="5" opacity=".6"/>
+<path d="M112 139v50m-63-10h133" stroke="#a88198" stroke-width="3"/>
+${bottle(67,152,"#eba4ce")}${bottle(87,152,"#f5bc80",16)}${curl(129,164,"#efb7cd")}${curl(145,164,"#cdaddd")}${bottle(163,152,"#a5cfb4")}
+<path d="M38 190h156v8H38z" fill="#c587a0" stroke="#ad798b" stroke-width="2"/>
+<path d="M206 206v-49a32 32 0 0 1 64 0v49Z" fill="#f8dbb4" stroke="#a77886" stroke-width="3"/>
+<path d="M213 206v-48a25 25 0 0 1 50 0v48Z" fill="#9fcabe" stroke="#719d91" stroke-width="3"/>
+<path d="M219 172v-13a19 19 0 0 1 38 0v13Z" class="salon-front-glass" fill="#c3e7e5" stroke="#719d91" stroke-width="2"/>
+<path d="M238 140v32m-17-13h34" stroke="#fff4dc" stroke-width="2.2"/>
+<rect x="220" y="182" width="35" height="16" rx="5" fill="#b7ddd0" stroke="#79a79b" stroke-width="1.7"/>
+<circle cx="255" cy="178" r="3" fill="#ffed9e" stroke="#a27b75" stroke-width="1.1"/>
+<path d="M202 206h73v6h-73z" fill="#d79ca1" stroke="#b5818b" stroke-width="1.8"/>
+<path d="M275 144v53m-5-50h20" stroke="#a28593" stroke-width="3" stroke-linecap="round"/>
+<rect x="273" y="149" width="20" height="20" rx="7" fill="#fff0cf" stroke="#bd899a" stroke-width="2"/>
+<g color="#ac7e9a">${scissors(283,158,.65)}</g>
+${plant(29,176,.58)}${plant(286,179,.53)}
 `);
 
 const bench=art(184,100,`
@@ -43,6 +54,9 @@ const bench=art(184,100,`
 <rect x="157" y="46" width="16" height="24" rx="7" fill="#f0acc5" stroke="#9b6287" stroke-width="2"/>
 <path d="M112 31q8 3 20 0l4 19q-14 5-28 1z" fill="#f9d995" stroke="#c38f73" stroke-width="2"/>
 <path d="M119 42q-1-4 3-3q2-3 5 0q1 3-4 6Z" fill="#fff4d8"/>
+<path d="M38 39q12-9 24 0l5 10q-14 7-31 0z" fill="#b7dac6" stroke="#7ca69d" stroke-width="2"/>
+<path d="M43 42q8 3 17 0m-16 4q8 3 17 0" fill="none" stroke="#e8f2d5" stroke-width="2" stroke-linecap="round"/>
+<path d="M32 73h120" stroke="#fff1df" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5"/>
 `);
 const wash=art(197,160,`
 <ellipse cx="101" cy="149" rx="89" ry="8" fill="#86557930"/>
@@ -55,6 +69,9 @@ const wash=art(197,160,`
 <path d="M87 71q0-9 11-9h73q13 0 13 9l-7 15q-5 13-23 13h-35q-18 0-25-13z" fill="#fff2e6" stroke="#987993" stroke-width="3"/>
 <ellipse cx="136" cy="72" rx="38" ry="6" fill="#b3d1d4"/><path d="M109 79q7 10 19 10h24" fill="none" stroke="#f8d7de" stroke-width="3" stroke-linecap="round"/>
 ${bottle(166,36,"#b0c7e9",15)}
+<path d="M113 106h46m-45 8h44m-43 8h42" stroke="#ead9e8" stroke-width="2" stroke-linecap="round"/>
+<path d="M27 89q-7-1-10 5v15q0 4 5 4h7l8-19q-3-6-10-5Z" fill="#ebacc5" stroke="#ae789d" stroke-width="1.8"/>
+<path d="M19 97h13m-13 5h12" stroke="#fff0e7" stroke-width="2"/>
 `);
 const styling=art(235,229,`
 <ellipse cx="116" cy="217" rx="109" ry="10" fill="#86557931"/>
@@ -72,6 +89,11 @@ ${bottle(24,96,"#e3a4c7")}${bottle(44,97,"#b0d2bd",17)}${bottle(188,97,"#f2ba9b"
 <path d="M100 137q19-5 35 1" stroke="#edaccb" stroke-width="3" stroke-linecap="round"/>
 <rect x="82" y="154" width="72" height="22" rx="10" fill="#eea9c9" stroke="#925b89" stroke-width="3"/>
 <path d="M96 161h44" stroke="#ffe0e8" stroke-width="3" stroke-linecap="round"/>
+<path d="M58 112q10-7 19 0l-2 7H58Z" fill="#ab82b1" stroke="#966b9a" stroke-width="1.6"/>
+<path d="M62 112l1-4m3 4v-4m4 4-1-4m4 4-1-4" stroke="#a175a3" stroke-width="1.3" stroke-linecap="round"/>
+<g color="#755d8a">${scissors(153,116,.58)}</g>
+<path d="M81 85q42-16 75 0" fill="none" stroke="#f1f9f2" stroke-width="1.6" opacity=".75"/>
+${star(148,56,"#fff9e8")}${star(90,68,"#fff9e8")}
 `);
 const shelf=art(128,186,`
 <ellipse cx="64" cy="174" rx="56" ry="8" fill="#86557931"/>
@@ -97,10 +119,12 @@ export const salonDoor=art(92,170,`
 `);
 const button=(action,title,icon,cls="")=>`<button type="button" class="salon-action ${cls}" data-salon="${action}"><span aria-hidden="true">${icon}</span>${title}</button>`;
 export const salonRoom=`
-<div class="salon-wall" aria-hidden="true"></div><div class="salon-floor" aria-hidden="true"></div>
+<div class="salon-wall" aria-hidden="true"></div><div class="salon-floor" aria-hidden="true"></div><div class="salon-wash-bay" aria-hidden="true"></div>
+<div class="salon-towel-rail" aria-hidden="true">${art(106,62,`<path d="M8 20h90" stroke="#ac7f91" stroke-width="5" stroke-linecap="round"/><path d="M18 16h23v32l-6-3-6 3-6-3-5 3z" fill="#ecabc9" stroke="#b97b9c" stroke-width="2"/><path d="M23 20h13m-13 18h13" stroke="#f9d4e4" stroke-width="3" stroke-linecap="round"/><path d="M52 17h34v35l-6-4-6 4-6-4-6 4-10-4z" fill="#e8c6a1" stroke="#b69185" stroke-width="2"/><path d="M57 22h23m-23 20h23" stroke="#fff1ce" stroke-width="2.5" stroke-linecap="round"/><circle cx="6" cy="20" r="4" fill="#f7dba6"/><circle cx="100" cy="20" r="4" fill="#f7dba6"/>`)}</div>
+<div class="salon-finish-card" aria-hidden="true">${art(70,57,`<rect x="7" y="5" width="56" height="46" rx="10" fill="#f9edcf" stroke="#b1849e" stroke-width="2.6"/><rect x="12" y="10" width="46" height="36" rx="6" fill="#d7c0e2"/>${bow(34,24,.49)}${star(47,31,"#fff6d7")}`)}</div>
 <div class="salon-window" aria-hidden="true"><i></i><b></b></div>
 <div class="salon-frames" aria-hidden="true">${art(120,62,`<rect x="8" y="9" width="45" height="45" rx="7" fill="#fff1e1" stroke="#bd91a9" stroke-width="3" transform="rotate(-6 30 30)"/><g color="#a471a6">${scissors(30,31,1.06)}</g><rect x="66" y="6" width="45" height="45" rx="7" fill="#fff1e1" stroke="#bd91a9" stroke-width="3" transform="rotate(6 90 30)"/><path d="M90 37C70 24 85 16 90 24C97 16 109 24 90 37Z" fill="#e79eba"/>`)}</div>
-<div class="salon-rug" aria-hidden="true">✦ &nbsp; · &nbsp; ✦</div>
+<div class="salon-rug" aria-hidden="true">${art(244,45,`<ellipse cx="122" cy="25" rx="118" ry="19" fill="#c38bac80"/><ellipse cx="122" cy="21" rx="118" ry="19" fill="#ddc5e5" stroke="#ab7fae" stroke-width="2.4"/><ellipse cx="122" cy="21" rx="107" ry="14" fill="#f3deed" stroke="#fff1df" stroke-width="1.5" stroke-dasharray="2 4"/>${bow(122,22,.55)}${star(70,21,"#bb97cc")}${star(175,21,"#bb97cc")}`)}</div>
 <div class="salon-furniture salon-bench">${bench.replace("</svg>",'<circle cx="72" cy="63" r="0.01" opacity="0" data-salon-pin="bench"/></svg>')}</div>
 <div class="salon-furniture salon-wash">${wash.replace("</svg>",'<circle cx="59" cy="108" r="0.01" opacity="0" data-salon-pin="wash"/></svg>')}</div>
 <div class="salon-furniture salon-style">${styling.replace("</svg>",'<circle cx="118" cy="163" r="0.01" opacity="0" data-salon-pin="style"/></svg>')}</div>
@@ -110,7 +134,7 @@ export const salonRoom=`
 <label class="salon-client"><span aria-hidden="true">✦</span><select aria-label="Personagem no salão"></select></label>
 <div class="salon-actions">
 ${button("bench","Sentar","♡","salon-action--bench")}${button("wash","Lavar","♒","salon-action--wash")}${button("look","Novo visual","✦","salon-action--look")}${button("dry","Secar","≋","salon-action--dry")}
-</div><div class="salon-mat" aria-hidden="true"><svg viewBox="0 0 22 11" width="19" height="11" fill="none"><path d="m5 8 6-5 6 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Rua</b></div><b class="salon-room-title" aria-hidden="true">✦ &nbsp; SALÃO DE BELEZA &nbsp; ✦</b><p class="salon-status">Escolha um cuidado ou arraste até um móvel.</p>
+</div><div class="salon-mat" aria-hidden="true"><svg viewBox="0 0 22 11" width="19" height="11" fill="none"><path d="m5 8 6-5 6 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Rua</b></div><b class="salon-room-title" aria-hidden="true">SALÃO DE BELEZA</b><p class="salon-status">Escolha um cuidado ou arraste até um móvel.</p>
 `;
 
 export const salonColors=[
