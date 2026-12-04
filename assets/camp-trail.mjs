@@ -141,16 +141,6 @@ export function setupCampTrail(scene,{overlay,tap,getActor,selectActor,say,stopR
    status.hidden=!right||!status.textContent;
  }
  panel.addEventListener("scroll",onScroll,{passive:true});onScroll();
- let pan=null;
- const listeners=new AbortController(),listen=(event,handler)=>scene.addEventListener(event,handler,{signal:listeners.signal});
- listen("pointerdown",e=>{
-   if(pan||e.button!==0||e.target.closest("button,[role=button],.world-player,.cw-follow-pet,.portable-ground"))return;
-   pan={id:e.pointerId,x:e.clientX,left:panel.scrollLeft};
-   e.preventDefault();try{scene.setPointerCapture(e.pointerId);}catch{}
- });
- listen("pointermove",e=>{if(pan?.id===e.pointerId)panel.scrollLeft=pan.left+pan.x-e.clientX;});
- const end=e=>{if(pan?.id===e.pointerId)pan=null;};
- for(const event of ["pointerup","pointercancel","lostpointercapture"])listen(event,end);
  const observer=new ResizeObserver(()=>{
    if(!scene.clientWidth||!scene.clientHeight)return;
    for(const a of scene.querySelectorAll(":scope > [data-camp-terrain]")){
@@ -179,7 +169,7 @@ export function setupCampTrail(scene,{overlay,tap,getActor,selectActor,say,stopR
    dispose(){
      restoring=true;
      for(const a of jobs.keys())halt(a);
-     observer.disconnect();listeners.abort();panel.removeEventListener("scroll",onScroll);nav.remove();status.remove();
+     observer.disconnect();panel.removeEventListener("scroll",onScroll);nav.remove();status.remove();
    }
  };
 }
