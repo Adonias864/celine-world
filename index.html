@@ -341,8 +341,19 @@
   <style>#world-screen #place-overlay:has(.cw-home-zoned[data-house-level="upper"]):not(:has(.cw-bathroom)) > .cw-home-navigation[data-floor-camera]{display:flex}</style>
   <style>
     #world-screen #place-scene.cw-home-zoned .room-avatar[data-cw-off-floor]{display:none!important}
+    .cw-cast-dialog{width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 26px);box-sizing:border-box;overflow:auto;padding:14px;border:1px solid #ebdcea;border-radius:20px;background:#fff9f4;color:#4c3954;box-shadow:0 12px 40px #35264155}
+    .cw-cast-dialog::backdrop{background:#372a48a3}
+    .cw-cast-dialog header,.cw-cast-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cw-cast-dialog h2{font-size:18px;margin:0}
+    .cw-cast-dialog button{border:0;border-radius:12px;min-height:40px;min-width:40px;padding:6px 10px;color:#583d67;background:#eddef4;font:700 12px system-ui;cursor:pointer;touch-action:manipulation;flex:none}
+    .cw-cast-dialog header button{font-size:21px}
+    .cw-cast-list{display:grid;gap:6px;margin-top:8px}
+    .cw-cast-list>div{padding:8px 10px;background:#fff;border-radius:13px;border:1px solid #f1e5ec}
+    .cw-cast-list strong,.cw-cast-list small{display:block;overflow-wrap:anywhere}
+    .cw-cast-list small{color:#66566d;margin-top:3px;font-size:11px}
+
     #world-screen .hm-stair.cw-stair-drop-target span{background:#fff2a7;border-color:#c17d36;box-shadow:0 0 0 4px #ffe68b9c}
   </style>
-  <script type="module" src="app-v35.js?v=257"></script>
+  <script type="module" src="app-v35.js?v=258"></script>
 </body>
 </html>
