@@ -1929,6 +1929,8 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    reconcile();tell("Lugar "+seat+" da mesa. Toque numa porção para comer.");
    return true;
  }
+ // The movement threshold is handled by dragPointer. A simple tap must not unseat anyone.
+ const liftedDuringDrag=new WeakSet();
  let ignoreChairClickUntil=0;
  chairButtons.forEach(chair=>chair.onclick=()=>{if(performance.now()>=ignoreChairClickUntil)chooseSeat(chair);});
  function shareTable(){
@@ -2079,9 +2081,20 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
  return {
    reconcile,shareTable,syncVisit,serveGuests,
    mealRequest:()=>pending?.request,
+   liftForDrag(actor){
+     if(!actor.dataset.diningSeat||!actor.classList.contains("room-sitting"))return;
+     liftedDuringDrag.add(actor);
+     delete actor.dataset.diningSeat;actor.classList.remove("room-sitting");
+     actor.style.setProperty("transform","translateX(-50%) scale(.78)");
+     reconcile();
+   },
+   endActorDrag(actor){liftedDuringDrag.delete(actor);},
    seatDrop(e,actor){
      const chair=chairButtons.find(b=>b.getClientRects().length&&hit(e.clientX,e.clientY,b.getBoundingClientRect()));
-     return chair?chooseSeat(chair,actor,false):false;
+     if(!chair)return false;
+     // A short swipe across the buttons should not sit the character back down.
+     if(liftedDuringDrag.has(actor))return true;
+     return chooseSeat(chair,actor,false);
    },
    drop(e,item,remove){
      if(!buttons.some(b=>b!==stove&&hit(e.clientX,e.clientY,b.getBoundingClientRect())))return false;
@@ -2409,17 +2422,18 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     updateStairDropHint();
   }
   function houseDragHandlers(actor,handlers){
-    if(!stairs)return handlers;
     return {
       ...handlers,
       start(event){
-        if(houseLevelOf(actor)!==houseLevelOf(scene)||stairDrops.has(actor))return false;
+        if(stairs&&(houseLevelOf(actor)!==houseLevelOf(scene)||stairDrops.has(actor)))return false;
         const result=handlers.start(event);
-        if(result!==false)houseDrags.set(actor,houseLevelOf(scene));
+        if(stairs&&result!==false)houseDrags.set(actor,houseLevelOf(scene));
         return result;
       },
       move(event){
+        kitchenUI?.liftForDrag(actor);
         handlers.move(event);
+        if(!stairs)return;
         if(overHouseStairs(actor,event))stairDragHot.add(actor);else stairDragHot.delete(actor);
         updateStairDropHint();
       },
@@ -2430,9 +2444,9 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
             return;
           }
           handlers.end(event);
-        }finally{finishHouseDrag(actor);}
+        }finally{if(stairs)finishHouseDrag(actor);kitchenUI?.endActorDrag(actor);}
       },
-      cancel(event){try{handlers.cancel?.(event);}finally{finishHouseDrag(actor);}},
+      cancel(event){try{handlers.cancel?.(event);}finally{if(stairs)finishHouseDrag(actor);kitchenUI?.endActorDrag(actor);}},
     };
   }
   const salonPicker=scene.querySelector(".salon-client select");
