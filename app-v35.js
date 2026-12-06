@@ -865,7 +865,12 @@ function locateCharacter(idx){
  if(!$("place-overlay").classList.contains("hidden"))closePlace();
  const loc=ch.location;
  if(loc?.place&&loc.district&&districts[loc.district]&&district!==loc.district)travelDistrict(loc.district);
- if(loc?.place&&/^lot[0-9]$/.test(loc.place)){if(onlineSession){if(district!=="home")travelDistrict("home");enterPrivateHome(Number(loc.place.slice(3)));}return;}
+ if(loc?.place&&/^lot[0-9]$/.test(loc.place)){
+   if(!onlineSession){gameAlert("Este personagem está numa casa online. Entre no modo online para encontrá-lo.");return;}
+   if(district!=="home")travelDistrict("home");
+   enterPrivateHome(Number(loc.place.slice(3)));
+   return;
+ }
  if(loc?.place&&placeData[loc.place]){
    if(loc.district&&districts[loc.district]&&district!==loc.district)travelDistrict(loc.district);
    openPlace(loc.place,null,idx);return;
@@ -2321,7 +2326,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   });
   const residents=characters.map((c,i)=>c.location?.place===place?i:-1).filter(i=>i>=0);if(enterIndex!==null&&characters[enterIndex]&&!residents.includes(enterIndex)){characters[enterIndex].location={place,district};residents.push(enterIndex);saveCharacters().catch(console.error);}
   const requestedIndex=enterIndex??focusIndex??cwSelectedWorldIndex();
-  const initialIndex=residents.includes(requestedIndex)?requestedIndex:-1;
+  const initialIndex=residents.includes(requestedIndex)?requestedIndex:isHouse?(residents[0]??-1):-1;
   const avatar=$("world-player").cloneNode(true);
   avatar.style.removeProperty("display");avatar.style.removeProperty("visibility");
   avatar.removeAttribute("id");
@@ -2351,11 +2356,51 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const v=panel.getBoundingClientRect(),r=target.getBoundingClientRect();
     panel.scrollLeft+=(r.left+r.width*.5-v.left-v.width*.5)*panel.clientWidth/Math.max(1,v.width);
   }
+  const houseFloorsRestored=new Set();
+  function frameHouseResidents(preferred){
+    const panel=scene.closest(".place-panel");
+    const visible=actorsOnHouseFloor(houseLevelOf(scene)).filter(a=>a.getClientRects().length);
+    if(!panel||!visible.length)return;
+    const view=panel.getBoundingClientRect(),rects=visible.map(a=>a.getBoundingClientRect());
+    const left=Math.min(...rects.map(r=>r.left)),right=Math.max(...rects.map(r=>r.right));
+    if(right-left+16<=view.width){
+      const dx=(left+right-view.left-view.right)*.5;
+      panel.scrollLeft+=dx*panel.clientWidth/Math.max(1,view.width);
+    }else centerHouseView(preferred?.getClientRects().length?preferred:visible[0]);
+  }
+  function safeHouseSpot(actor,base,others){
+    const width=Math.max(1,scene.clientWidth);
+    const gap=clamp((actor.offsetWidth||65)*.85/width*100,5,16);
+    const low=Math.max(5,gap*.55),high=100-low;
+    const center=a=>a.offsetLeft/width*100;
+    const offsets=[0,-1,1,-2,2,-3,3,-4,4,-5,5];
+    const candidates=offsets.map(step=>clamp(base+step*gap,low,high));
+    return candidates.find(x=>others.every(o=>Math.abs(x-center(o))>=gap*.90))??candidates[0];
+  }
+  function restoreHouseSpacing(){
+    const level=houseLevelOf(scene);
+    if(!isHouse||houseFloorsRestored.has(level)||!scene.clientWidth||$("place-overlay").classList.contains("hidden"))return;
+    houseFloorsRestored.add(level);
+    const width=scene.clientWidth;
+    const visible=actorsOnHouseFloor(level).filter(a=>a.getClientRects().length);
+    const settled=visible.filter(a=>a.matches(".room-sitting,.room-sleeping"));
+    // Repair old overlapping door spawns, without moving normal saved positions.
+    for(const actor of visible){
+      if(settled.includes(actor))continue;
+      const x=actor.offsetLeft/width*100;
+      const close=settled.some(a=>Math.abs(a.offsetLeft-actor.offsetLeft)<=Math.max(8,actor.offsetWidth*.24)&&Math.abs(a.offsetTop-actor.offsetTop)<=16);
+      if(close||x<2||x>98){
+        actor.style.setProperty("left",safeHouseSpot(actor,x,visible.filter(a=>a!==actor))+"%","important");
+      }
+      settled.push(actor);
+    }
+  }
   function focusHouseResident(index){
     const actor=roomActors.get(index);
-    if(!stairs||!actor||houseDrags.size||scene.querySelector(".cw-bathroom")||!scene.contains(actor))return false;
+    if(!isHouse||!actor||houseDrags.size||scene.querySelector(".cw-bathroom")||!scene.contains(actor))return false;
     activeActor=actor;$("world-character").value=String(index);
-    displayHouseLevel(houseLevelOf(actor));centerHouseView(actor);
+    if(houseLevelOf(scene)!==houseLevelOf(actor))displayHouseLevel(houseLevelOf(actor));
+    restoreHouseSpacing();frameHouseResidents(actor);
     syncCityPets();if(onlineSession)renderOnline();
     return true;
   }
@@ -2397,7 +2442,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     stairs.setAttribute("aria-label",label);
     stairs.title="Arraste um personagem até a escada para "+(upstairs?"descer":"subir");
   }
-  scene._focusHouseResident=stairs?focusHouseResident:null;
+  scene._focusHouseResident=isHouse?focusHouseResident:null;
   function displayHouseLevel(level){
     if(!stairs)return;
     const upstairs=level==="upper",next=upstairs?"upper":"ground";
@@ -2436,7 +2481,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       if(actor===avatar)roomX=landing;
     }
     activeActor=actors.at(-1);$("world-character").value=activeActor.dataset.characterIndex;
-    displayHouseLevel(target);centerHouseView(activeActor);
+    displayHouseLevel(target);frameHouseResidents(activeActor);
     scene._saveResidents?.();syncCityPets();if(onlineSession)renderOnline();
     return true;
   }
@@ -2935,7 +2980,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     if(!restoring&&!characters[index].location?.place)characters[index].location={place,district};
     const actor=avatar.cloneNode(true);actor.style.display="";actor.classList.remove("room-sitting","room-sleeping","cw-grabbed","room-walking");delete actor.dataset.schoolSeat;delete actor.dataset.salonSeat;delete actor.dataset.houseLevel;delete actor.dataset.cwOffFloor;delete actor.dataset.diningSeat;actor.querySelector(".room-held")?.remove();
     actor.dataset.characterIndex=String(index);applyWorldCharacter(characters[index]||defaults,actor);updateEmotion(actor);
-    actor.style.setProperty("left",(15+((roomActors.size-1)*18)%72)+"%","important");actor.style.setProperty("bottom","5px","important");actor.style.transform="translateX(-50%) scale(.78)";
+    actor.style.setProperty("left",(15+(Math.max(0,roomActors.size-1)*18)%72)+"%","important");actor.style.setProperty("bottom","5px","important");actor.style.transform="translateX(-50%) scale(.78)";
     const label=document.createElement("span");label.className="room-character-label";label.textContent=characters[index]?.name||"Personagem";actor.append(label);
     scene.append(actor);roomActors.set(index,actor);if(stairs)actor.dataset.houseLevel="ground";if(landing!==null)actor.style.setProperty("left",landing+"%","important");if(!restoring){activeActor=actor;$("world-character").value=String(index);if(stairs)focusHouseResident(index);refreshSalonClient();}renderPortableHand(actor);if(place==="market")cwConfineMarketActor(actor,scene);if(place==="shop"||place==="bemol")cwConfineBoutiqueActor(actor,scene);marketUI?.refresh();
     let gx=0,gy=0;
@@ -2962,7 +3007,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     const candidates=[0,1,-1,2,-2,3,-3,4,-4].map(i=>base+i*gap).filter(x=>x>=8&&x<=92);
     const landing=candidates.find(x=>positions.every(y=>Math.abs(x-y)>=gap*.95))??candidates.at(-1)??15;
     addActor(index,false,landing);
-    centerHouseView(roomActors.get(index));
+    frameHouseResidents(roomActors.get(index));
   }:null;
   characters.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(residents.includes(i)?"✓ ":"＋ ")+(c.name||"Personagem "+(i+1));b.addEventListener("click",()=>{addActor(i);if(roomActors.has(i))b.textContent="✓ "+(c.name||"Personagem "+(i+1));});roomRoster.append(b);});
   const roomControls=document.createElement("div");
@@ -3045,7 +3090,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();bemolStop?.();campStop?.();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();movable?.dispose();petMess?.dispose();scene._petWasteDrop=null;scene._syncHomeFurniture=null;scene._kitchenDrop=null;scene._dining=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
   scene.after(roomControls);
-  residents.filter(i=>i!==initialIndex).forEach(i=>addActor(i,true));roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(stairs)actor.dataset.houseLevel=loc?.level==="upper"||(!loc?.level&&loc?.pose==="sleep")?"upper":"ground";if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");if(place==="camp"&&campSpots.some(n=>n.dataset.campSpot===loc.campSpot))actor.dataset.campSpot=loc.campSpot;if(place==="school"&&loc.pose==="sit"&&["left","right"].includes(loc.schoolSeat))actor.dataset.schoolSeat=loc.schoolSeat;}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("world-character").value=String(enterIndex);delete entering.dataset.houseLevel;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();const avatarWidth=entering.getBoundingClientRect().width||entering.offsetWidth;const doorCenter=place==="camp"?b.left+b.width*.105:place==="park"?r.left-Math.max(46,avatarWidth*.58):place==="shop"||place==="bemol"?b.left+b.width*.74:["school","pets","salon","market"].includes(place)?r.left-avatarWidth/2-(["salon","market"].includes(place)?0:Math.max(12,b.width*(place==="pets"?.04:.018))):r.left+r.width/2;const spawnX=clamp((doorCenter-b.left)/Math.max(1,b.width)*100,8,92);entering.style.setProperty("left",spawnX+"%","important");if(["pets","salon","market","shop","bemol","camp"].includes(place)&&entering===avatar)roomX=spawnX;entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");delete entering.dataset.schoolSeat;}if(stairs)displayHouseLevel(houseLevelOf(activeActor));salonLoading=false;refreshSalonClient();requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(roomActors.get(actorIndex(actor))!==actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");const panel=scene.closest(".place-panel");if(panel){const p=panel.getBoundingClientRect(),r=actor.getBoundingClientRect();panel.scrollLeft+=r.left+r.width/2-(p.left+p.width/2);}});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",...(stairs&&houseLevelOf(actor)==="upper"?{level:"upper"}:{}),...(place==="school"&&actor.classList.contains("room-sitting")&&actor.dataset.schoolSeat?{schoolSeat:actor.dataset.schoolSeat}:{}),...(place==="camp"&&actor.matches(".room-sleeping,.room-sitting")&&actor.dataset.campSpot?{campSpot:actor.dataset.campSpot}:{}),...(place==="camp"&&actor.dataset.campTerrain?{campTerrain:actor.dataset.campTerrain}:{})};});saveCharacters().catch(console.error);};refreshStreetActors();
+  residents.filter(i=>i!==initialIndex).forEach(i=>addActor(i,true));roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(stairs)actor.dataset.houseLevel=loc?.level==="upper"||(!loc?.level&&loc?.pose==="sleep")?"upper":"ground";if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");if(place==="camp"&&campSpots.some(n=>n.dataset.campSpot===loc.campSpot))actor.dataset.campSpot=loc.campSpot;if(place==="school"&&loc.pose==="sit"&&["left","right"].includes(loc.schoolSeat))actor.dataset.schoolSeat=loc.schoolSeat;}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("world-character").value=String(enterIndex);delete entering.dataset.houseLevel;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();const avatarWidth=entering.getBoundingClientRect().width||entering.offsetWidth;const doorCenter=place==="camp"?b.left+b.width*.105:place==="park"?r.left-Math.max(46,avatarWidth*.58):place==="shop"||place==="bemol"?b.left+b.width*.74:["school","pets","salon","market"].includes(place)?r.left-avatarWidth/2-(["salon","market"].includes(place)?0:Math.max(12,b.width*(place==="pets"?.04:.018))):r.left+r.width/2;let spawnX=clamp((doorCenter-b.left)/Math.max(1,b.width)*100,8,92);if(isHouse)spawnX=safeHouseSpot(entering,spawnX,actorsOnHouseFloor("ground").filter(a=>a!==entering&&a.getClientRects().length));entering.style.setProperty("left",spawnX+"%","important");if(["pets","salon","market","shop","bemol","camp"].includes(place)&&entering===avatar)roomX=spawnX;entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");delete entering.dataset.schoolSeat;}if(stairs)displayHouseLevel(houseLevelOf(activeActor));salonLoading=false;refreshSalonClient();requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(roomActors.get(actorIndex(actor))!==actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");if(isHouse){restoreHouseSpacing();frameHouseResidents(actor);}else centerHouseView(actor);});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",...(stairs&&houseLevelOf(actor)==="upper"?{level:"upper"}:{}),...(place==="school"&&actor.classList.contains("room-sitting")&&actor.dataset.schoolSeat?{schoolSeat:actor.dataset.schoolSeat}:{}),...(place==="camp"&&actor.matches(".room-sleeping,.room-sitting")&&actor.dataset.campSpot?{campSpot:actor.dataset.campSpot}:{}),...(place==="camp"&&actor.dataset.campTerrain?{campTerrain:actor.dataset.campTerrain}:{})};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
