@@ -343,6 +343,9 @@
     #world-screen #place-scene.cw-home-zoned .room-avatar[data-cw-off-floor]{display:none!important}
     /* The tabletop keeps its food buttons; seated local actors still receive direct drags. */
     #world-screen #place-scene>.room-avatar[data-character-index][data-dining-seat].room-sitting{pointer-events:auto!important;touch-action:none!important}
+    #world-screen #place-scene>.room-avatar[data-character-index][data-dining-seat].room-sitting::after{content:"";position:absolute;inset:-9px -10px 22%;pointer-events:auto}
+    #world-screen #place-scene .home-dining-chair[data-local-dining-guest]{touch-action:none!important;cursor:grab}
+
 
     .cw-cast-dialog{width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 26px);box-sizing:border-box;overflow:auto;padding:14px;border:1px solid #ebdcea;border-radius:20px;background:#fff9f4;color:#4c3954;box-shadow:0 12px 40px #35264155}
     .cw-cast-dialog::backdrop{background:#372a48a3}
@@ -357,6 +360,6 @@
 
     #world-screen .hm-stair.cw-stair-drop-target span{background:#fff2a7;border-color:#c17d36;box-shadow:0 0 0 4px #ffe68b9c}
   </style>
-  <script type="module" src="app-v35.js?v=259"></script>
+  <script type="module" src="app-v35.js?v=260"></script>
 </body>
 </html>
