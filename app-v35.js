@@ -893,10 +893,11 @@ function bindHold(button,direction,start,stop,step){
 const worldReleases=[];
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const hit=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+const cwActorDragStarts=new WeakMap();
 function dragPointer(el,{start,move,end,cancel,onTap,edgePan=false}){
   let id=null,walkTimer=null,lastX=0,lastY=0,edgeFrame=null,edgeLast=null,edgeEvent=null;
   const isActor=el.classList.contains("world-player");
-  let tapX=0,tapY=0,tapMoved=false,moveX=0,moveY=0;
+  let tapX=0,tapY=0,tapMoved=false,moveX=0,moveY=0,alternateTap=null;
   const stopWalk=()=>{clearTimeout(walkTimer);el.classList.remove("cw-drag-walking");};
   const animateWalk=()=>{el.classList.add("cw-drag-walking");clearTimeout(walkTimer);walkTimer=setTimeout(stopWalk,180);};
   const stopEdge=()=>{if(edgeFrame!==null)cancelAnimationFrame(edgeFrame);edgeFrame=null;edgeLast=null;edgeEvent=null;};
@@ -914,10 +915,14 @@ function dragPointer(el,{start,move,end,cancel,onTap,edgePan=false}){
     }
     edgeFrame=requestAnimationFrame(edgeTick);
   };
-  el.addEventListener("pointerdown",e=>{
-    if(id!==null||e.button!==0||start(e)===false)return;
+  const begin=(e,tap=null)=>{
+    if(id!==null||e.button!==0||start(e)===false)return false;
+    alternateTap=tap;
     id=e.pointerId;moveX=tapX=e.clientX;moveY=tapY=e.clientY;tapMoved=false;if(isActor)closeEmotionMenu();lastX=e.clientX;lastY=e.clientY;stopWalk();stopEdge();e.preventDefault();e.stopPropagation();try{el.setPointerCapture(id);}catch(_){}
-  });
+    return true;
+  };
+  el.addEventListener("pointerdown",e=>begin(e));
+  if(isActor)cwActorDragStarts.set(el,begin);
   el.addEventListener("pointermove",e=>{
     if(e.pointerId!==id)return;
     e.preventDefault();if(Math.hypot(e.clientX-tapX,e.clientY-tapY)>6)tapMoved=true;if(isActor&&!tapMoved)return;moveX=e.clientX;moveY=e.clientY;move(e);
@@ -929,16 +934,17 @@ function dragPointer(el,{start,move,end,cancel,onTap,edgePan=false}){
   });
   for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{
     if(e.pointerId!==id)return;id=null;stopWalk();stopEdge();
+    const tap=alternateTap;alternateTap=null;
     if(type!=="pointerup"){cancel?.(e);return;}
     if(isActor){
       // A quick touch can finish beyond the last delivered move sample.
       const dragged=tapMoved||Math.hypot(e.clientX-tapX,e.clientY-tapY)>6;
-      if(!dragged){cancel?.(e);if(!onTap?.(e))openEmotionMenu(el);return;}
+      if(!dragged){cancel?.(e);if(tap)tap(e);else if(!onTap?.(e))openEmotionMenu(el);return;}
       if(e.clientX!==moveX||e.clientY!==moveY)move(e);
     }
     end?.(e);
   });
-  return ()=>{stopWalk();stopEdge();if(id!==null){const old=id;id=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
+  return ()=>{stopWalk();stopEdge();if(id!==null){const old=id;id=null;alternateTap=null;cancel?.();try{el.releasePointerCapture(old);}catch(_){}}};
 }
 const city=$("world-viewport"),cityPlayer=$("world-player"),sky=city.querySelector(".world-sky");
 sky.querySelector(".world-town").insertAdjacentHTML("beforeend",schoolFacade);
@@ -1063,7 +1069,7 @@ dragPointer(cityPlayer,{
   end:e=>{cityPlayer.classList.remove("cw-grabbed");if(!cityMoved)return;if(dropCityBench(cityPlayer,e))return;const door=buildings.filter(([sel])=>document.querySelector(sel).getClientRects().length).find(([sel])=>hit(e.clientX,e.clientY,sky.querySelector(sel).getBoundingClientRect()));if(door)openPlace(door[1],0);},
   cancel:()=>cityPlayer.classList.remove("cw-grabbed")
 });
-const panObjectSelector=".world-player[data-character-index],.cw-follow-pet:not(.cw-online-pet),.portable-ground,.room-pickable,.cw-pet-menu,[data-pan-ignore],input,select,textarea,[contenteditable]";
+const panObjectSelector=".world-player[data-character-index],.cw-follow-pet:not(.cw-online-pet),.portable-ground,.room-pickable,.cw-pet-menu,[data-local-dining-guest],[data-pan-ignore],input,select,textarea,[contenteditable]";
 bindScenePan(city,{canStart:e=>!e.target.closest(panObjectSelector)});
 let cleanupRoom=()=>{};
 window.addEventListener("pointerup",e=>worldReleases.forEach(fn=>fn(e)));
@@ -1914,6 +1920,7 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
      for(const {actor} of others)if(actor){standActor(actor);tell("Esse lugar ficou ocupado. Escolha outra cadeira.");}
      if(first?.actor)cwAlignDiningSeat(first.actor,chair,scene);
      chair.dataset.occupied=String(!!first);
+     chair.toggleAttribute("data-local-dining-guest",!!first?.actor);
      chair.setAttribute("aria-pressed",String(!!first?.actor&&first.actor===getActor()));
    }
  }
@@ -1930,9 +1937,22 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    return true;
  }
  // The movement threshold is handled by dragPointer. A simple tap must not unseat anyone.
- const liftedDuringDrag=new WeakSet();
+ const liftedDuringDrag=new WeakMap();
  let ignoreChairClickUntil=0;
- chairButtons.forEach(chair=>chair.onclick=()=>{if(performance.now()>=ignoreChairClickUntil)chooseSeat(chair);});
+ chairButtons.forEach(chair=>{
+   let usedAt=-Infinity;
+   chair.addEventListener("pointerdown",event=>{
+     if(scene.classList.contains("cw-decorating")||(!allowed()&&!visitActive()))return;
+     const actor=rows(chair.dataset.diningSeat)[0]?.actor;
+     if(!actor)return; // Never grab another player's remote avatar.
+     if(cwActorDragStarts.get(actor)?.(event,()=>chooseSeat(chair,actor))){
+       usedAt=performance.now();
+     }
+   });
+   chair.onclick=event=>{
+     if((!event.detail&&!event.pointerType||performance.now()-usedAt>700)&&performance.now()>=ignoreChairClickUntil)chooseSeat(chair);
+   };
+ });
  function shareTable(){
    const tableData={};
    for(const slot of kitchenTableSlots)if(stock.table?.[slot])tableData[slot]={id:stock.table[slot],ticket:kitchenServingTicket(stock,slot)};
@@ -2083,7 +2103,8 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    mealRequest:()=>pending?.request,
    liftForDrag(actor){
      if(!actor.dataset.diningSeat||!actor.classList.contains("room-sitting"))return;
-     liftedDuringDrag.add(actor);
+     const chair=chairButtons[diningSeats.indexOf(actor.dataset.diningSeat)];
+     liftedDuringDrag.set(actor,chair);
      delete actor.dataset.diningSeat;actor.classList.remove("room-sitting");
      actor.style.setProperty("transform","translateX(-50%) scale(.78)");
      reconcile();
@@ -2091,10 +2112,26 @@ function mountHomeKitchen(scene,{storagePlace,canAccess,getActor,sitActor,standA
    endActorDrag(actor){liftedDuringDrag.delete(actor);},
    seatDrop(e,actor){
      const chair=chairButtons.find(b=>b.getClientRects().length&&hit(e.clientX,e.clientY,b.getBoundingClientRect()));
-     if(!chair)return false;
-     // A short swipe across the buttons should not sit the character back down.
-     if(liftedDuringDrag.has(actor))return true;
-     return chooseSeat(chair,actor,false);
+     if(liftedDuringDrag.has(actor)){
+       const tableRect=table.getBoundingClientRect(),avatarRect=actor.getBoundingClientRect(),b=scene.getBoundingClientRect();
+       const x=avatarRect.left+avatarRect.width*.5,feet=avatarRect.bottom-5;
+       // If a short pull ends over the table, land visibly beside it, never in the chair.
+       if(chair||hit(e.clientX,e.clientY,tableRect)||hit(x,feet,tableRect)){
+         const origin=liftedDuringDrag.get(actor)?.getBoundingClientRect();
+         const preference=origin?e.clientX-origin.left-origin.width*.5:0;
+         const roomMin=b.left+avatarRect.width*.5+5,roomMax=b.right-avatarRect.width*.5-5;
+         const left=tableRect.left-avatarRect.width*.55-8,right=tableRect.right+avatarRect.width*.55+8;
+         const preferLeft=Math.abs(preference)>9?preference<0:x<tableRect.left+tableRect.width*.5;
+         const candidates=(preferLeft?[left,right]:[right,left]).filter(n=>n>=roomMin&&n<=roomMax);
+         const others=[...scene.querySelectorAll(":scope > .room-avatar[data-character-index]")].filter(a=>a!==actor&&a.getClientRects().length);
+         const landing=candidates.find(n=>others.every(a=>{const r=a.getBoundingClientRect();return Math.abs(n-r.left-r.width*.5)>=Math.min(34,r.width*.6);}))??candidates[0];
+         if(landing!==undefined)actor.style.setProperty("left",clamp((actor.offsetLeft+(landing-x)*scene.clientWidth/Math.max(1,b.width))/Math.max(1,scene.clientWidth)*100,0,100)+"%","important");
+         actor.style.setProperty("bottom","8px","important");
+         return true;
+       }
+       return false;
+     }
+     return chair?chooseSeat(chair,actor,false):false;
    },
    drop(e,item,remove){
      if(!buttons.some(b=>b!==stove&&hit(e.clientX,e.clientY,b.getBoundingClientRect())))return false;
