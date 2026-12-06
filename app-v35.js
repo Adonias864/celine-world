@@ -2440,6 +2440,18 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     scene._saveResidents?.();syncCityPets();if(onlineSession)renderOnline();
     return true;
   }
+  function houseSofaDrop(actor,event){
+    if(!stairs||houseLevelOf(actor)!==houseLevelOf(scene))return null;
+    const sofas=[...scene.querySelectorAll(":scope > .room-sofa")].filter(el=>el.getClientRects().length);
+    const {clientX:x,clientY:y}=event;
+    const direct=sofas.find(el=>hit(x,y,el.getBoundingClientRect()));
+    if(direct)return direct;
+    // A grab is often on the head. In the padded stair area, also respect
+    // the actor's contact with the sofa, but keep direct stair-button drops.
+    if(!overHouseStairs(actor,event)||hit(x,y,stairs.getBoundingClientRect()))return null;
+    const r=actor.getBoundingClientRect();
+    return sofas.find(el=>hit(r.left+r.width*.5,r.bottom-Math.min(15,r.height*.2),el.getBoundingClientRect()))||null;
+  }
   function overHouseStairs(actor,event){
     if(!stairs||houseLevelOf(actor)!==houseLevelOf(scene))return false;
     const button=stairs.getBoundingClientRect(),area=stairs.closest(".hm-stairway").getBoundingClientRect();
@@ -2471,14 +2483,22 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
         kitchenUI?.liftForDrag(actor);
         handlers.move(event);
         if(!stairs)return;
-        if(overHouseStairs(actor,event))stairDragHot.add(actor);else stairDragHot.delete(actor);
+        if(overHouseStairs(actor,event)&&!houseSofaDrop(actor,event))stairDragHot.add(actor);else stairDragHot.delete(actor);
         updateStairDropHint();
       },
       end(event){
         try{
-          if(houseDrags.get(actor)===houseLevelOf(scene)&&overHouseStairs(actor,event)){
-            actor.classList.remove("cw-grabbed");clearRoomExit();stairDrops.add(actor);
-            return;
+          if(houseDrags.get(actor)===houseLevelOf(scene)){
+            const sofa=houseSofaDrop(actor,event);
+            if(sofa){
+              actor.classList.remove("cw-grabbed");clearRoomExit();
+              pose(sofa,false,actor);
+              return;
+            }
+            if(overHouseStairs(actor,event)){
+              actor.classList.remove("cw-grabbed");clearRoomExit();stairDrops.add(actor);
+              return;
+            }
           }
           handlers.end(event);
         }finally{if(stairs)finishHouseDrag(actor);kitchenUI?.endActorDrag(actor);}
