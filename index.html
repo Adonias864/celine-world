@@ -339,6 +339,10 @@
 })();
 </script>
   <style>#world-screen #place-overlay:has(.cw-home-zoned[data-house-level="upper"]):not(:has(.cw-bathroom)) > .cw-home-navigation[data-floor-camera]{display:flex}</style>
-  <script type="module" src="app-v35.js?v=255"></script>
+  <style>
+    #world-screen #place-scene.cw-home-zoned .room-avatar[data-cw-off-floor]{display:none!important}
+    #world-screen #place-overlay .cw-home-navigation[data-floor-camera] .cw-floor-transfer{max-width:min(42vw,230px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  </style>
+  <script type="module" src="app-v35.js?v=256"></script>
 </body>
 </html>
