@@ -19,8 +19,23 @@ export const ericaProduct=id=>Object.values(ericaStock).flat().find(item=>item.i
 export const ericaBagArt='<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M15 20v-5c0-13 18-13 18 0v5" fill="none" stroke="#804463" stroke-width="3.5"/><path d="M10 16h28l5 30q0 3-4 3H9q-4 0-4-3Z" fill="#f2a6b8" stroke="#804463" stroke-width="2.8"/><path d="M33 18h4l5 27-6 2Z" fill="#a8547729"/><path d="M24 24l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8Z" fill="#ffedab" stroke="#a76a40" stroke-width="1.1"/></svg>';
 export const ericaExit='<span class="er-exit-sign">SAÍDA</span><b class="er-door-frame"><i></i><em></em></b>';
 export const ericaRoom=`<div class="er-back" aria-hidden="true"><div class="er-wallpaper"></div><div class="er-rail"></div><div class="er-floor"></div><div class="er-rug"></div><div class="er-lamp lamp-a"></div><div class="er-lamp lamp-b"></div><div class="er-plant">✿</div></div>
- <div class="er-display"><header><span>✦</span> Érica Bijuterias <span>✦</span></header><div class="er-tabs" role="group" aria-label="Categorias"><button type="button" data-er-cat="jewelry">Bijuterias</button><button type="button" data-er-cat="gifts">Presentes</button></div><div class="er-products" role="group" aria-label="Produtos à venda"></div></div>
- <div class="er-register"><div class="er-counter-decor" aria-hidden="true"><i></i><b></b></div><strong>CAIXA</strong><button type="button" class="er-buy" disabled>Comprar</button></div><div class="er-status" role="status">Escolha um produto na vitrine.</div><div class="er-exit-mat" aria-hidden="true"></div>`;
+ <div class="er-display"><header><span>✦</span> Érica Bijuterias <span>✦</span></header><div class="er-tabs" role="group" aria-label="Categorias"><button type="button" data-er-cat="jewelry">Bijuterias</button><button type="button" data-er-cat="gifts">Presentes</button></div><div class="er-products" role="group" aria-label="Produtos à venda"></div><div class="er-status" role="status">Escolha um produto na vitrine.</div></div>
+ <div class="er-checkout" role="group" aria-label="Caixa"><strong>CAIXA</strong><button type="button" class="er-buy" disabled>Comprar</button></div>
+ <div class="er-register" aria-hidden="true">
+ <svg viewBox="0 0 188 112" aria-hidden="true"><defs><linearGradient id="er-counter-glass" x2="0" y2="1"><stop stop-color="#dff3ed"/><stop offset="1" stop-color="#b8d7ca"/></linearGradient><linearGradient id="er-counter-wood" x2="0" y2="1"><stop stop-color="#f7c7b1"/><stop offset="1" stop-color="#daa28b"/></linearGradient></defs>
+ <ellipse cx="94" cy="105" rx="86" ry="5" fill="#8f5d5a" opacity=".22"/>
+ <rect x="9" y="37" width="170" height="66" rx="10" fill="url(#er-counter-wood)" stroke="#996559" stroke-width="3"/>
+ <path d="M17 94h154v7H17z" fill="#a5685b" opacity=".35"/>
+ <path d="M22 45h143v43H22z" fill="url(#er-counter-glass)" stroke="#a17762" stroke-width="2"/>
+ <path d="M25 80h137" stroke="#f6fff3" stroke-width="3"/>
+ <g stroke="#936958" stroke-width="1.6"><path d="M36 70h25l-2 9H38Z" fill="#cb8ea1"/><path d="M76 67h25l-1 12H78Z" fill="#e6aa7b"/><path d="M115 67h34l-3 12h-29Z" fill="#b5a5d7"/></g>
+ <g fill="#f8d180" stroke="#a57941" stroke-width="1.2"><circle cx="48" cy="69" r="4"/><path d="M83 67q5-13 11 0Z"/><path d="m125 66 4-5 4 5-4 4Zm11 0 4-5 4 5-4 4Z"/></g>
+ <path d="m26 46 23 0-22 18Zm117 0h14l-22 27h-12Z" fill="#fff" opacity=".52"/>
+ <rect x="3" y="31" width="182" height="12" rx="6" fill="#f5c097" stroke="#986553" stroke-width="3"/>
+ <rect x="123" y="26" width="41" height="6" rx="3" fill="#9f6681"/>
+ <rect x="133" y="10" width="25" height="18" rx="4" fill="#94607f" stroke="#67455f" stroke-width="2"/><rect x="137" y="13" width="17" height="9" rx="2" fill="#dcf0c9"/>
+ <path d="M27 31v-16h15v16Zm7-14q-8-9 0-10 5 0 2 9" fill="#dd94aa" stroke="#a4657c" stroke-width="2" stroke-linecap="round"/>
+ </svg></div><div class="er-exit-mat" aria-hidden="true"></div>`;
 export function mountErica(scene,{buyer,confirm}){
  const grid=scene.querySelector('.er-products'),buy=scene.querySelector('.er-buy'),status=scene.querySelector('.er-status');
  const tabs=[...scene.querySelectorAll('[data-er-cat]')];

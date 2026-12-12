@@ -27,12 +27,8 @@
 .er-products button{flex:1;min-width:0;padding:2px;display:grid;grid-template-rows:auto 2.3em;justify-items:center;align-items:center;font-size:clamp(8px,1.35vw,13px);overflow-wrap:anywhere}
 .er-products svg{display:block;width:min(100%,59px);height:clamp(24px,9vh,65px);pointer-events:none}
 .er-tabs button[aria-pressed=true],.er-products button[aria-pressed=true]{background:#faddd8;border-color:#a65670;box-shadow:inset 0 0 0 1px #a65670}
-.er-register{position:absolute;z-index:10;right:4%;top:41%;width:20%;box-sizing:border-box;padding:8px 5px 6px;border:3px solid #ba7f6b;border-radius:12px;background:repeating-linear-gradient(90deg,#f0acae 0 9px,#f6c3bc 9px 17px);box-shadow:0 5px 0 #995b5644;text-align:center;color:#703549}
-.er-register strong{display:block;font-size:clamp(9px,1.5vw,13px);letter-spacing:.11em}.er-counter-decor{display:flex;align-items:end;justify-content:center;gap:7px;margin:-19px auto 5px;height:21px}
-.er-counter-decor i{width:31px;height:16px;border-radius:6px;background:linear-gradient(#fffacb 0 54%,#8a5966 55%);border:2px solid #835969}.er-counter-decor b{width:13px;height:15px;background:#e28799;border:2px solid #a65775;border-radius:5px}
 .er-buy{padding:5px;width:100%;background:#88445f;color:white;min-height:29px;font-size:clamp(9px,1.5vw,14px)}
 .er-buy:disabled{opacity:.55;cursor:default}
-.er-status{position:absolute;z-index:9;left:24%;top:61%;width:47%;color:#6e354a;font-size:clamp(8px,1.65vw,13px);font-weight:750;line-height:1.15;text-align:center;pointer-events:none}
 .er-exit-mat{position:absolute;left:2%;top:69%;width:17%;height:11%;margin:0;background:#bc826b;border:3px double #ffe0af;border-radius:44%;pointer-events:none}
 .erica-exit-ready .er-exit-mat{background:#ffdb91;box-shadow:0 0 0 3px #fff2d4}
 #world-screen .place-scene[data-place=erica] .cw-street-door{left:3%;right:auto;bottom:29%;width:15%;height:38%;min-width:0;z-index:10;display:block;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;pointer-events:auto;touch-action:manipulation;cursor:pointer}
@@ -60,3 +56,13 @@
 [data-er-jewel=ring]{top:87%;left:27%;width:48%;height:4px;background:#c184dc;border:1px solid #b57b45;border-radius:50%}
 
 .er-portable.portable-ground{width:17px!important;height:19px!important}
+
+/* Keep fixture art behind the avatars. The checkout control lives on the wall. */
+#world-screen .place-scene[data-place=erica] > .room-avatar{z-index:12!important}
+.er-status{margin:5px 0 0;padding:3px 4px 0;min-height:1.25em;border-top:1px solid #dcad98;font-size:clamp(8px,1.5vw,12px);font-weight:750;line-height:1.15;color:#6d3b4e;text-align:center;pointer-events:none}
+.er-checkout{position:absolute;z-index:9;right:4%;top:12%;width:20%;box-sizing:border-box;padding:5px 6px 6px;border:2px solid #ae7866;border-radius:11px;background:#fff1df;box-shadow:0 3px #bf8c794f;text-align:center;color:#6c3b4b}
+.er-checkout strong{display:block;font-size:clamp(9px,1.5vw,13px);letter-spacing:.14em;line-height:1.2;margin-bottom:3px}
+.er-register{position:absolute;z-index:3;right:2.5%;top:34%;width:24%;height:34%;display:flex;align-items:end;pointer-events:none}
+.er-register svg{display:block;width:100%;height:100%;overflow:visible}
+.er-buy:focus-visible{outline:2px solid #512d4b;outline-offset:2px}
+@media(max-width:720px){.er-checkout{right:3%;width:21%}.er-register{right:1.5%;width:25%}.er-status{padding-top:2px;margin-top:4px}}

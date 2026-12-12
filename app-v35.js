@@ -1,4 +1,4 @@
-import {ericaRoom,ericaExit,ericaBagArt,ericaProduct,mountErica} from "./assets/erica.mjs?v=265";
+import {ericaRoom,ericaExit,ericaBagArt,ericaProduct,mountErica} from "./assets/erica.mjs?v=266";
 import {jewelryState,isEricaJewelry,applyClassicJewelry} from "./assets/erica-jewelry.mjs?v=265";
 import {campFacade,campRoom,campExit} from "./assets/camp.mjs?v=249";
 import {campWaterfall} from "./assets/camp-waterfall.mjs?v=249";
