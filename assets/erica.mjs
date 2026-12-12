@@ -16,10 +16,11 @@ export const ericaStock={
  gifts:[product('teddy','Urso de pelúcia','🧸'),product('ball','Bola colorida','🏐'),product('gift','Caixa de presente','🎁'),product('doll','Boneca de pano','🪆')]
 };
 export const ericaProduct=id=>Object.values(ericaStock).flat().find(item=>item.id===id);
-const spark='<i class="er-spark">✦</i>';
-export const ericaRoom=`<div class="er-back" aria-hidden="true"><div class="er-arch"></div><div class="er-lamps"><i></i><i></i><i></i></div><div class="er-window">${spark}${spark}</div><div class="er-rail"></div><div class="er-floor"></div><div class="er-rug"></div><div class="er-planter">✿</div></div>
+export const ericaBagArt='<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M15 20v-5c0-13 18-13 18 0v5" fill="none" stroke="#804463" stroke-width="3.5"/><path d="M10 16h28l5 30q0 3-4 3H9q-4 0-4-3Z" fill="#f2a6b8" stroke="#804463" stroke-width="2.8"/><path d="M33 18h4l5 27-6 2Z" fill="#a8547729"/><path d="M24 24l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8Z" fill="#ffedab" stroke="#a76a40" stroke-width="1.1"/></svg>';
+export const ericaExit='<span class="er-exit-sign">SAÍDA</span><b class="er-door-frame"><i></i><em></em></b>';
+export const ericaRoom=`<div class="er-back" aria-hidden="true"><div class="er-wallpaper"></div><div class="er-rail"></div><div class="er-floor"></div><div class="er-rug"></div><div class="er-lamp lamp-a"></div><div class="er-lamp lamp-b"></div><div class="er-plant">✿</div></div>
  <div class="er-display"><header><span>✦</span> Érica Bijuterias <span>✦</span></header><div class="er-tabs" role="group" aria-label="Categorias"><button type="button" data-er-cat="jewelry">Bijuterias</button><button type="button" data-er-cat="gifts">Presentes</button></div><div class="er-products" role="group" aria-label="Produtos à venda"></div></div>
- <div class="er-register"><span aria-hidden="true">✿</span><button type="button" class="er-buy" disabled>Comprar no caixa</button></div><div class="er-status" role="status">Escolha um produto na vitrine.</div><div class="er-exit-mat" aria-hidden="true"></div>`;
+ <div class="er-register"><div class="er-counter-decor" aria-hidden="true"><i></i><b></b></div><strong>CAIXA</strong><button type="button" class="er-buy" disabled>Comprar</button></div><div class="er-status" role="status">Escolha um produto na vitrine.</div><div class="er-exit-mat" aria-hidden="true"></div>`;
 export function mountErica(scene,{buyer,confirm}){
  const grid=scene.querySelector('.er-products'),buy=scene.querySelector('.er-buy'),status=scene.querySelector('.er-status');
  const tabs=[...scene.querySelectorAll('[data-er-cat]')];
@@ -48,7 +49,7 @@ export function mountErica(scene,{buyer,confirm}){
    try{
      if(!await confirm('Comprar '+item.name+'?')||!active)return;
      if(!person.accept(item)){status.textContent='Libere uma mão do personagem para receber a compra.';return;}
-     selected=null;status.textContent=item.name+' na mão do personagem!';
+     selected=null;status.textContent='Compra na sacola. Toque nela para abrir.';
    }finally{busy=false;if(active)refresh();}
  };
  build();

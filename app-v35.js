@@ -1,4 +1,5 @@
-import {ericaRoom,ericaProduct,mountErica} from "./assets/erica.mjs?v=264";
+import {ericaRoom,ericaExit,ericaBagArt,ericaProduct,mountErica} from "./assets/erica.mjs?v=265";
+import {jewelryState,isEricaJewelry,applyClassicJewelry} from "./assets/erica-jewelry.mjs?v=265";
 import {campFacade,campRoom,campExit} from "./assets/camp.mjs?v=249";
 import {campWaterfall} from "./assets/camp-waterfall.mjs?v=249";
 import {setupCampTrail} from "./assets/camp-trail.mjs?v=253";
@@ -29,7 +30,7 @@ import {leaseStatus,restorationSource,claimUpdate,layoutKey as leaseLayoutKey,le
 import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
 import {wardrobe,wardrobeReady,wardrobeForSex,chosenVariant} from './assets/wardrobe.js?v=242';
-import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=249";
+import {mountModular,paintAtelierThumbnail} from "./assets/modular-renderer-v35.js?v=265";
 // O jogo inicia mesmo se o celular não conseguir carregar o Firebase.
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect;
 let getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword;
@@ -611,7 +612,7 @@ function renderWorldCharacter(preferred){
   });refreshStreetActors();sky.querySelectorAll(".world-player[data-character-index]").forEach(renderPortableHand);
 }
 function applyWorldCharacter(character,player=$("world-player")){
-  player.dataset.age=ageProfile(character).key;mountModular(player,character);
+  player.dataset.age=ageProfile(character).key;mountModular(player,character);applyClassicJewelry(player,character);
   player.style.setProperty("--p-skin",character.skin||defaults.skin);
   player.style.setProperty("--p-hair",character.hairColor||defaults.hairColor);
   player.style.setProperty("--p-outfit",palettes.outfit[character.outfit]||palettes.outfit.Casual);
@@ -1100,7 +1101,8 @@ const isShoppingBag=item=>item?.market===true&&item.text==="🛍️"&&Array.isAr
 const cwBoutiqueBagArt=(paid)=>`<svg viewBox="0 0 76 82" aria-hidden="true"><path d="M25 30V20a13 13 0 0 1 26 0v10" fill="none" stroke="#744d70" stroke-width="5" stroke-linecap="round"/><path d="M13 25h50l6 45q1 6-6 7H13q-7 0-6-7Z" fill="${paid?"#e7a4c2":"#efd2b4"}" stroke="#885a7a" stroke-width="4" stroke-linejoin="round"/><path d="M56 28h6l7 44-10 3Z" fill="#ae778d" opacity=".35"/><path d="M23 57l15-9 15 9H23Zm15-9v-4q0-3 3-3 4-4-1-6-4 0-5 3" fill="none" stroke="#fff4db" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>${paid?'<circle cx="57" cy="39" r="9" fill="#7baa94"/><path d="m53 39 3 3 5-6" fill="none" stroke="#fff8e5" stroke-width="2" stroke-linecap="round"/>':""}</svg>`;
 const isLocalActor=actor=>actor?.classList.contains("world-player")&&actor.hasAttribute("data-character-index")&&!actor.classList.contains("cw-online-actor");
 function shoppingBagMask(index){
- return (isShoppingBag(carriedItems.get(index))?1:0)|(isShoppingBag(carriedItems.get(index+":left"))?2:0);
+ const carried=key=>{const item=carriedItems.get(key);return isShoppingBag(item)||!!item?.ericaBag;};
+ return (carried(index)?1:0)|(carried(index+":left")?2:0);
 }
 function alignShoppingBags(actor){
  if(!actor.offsetWidth||!actor.offsetHeight)return;
@@ -1142,18 +1144,53 @@ function renderRemoteBags(actor,value,clothing){
 }
 function setMarketPortable(node,item){
   const art=item?.market?marketItemArt(item.text):"";
+  const bag=item?.ericaBag?ericaProduct(item.ericaBag):null;
+  const gift=item?.ericaProduct?ericaProduct(item.ericaProduct):null;
   node.classList.toggle("market-portable",!!art);
-  node.classList.toggle("cw-shopping-bag",node.classList.contains("room-held")&&isShoppingBag(item));
-  if(art){node.classList.remove("er-portable");delete node.dataset.erGift;node.innerHTML=art;node.setAttribute("aria-label",item.text==="🛍️"?"Sacola de compras":marketName(item.text));}
-  else{
-    const gift=item?.ericaProduct?ericaProduct(item.ericaProduct):null;
-    node.classList.toggle("er-portable",!!gift);
-    if(gift){node.innerHTML=gift.art;node.setAttribute("aria-label",gift.name);node.dataset.erGift=gift.id;}
-    else{node.textContent=item?.text||"";node.removeAttribute("aria-label");delete node.dataset.erGift;}
-  }
+  node.classList.toggle("er-portable",!!gift);
+  node.classList.toggle("er-bag",!!bag);
+  node.classList.toggle("cw-shopping-bag",node.classList.contains("room-held")&&(isShoppingBag(item)||!!bag));
+  delete node.dataset.erGift;delete node.dataset.erBag;
+  if(art){node.innerHTML=art;node.setAttribute("aria-label",item.text==="🛍️"?"Sacola de compras":marketName(item.text));}
+  else if(bag){node.innerHTML=ericaBagArt;node.setAttribute("aria-label","Abrir sacola: "+bag.name);node.dataset.erBag=bag.id;}
+  else if(gift){node.innerHTML=gift.art;node.setAttribute("aria-label",gift.name);node.dataset.erGift=gift.id;}
+  else{node.textContent=item?.text||"";node.removeAttribute("aria-label");}
+}
+function takeEricaGift(actor,key,bag,gift){
+  const host=actor.closest(".place-scene")||sky,r=host.getBoundingClientRect(),p=actor.getBoundingClientRect();
+  carriedItems.delete(key);renderPortableHand(actor);
+  const item={id:bag.id,text:gift.icon,classes:[],ericaProduct:gift.id,area:portableArea(host),
+    x:clamp((p.right-r.left+12)/r.width,.04,.96),y:clamp((p.bottom-r.top-16)/r.height,.08,.93)};
+  placedItems.set(item.id,item);renderPlacedItem(host,item);
+  portableFeedback(gift.name+" fora da sacola. Arraste para pegar.");
+}
+function openEricaBag(actor,key,bag){
+  const gift=ericaProduct(bag.ericaBag||bag.ericaProduct);if(!gift||document.querySelector(".er-bag-dialog"))return;
+  const dialog=document.createElement("dialog");dialog.className="er-bag-dialog";
+  const title=document.createElement("h2");title.textContent=bag.ericaBag?"Sacola da Érica":"Bijuteria";dialog.append(title);
+  const art=document.createElement("div");art.className="er-bag-preview";art.innerHTML=gift.art;dialog.append(art);
+  const label=document.createElement("p");label.textContent=gift.name;dialog.append(label);
+  const add=(text,action)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=text;
+    b.onclick=()=>{dialog.close();if(carriedItems.get(key)===bag&&actor.isConnected)action?.();};dialog.append(b);
+  };
+  if(isEricaJewelry(gift.id))add("Usar bijuteria",()=>{
+    const c=characters[actorIndex(actor)];if(!c)return;
+    c.ericaJewelry={...jewelryState(c.ericaJewelry),[gift.id]:gift.id};
+    carriedItems.delete(key);
+    const selector='.world-player[data-character-index="'+actorIndex(actor)+'"]';
+    document.querySelectorAll(selector).forEach(a=>{if(isLocalActor(a)){applyWorldCharacter(c,a);renderPortableHand(a);}});
+    saveCharacters().catch(()=>portableFeedback("A bijuteria foi colocada, mas não foi possível salvar."));
+    portableFeedback(gift.name+" no personagem!");
+  });
+  if(bag.ericaBag)add("Tirar da sacola",()=>takeEricaGift(actor,key,bag,gift));
+  add("Fechar");dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+  document.body.append(dialog);dialog.showModal();
 }
 function unpackShoppingBag(actor,key){
-  const bag=carriedItems.get(key);if(bag?.text!=="🛍️"||!Array.isArray(bag.contents)||pendingKitchenItems.has(bag))return false;
+  const bag=carriedItems.get(key);
+  if(bag?.ericaBag||isEricaJewelry(bag?.ericaProduct)){openEricaBag(actor,key,bag);return true;}
+  if(bag?.text!=="🛍️"||!Array.isArray(bag.contents)||pendingKitchenItems.has(bag))return false;
   const host=actor.closest(".place-scene")||sky,r=host.getBoundingClientRect(),p=actor.getBoundingClientRect();
   carriedItems.delete(key);renderPortableHand(actor);
   // Spill beside the character, not under its drag target or name.
@@ -1189,6 +1226,8 @@ function renderPortableHand(actor){if(!isLocalActor(actor))return;for(let hand=0
     node.hidden=false;node.setAttribute("aria-label",clothing.paid?"Sacola de roupas paga":"Sacola de roupas a pagar");
   }
   node.dataset.hand=hand?"left":"right";
+  if(local?.ericaBag||isEricaJewelry(local?.ericaProduct)){node.tabIndex=0;node.setAttribute("role","button");node.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();unpackShoppingBag(actor,key);}};}
+  else{node.removeAttribute("tabindex");node.removeAttribute("role");node.onkeydown=null;}
   if(!node._portableBound){node._portableBound=true;bindPortableHand(node,actor,key);node.addEventListener("click",e=>{if(e.detail===0&&unpackShoppingBag(actor,key))e.stopPropagation();});}
 }alignShoppingBags(actor);}
 $("world-screen").addEventListener("cw-avatar-shape",e=>alignShoppingBags(e.target));
@@ -1280,7 +1319,7 @@ function bindPortableHand(node,actor,key){
     },cancel:clear
   });
 }
-function portableFeedback(t){$("place-feedback").textContent=t;$("world-hint").textContent=t;if(!$("place-overlay").classList.contains("hidden")){const status=$("place-scene").querySelector(".market-status,.cb-status");if(status)status.textContent=t;}}
+function portableFeedback(t){$("place-feedback").textContent=t;$("world-hint").textContent=t;if(!$("place-overlay").classList.contains("hidden")){const status=$("place-scene").querySelector(".market-status,.cb-status,.er-status");if(status)status.textContent=t;}}
 function portableArea(container){return container===sky?"city":container.dataset.houseLevel==="upper"?"upper:"+container.dataset.place:container.dataset.place;}
 function freeHand(idx){
  const bag=readBoutiqueBag(characters[idx]);
@@ -2634,6 +2673,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
     });
   }
   if(place==="erica"){
+    exitDoor.innerHTML=ericaExit;
     ericaStop=mountErica(scene,{
       confirm:gameConfirm,
       buyer:()=>{
@@ -2643,7 +2683,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
           if(roomActors.get(index)!==actor||!scene.contains(actor)||!actor.getClientRects().length)return false;
           const hand=freeHand(index);
           if(hand===null)return false;
-          carriedItems.set(hand,{id:"erica-"+(++itemSerial),text:item.icon,classes:[],ericaProduct:item.id});
+          carriedItems.set(hand,{id:"erica-"+(++itemSerial),text:"🛍️",classes:[],ericaBag:item.id});
           renderPortableHand(actor);return true;
         }};
       }
@@ -3118,7 +3158,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
   cleanupRoom=()=>{extraReleases.forEach(fn=>fn());releaseAvatar();releaseRoom({});stopRoomWalk();};
   scene._disposeRoom=()=>{scene._petShop=null;clearRoomExit();bemolStop?.();ericaStop?.();campStop?.();stopPetCare(scene);salonStop?.();marketUI?.dispose();kitchenUI?.dispose();movable?.dispose();petMess?.dispose();scene._petWasteDrop=null;scene._syncHomeFurniture=null;scene._kitchenDrop=null;scene._dining=null;if(place==="salon"){for(const a of roomActors.values()){if(!a.dataset.salonSeat)continue;delete a.dataset.salonSeat;a.classList.remove("room-sitting");a.style.setProperty("bottom","8px","important");}}disposeRoom();};
   scene.after(roomControls);
-  residents.filter(i=>i!==initialIndex).forEach(i=>addActor(i,true));roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(stairs)actor.dataset.houseLevel=loc?.level==="upper"||(!loc?.level&&loc?.pose==="sleep")?"upper":"ground";if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");if(place==="camp"&&campSpots.some(n=>n.dataset.campSpot===loc.campSpot))actor.dataset.campSpot=loc.campSpot;if(place==="school"&&loc.pose==="sit"&&["left","right"].includes(loc.schoolSeat))actor.dataset.schoolSeat=loc.schoolSeat;}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("world-character").value=String(enterIndex);delete entering.dataset.houseLevel;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();const avatarWidth=entering.getBoundingClientRect().width||entering.offsetWidth;const doorCenter=place==="erica"?b.left+b.width*.72:place==="camp"?b.left+b.width*.105:place==="park"?r.left-Math.max(46,avatarWidth*.58):place==="shop"||place==="bemol"?b.left+b.width*.74:["school","pets","salon","market"].includes(place)?r.left-avatarWidth/2-(["salon","market"].includes(place)?0:Math.max(12,b.width*(place==="pets"?.04:.018))):r.left+r.width/2;let spawnX=clamp((doorCenter-b.left)/Math.max(1,b.width)*100,8,92);if(isHouse)spawnX=safeHouseSpot(entering,spawnX,actorsOnHouseFloor("ground").filter(a=>a!==entering&&a.getClientRects().length));entering.style.setProperty("left",spawnX+"%","important");if(["pets","salon","market","shop","bemol","camp","erica"].includes(place)&&entering===avatar)roomX=spawnX;entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");delete entering.dataset.schoolSeat;}if(stairs)displayHouseLevel(houseLevelOf(activeActor));salonLoading=false;refreshSalonClient();requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(roomActors.get(actorIndex(actor))!==actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");if(isHouse){restoreHouseSpacing();frameHouseResidents(actor);}else centerHouseView(actor);});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",...(stairs&&houseLevelOf(actor)==="upper"?{level:"upper"}:{}),...(place==="school"&&actor.classList.contains("room-sitting")&&actor.dataset.schoolSeat?{schoolSeat:actor.dataset.schoolSeat}:{}),...(place==="camp"&&actor.matches(".room-sleeping,.room-sitting")&&actor.dataset.campSpot?{campSpot:actor.dataset.campSpot}:{}),...(place==="camp"&&actor.dataset.campTerrain?{campTerrain:actor.dataset.campTerrain}:{})};});saveCharacters().catch(console.error);};refreshStreetActors();
+  residents.filter(i=>i!==initialIndex).forEach(i=>addActor(i,true));roomActors.forEach((actor,i)=>{const loc=characters[i]?.location;if(stairs)actor.dataset.houseLevel=loc?.level==="upper"||(!loc?.level&&loc?.pose==="sleep")?"upper":"ground";if(loc?.style){actor.style.cssText=loc.style;actor.style.removeProperty("display");actor.style.removeProperty("visibility");actor.classList.toggle("room-sitting",loc.pose==="sit");actor.classList.toggle("room-sleeping",loc.pose==="sleep");if(place==="camp"&&campSpots.some(n=>n.dataset.campSpot===loc.campSpot))actor.dataset.campSpot=loc.campSpot;if(place==="school"&&loc.pose==="sit"&&["left","right"].includes(loc.schoolSeat))actor.dataset.schoolSeat=loc.schoolSeat;}});if(enterIndex!==null&&roomActors.has(enterIndex)){const entering=roomActors.get(enterIndex);activeActor=entering;$("world-character").value=String(enterIndex);delete entering.dataset.houseLevel;$("place-overlay").classList.remove("hidden");const r=exitDoor.getBoundingClientRect(),b=scene.getBoundingClientRect();const avatarWidth=entering.getBoundingClientRect().width||entering.offsetWidth;const doorCenter=place==="erica"?b.left+b.width*.25:place==="camp"?b.left+b.width*.105:place==="park"?r.left-Math.max(46,avatarWidth*.58):place==="shop"||place==="bemol"?b.left+b.width*.74:["school","pets","salon","market"].includes(place)?r.left-avatarWidth/2-(["salon","market"].includes(place)?0:Math.max(12,b.width*(place==="pets"?.04:.018))):r.left+r.width/2;let spawnX=clamp((doorCenter-b.left)/Math.max(1,b.width)*100,8,92);if(isHouse)spawnX=safeHouseSpot(entering,spawnX,actorsOnHouseFloor("ground").filter(a=>a!==entering&&a.getClientRects().length));entering.style.setProperty("left",spawnX+"%","important");if(["pets","salon","market","shop","bemol","camp","erica"].includes(place)&&entering===avatar)roomX=spawnX;entering.style.setProperty("bottom",Math.max(5,Math.min(12,scene.clientHeight*.035))+"px","important");entering.style.transform="translateX(-50%) scale(.78)";entering.classList.remove("room-sitting","room-sleeping");delete entering.dataset.schoolSeat;}if(stairs)displayHouseLevel(houseLevelOf(activeActor));salonLoading=false;refreshSalonClient();requestAnimationFrame(()=>{if(scene.dataset.place!==place||$("place-overlay").classList.contains("hidden"))return;const actor=activeActor;if(roomActors.get(actorIndex(actor))!==actor||!scene.contains(actor))return;actor.style.removeProperty("display");actor.style.removeProperty("visibility");if(isHouse){restoreHouseSpacing();frameHouseResidents(actor);}else centerHouseView(actor);});scene._saveResidents=()=>{roomActors.forEach((actor,i)=>{if(characters[i])characters[i].location={place,district,style:actor.style.cssText,pose:actor.classList.contains("room-sleeping")?"sleep":actor.classList.contains("room-sitting")?"sit":"stand",...(stairs&&houseLevelOf(actor)==="upper"?{level:"upper"}:{}),...(place==="school"&&actor.classList.contains("room-sitting")&&actor.dataset.schoolSeat?{schoolSeat:actor.dataset.schoolSeat}:{}),...(place==="camp"&&actor.matches(".room-sleeping,.room-sitting")&&actor.dataset.campSpot?{campSpot:actor.dataset.campSpot}:{}),...(place==="camp"&&actor.dataset.campTerrain?{campTerrain:actor.dataset.campTerrain}:{})};});saveCharacters().catch(console.error);};refreshStreetActors();
   // Separate bathroom view, keeping the room and its existing furniture intact.
   const bathEntry=scene.querySelector(".cw-bath-door");
   if(bathEntry){
@@ -3822,7 +3862,7 @@ function cwShowOnlineStatus(session,count){
 }
 function clearOnlineActors(){for(const actor of onlineActors.values()){actor._remoteSleepEffect?.remove();actor.remove();}onlineActors.clear();}
 function stopOnline(){if(cwVisit?.entered)closePlace();cwVisit=null;cwGrants={};cwHomePlace="";const session=onlineSession;onlineSession=null;onlineStatus.hidden=true;reconnectNotice.hidden=true;clearOnlineActors();if(!session)return;clearInterval(session.timer);session.unsubscribe?.();session.connection?.();if(session.disconnect||session.published)set(session.node,null).then(()=>session.disconnect?.cancel()).catch(console.error);}
-function publicAppearance(c){const out={};for(const key of ["name","age","skin","hair","hairColor","outfit","model","sex","eyeStyle"])if(typeof c[key]==="string")out[key]=c[key].slice(0,40);if(c.customV1)out.customV1=true;if(c.salonHairTint===true)out.salonHairTint=true;if(c.wardrobe&&typeof c.wardrobe==="object")out.wardrobe=Object.fromEntries(Object.entries(c.wardrobe).filter(([k,v])=>typeof v==="string").slice(0,30));return out;}
+function publicAppearance(c){const out={};const jewels=jewelryState(c.ericaJewelry);if(Object.keys(jewels).length)out.ericaJewelry=jewels;for(const key of ["name","age","skin","hair","hairColor","outfit","model","sex","eyeStyle"])if(typeof c[key]==="string")out[key]=c[key].slice(0,40);if(c.customV1)out.customV1=true;if(c.salonHairTint===true)out.salonHairTint=true;if(c.wardrobe&&typeof c.wardrobe==="object")out.wardrobe=Object.fromEntries(Object.entries(c.wardrobe).filter(([k,v])=>typeof v==="string").slice(0,30));return out;}
 function cwAlignSofa(actor,sofa,slot,host){
  const b=host.getBoundingClientRect(),r=sofa.getBoundingClientRect(),sx=b.width/Math.max(1,host.clientWidth),sy=b.height/Math.max(1,host.clientHeight);
  const x=r.left+r.width*(slot===0?.25:.75),y=sofa.querySelector("i")?.getBoundingClientRect().bottom??(r.top+r.height*.6);

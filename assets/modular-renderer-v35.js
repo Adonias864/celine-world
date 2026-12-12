@@ -1,3 +1,4 @@
+import {drawEricaJewelry} from "./erica-jewelry.mjs?v=265";
 import {chosenVariant} from './wardrobe.js?v=242';
 import {assets,parts as baseParts} from './modular-v2.js';
 // Coordenadas exportadas pelo editor celine-montagem-v2.json.
@@ -138,7 +139,10 @@ function drawDressedArm(ctx,side,state,t){
  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.translate(-x,-y);
  draw(ctx,k,state,t,true);
  if(!state.dress&&!state.swim)draw(ctx,side==='esquerdo'?'manga_esquerda':'manga_direita',state,t,true);
- draw(ctx,'luva_'+side,state,t,true);ctx.restore();
+ draw(ctx,'luva_'+side,state,t,true);
+ if(side==='esquerdo')drawEricaJewelry(ctx,'bracelet',state,p.x+p.w*.45,p.y+p.h*.77,p.w*.57);
+ else drawEricaJewelry(ctx,'ring',state,p.x+p.w*.59,p.y+p.h*.90);
+ ctx.restore();
 }
 function drawAvatar(ctx,state,t){
   draw(ctx,'cabelo_tras',state,t);drawLegs(ctx,state,t);
@@ -160,7 +164,9 @@ function drawAvatar(ctx,state,t){
     else draw(ctx,k,state,t);
     continue;
    }
+   if(k==='cabeca')drawEricaJewelry(ctx,'necklace',state);
    draw(ctx,k,state,t);
+   if(k==='cabelo_frente')drawEricaJewelry(ctx,'earrings',state);
   }
 }
 function frame(t){
