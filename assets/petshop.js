@@ -1,3 +1,4 @@
+import {shopCounter} from "./shop-counter.mjs?v=267";
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true" focusable="false">${body}</svg>`;
 const paw='<g fill="currentColor"><ellipse cx="7" cy="13" rx="3.6" ry="4.6" transform="rotate(-24 7 13)"/><ellipse cx="13" cy="8" rx="3.4" ry="4.8"/><ellipse cx="20" cy="8" rx="3.4" ry="4.8" transform="rotate(15 20 8)"/><ellipse cx="26" cy="13" rx="3.2" ry="4.2" transform="rotate(26 26 13)"/><path d="M6 23c0-3 6-10 10-10s10 7 10 10c0 4-4 6-10 3-6 3-10 1-10-3Z"/></g>';
 const icons={
@@ -53,6 +54,7 @@ export const petRoom=`<div class="ps-wall" aria-hidden="true"></div><div class="
 <div class="ps-breeds" data-ps-catalog></div><div class="ps-adopt-row"><span data-ps-choice>Escolha um amiguinho.</span><button type="button" class="ps-adopt" data-ps-adopt disabled>Adotar</button></div></section>
 <section class="ps-card ps-care" aria-label="Cuidados"><div class="ps-top"><h3>Meus pets</h3><span class="ps-count" data-ps-count>0/3</span></div>
 <div data-ps-pets class="ps-pets"></div><div class="ps-care-buttons">${[['feed','Alimentar'],['wash','Dar banho'],['play','Brincar'],['walk','Chamar']].map(([key,name])=>`<button type="button" data-ps-care="${key}" disabled>${icons[key]}<span>${name}</span></button>`).join('')}</div></section>
+<div class="cw-pet-counter" aria-hidden="true">${shopCounter("pets")}</div>
 <div class="ps-status" data-ps-status role="status">Toque em um pet para conhecê-lo.</div>
 <button type="button" class="ps-return" data-pet-return disabled>${icons.heart}<span>Devolver pet<small>Ou arraste até aqui</small></span></button>`;
 

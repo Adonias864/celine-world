@@ -1,3 +1,4 @@
+import {shopCounter} from "./shop-counter.mjs?v=267";
 // Original vector artwork and noninteractive showcases for the Lojinha da Celine.
 const svg=(box,body,extra="")=>`<svg viewBox="${box}" aria-hidden="true" focusable="false" ${extra}>${body}</svg>`;
 const outline='#865a73';
@@ -52,16 +53,7 @@ const mirror=svg("0 0 77 125",`
 <rect x="15" y="12" width="47" height="93" rx="23" fill="#c4e7e1" stroke="#fff2da" stroke-width="3"/>
 <path d="M21 60l36-36 3 12-40 42Zm0 30 38-38v8L25 96Z" fill="#f5fff5" opacity=".67"/>
 <path d="M40 25v18m-9-9h18" stroke="#fff8db" stroke-width="3" stroke-linecap="round"/>`);
-const cashier=svg("0 0 166 120",`
-<ellipse cx="83" cy="113" rx="79" ry="6" fill="#9b647b" opacity=".19"/>
-<path d="M13 56H153l-8 54H21Z" fill="#d998b0" stroke="#945e7e" stroke-width="3"/>
-<path d="M39 65v38m14-38v38m14-38v38m14-38v38m14-38v38m14-38v38m14-38v38" stroke="#b67796" opacity=".55" stroke-width="2"/>
-<rect x="8" y="49" width="151" height="14" rx="6" fill="#fff1d9" stroke="#a5778b" stroke-width="3"/>
-<path d="M66 48 76 35h40v13Z" fill="#8eaba3" stroke="#5b746e" stroke-width="2"/>
-<rect x="84" y="14" width="36" height="21" rx="4" fill="#778e88" stroke="#526c65" stroke-width="2"/>
-<rect x="89" y="19" width="24" height="11" rx="2" fill="#c1ead8"/><path d="M90 44h17" stroke="#f2f3ca" stroke-width="2" stroke-linecap="round"/>
-<rect x="46" y="76" width="74" height="21" rx="8" fill="#ffe7ce" stroke="#aa7c90" stroke-width="2"/>
-<text x="83" y="90" text-anchor="middle" fill="#755069" font-family="system-ui" font-size="10" font-weight="900" letter-spacing="2">CAIXA</text>`);
+const cashier=shopCounter("boutique");
 const fitting=svg("0 0 111 140",`
 <path d="M8 135V59Q8 12 55 12t48 47v76Z" fill="#9e759c" stroke="#785976" stroke-width="3"/>
 <path d="M17 135V59q0-36 38-36t39 36v76Z" fill="#5e506d"/>
@@ -118,13 +110,14 @@ export const boutiqueRoom=`
 <div class="cb-lamps">${lamps}</div><div class="cb-mat" aria-hidden="true"></div>
 <div class="cb-title">${svg('0 0 46 38',hanger(23,22,.94,'#815770'))}<span>Lojinha da Celine</span></div>
 <p class="cb-status" role="status">Veja a vitrine. Para escolher suas peças, toque no provador.</p>
-<button type="button" class="cb-cash" data-boutique-cash aria-label="Caixa da lojinha">${cashier}</button>
+<div class="cw-boutique-counter" aria-hidden="true">${cashier}</div>
+<button type="button" class="cb-cash cw-boutique-pay" data-boutique-cash aria-label="Caixa da lojinha">Caixa</button>
 <div class="cb-mirror">${mirror}</div>
 <figure class="cb-showcase cb-female" aria-label="Exposição feminina: vestido, calçados, bolsa e chapéu"><figcaption>Feminino</figcaption>${display("F")}</figure>
 <figure class="cb-showcase cb-clothes cb-male" aria-label="Exposição masculina: conjunto, calçados, mochila e chapéu"><figcaption>Masculino</figcaption>${display("M")}</figure>
 <button type="button" class="cb-fitting" data-boutique-fitting aria-label="Abrir provador">${fitting}<span>Provador</span></button>
 <div class="cb-window" aria-hidden="true"><span></span></div>
-<div class="cb-cash-mat" aria-hidden="true">CAIXA</div>
+<div class="cb-cash-mat" aria-hidden="true"></div>
 <div class="cb-exit-mat" aria-hidden="true">RUA <span>↓</span></div>
 <div class="cb-plant" aria-hidden="true">${svg('0 0 55 67',plant(27,40,1.1))}</div>
 `;

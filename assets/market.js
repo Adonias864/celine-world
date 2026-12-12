@@ -1,3 +1,4 @@
+import {shopCounter} from "./shop-counter.mjs?v=267";
 /* Original produce illustrations sit alongside the game's existing portable food IDs. */
 const svg=(view,body,cls="")=>`<svg class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
 const leaves='<path d="M24 12Q23 3 31 4Q31 10 24 12Z" fill="#77ba87"/><path d="M24 13q-2-6-4-7" stroke="#8b5a48" stroke-width="2.7" fill="none"/>';
@@ -116,25 +117,7 @@ export const marketDoor=svg("0 0 91 160",`
 <circle cx="65" cy="108" r="4" fill="#f6d28d" stroke="#aa9171" stroke-width="1.5"/>
 <rect x="4" y="149" width="83" height="8" rx="3" fill="#d4ad8f"/>
 `);
-const register=svg("0 0 140 139",`
-<ellipse cx="70" cy="131" rx="65" ry="6" fill="#705c6b38"/>
-<path d="M12 62h117v60q0 8-8 8H21q-9 0-9-8Z" fill="#8bb5a5" stroke="#658885" stroke-width="3"/>
-<path d="M16 108h109v13q0 5-5 5H20q-4 0-4-5Z" fill="#b6d4ab"/>
-<path d="M24 73h94v39H24Z" fill="#b7d8bf" stroke="#7eab9a" stroke-width="2"/>
-<path d="M27 77v30m7-30v30m7-30v30m67-30v30m7-30v30" stroke="#d9e8bd" stroke-width="2" stroke-linecap="round"/>
-<rect x="45" y="80" width="57" height="25" rx="6" fill="#fff2c9" stroke="#9ba28b" stroke-width="2"/>
-<path d="M73 91S68 85 64 90q-5 7 9 10 13-4 9-10-5-5-9 1Z" fill="#ed9c8d"/>
-<rect x="6" y="56" width="128" height="15" rx="6" fill="#ffdfab" stroke="#ae7f78" stroke-width="3"/>
-<path d="M16 62h107" stroke="#fff1c4" stroke-width="2" stroke-linecap="round"/>
-<path d="M25 43h54l7 15H20Z" fill="#b6a0c7" stroke="#826d98" stroke-width="2.6"/>
-<path d="M33 29V14q0-6 7-6h34q7 0 7 6v15q0 7-7 7H40q-7 0-7-7Z" fill="#d1b7de" stroke="#9278a3" stroke-width="2.5"/>
-<rect x="39" y="14" width="35" height="14" rx="4" fill="#567f72" class="market-register-light"/>
-<path d="M44 21h14m4 0h7M50 35v9m-14 5h34" stroke="#e2f3ba" stroke-width="2.3" stroke-dasharray="3 3" stroke-linecap="round"/>
-<path d="M91 57h29l-7-13H98Z" fill="#e1afc8" stroke="#ab82a1" stroke-width="2.4"/>
-<path d="M104 49V32h13v9" fill="none" stroke="#9274a4" stroke-width="4" stroke-linejoin="round"/>
-<path class="market-laser" d="m115 42-8 16h15z" fill="#f47f9c" opacity="0"/>
-<path d="M110 37h11l3 5-14 3Z" fill="#d0abd0" stroke="#9979a7" stroke-width="2"/>
-`,"market-register-art");
+const register=shopCounter("market");
 const awningDetail=(color)=>svg("0 0 130 35",`<path d="M6 20h118v6q-6 8-12 0-6 8-12 0-6 8-12 0-6 8-12 0-6 8-12 0-6 8-12 0-6 8-12 0-6 8-12 0-6 8-12 0-6 8-10-1Z" fill="${color}" opacity=".65"/><path d="M14 7h102l9 14H5Z" fill="#fff0cf" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${Array.from({length:6},(_,i)=>`<path d="M${16+i*17} 8h8l${i-2} 12h-10Z" fill="${color}"/>`).join("")}`);
 const shopExtras=svg("0 0 130 48",`<path d="M23 0v10m83-10v10" stroke="#b08975" stroke-width="3" stroke-linecap="round"/><g fill="#ffc87c" stroke="#ab8378" stroke-width="2"><path d="M9 23q3-14 14-14t14 14Z"/><path d="M92 23q3-14 14-14t14 14Z"/></g><path d="M17 25h12m71 0h12" stroke="#fff3be" stroke-width="4" stroke-linecap="round"/><path d="M23 31v7m-13-9-4 5m29-5 4 5m67-3v7m-13-9-4 5m29-5 4 5" stroke="#dba883" stroke-width="2.3" stroke-linecap="round"/>`);
 const groups=[

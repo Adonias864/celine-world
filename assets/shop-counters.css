@@ -1,0 +1,31 @@
+/* Shared shop-counter layering; controls and wall notices are not props. */
+.cw-boutique-counter,.cw-bemol-counter,.cw-pet-counter{position:absolute;box-sizing:border-box;pointer-events:none;z-index:2}
+.cw-boutique-counter svg,.cw-bemol-counter svg,.cw-pet-counter svg{display:block;width:100%;height:100%;pointer-events:none}
+#world-screen #place-scene:is([data-place="shop"],[data-place="bemol"],[data-place="market"],[data-place="pets"]) > .room-avatar{z-index:28!important}
+#world-screen #place-scene[data-place="market"] .market-register{top:30%;height:34%;left:69.5%;width:21%;z-index:2}
+#world-screen #place-scene[data-place="market"] .market-scan{top:48%;left:81.5%;z-index:4}
+#world-screen #place-scene[data-place="shop"] .cw-boutique-counter{left:4.1%;width:16.3%;bottom:32%;height:35%}
+#world-screen #place-scene[data-place="shop"] .cw-boutique-pay{
+ left:7%;top:24%;bottom:auto;width:15%;height:clamp(27px,9cqh,40px);z-index:5;
+ display:grid;place-items:center;box-sizing:border-box;border:2px solid #ac7598;border-radius:9px;
+ background:#fff0de;color:#724668;font:900 clamp(10px,2.65cqh,15px)/1 system-ui;
+ box-shadow:0 3px 0 #c688a052;
+}
+#world-screen #place-scene[data-place="shop"] .cb-cash-mat{border-color:#d6a9bd;background:#f4dbe28a}
+#world-screen #place-scene[data-place="shop"] .cb-window{left:2.5%;width:7%;top:26%}
+#world-screen #place-scene[data-place="shop"] .cb-plant{left:1.5%;bottom:30%}
+#world-screen #place-scene[data-place="bemol"] .bm-register{
+ grid-template-rows:auto minmax(0,auto) auto;align-content:start;align-self:start;gap:2px;
+ background:#e8f2ed;padding:4px;min-height:0;
+}
+#world-screen #place-scene[data-place="bemol"] .bm-selection{min-height:0}
+#world-screen #place-scene[data-place="bemol"] .cw-bemol-counter{left:68.8%;width:14.8%;height:32%;top:34%;z-index:3}
+#world-screen #place-scene[data-place="pets"] .cw-pet-counter{left:59%;width:24%;height:22%;bottom:14%;z-index:3}
+#world-screen #place-scene[data-place="pets"] .ps-status{
+ left:50%;translate:-50%;width:max-content;max-width:60%;top:2.5%;bottom:auto;z-index:5;
+ border-radius:7px;line-height:1.1;padding:3px 7px;background:#fff5e9;border-color:#d8b8d2;
+}
+@media(max-height:340px){
+ #world-screen #place-scene[data-place="bemol"] .cw-bemol-counter{top:40%;height:28%}
+ #world-screen #place-scene[data-place="pets"] .ps-status{max-width:47%}
+}

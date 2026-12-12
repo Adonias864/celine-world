@@ -5,14 +5,14 @@ import {campWaterfall} from "./assets/camp-waterfall.mjs?v=249";
 import {setupCampTrail} from "./assets/camp-trail.mjs?v=253";
 import {bindScenePan} from "./assets/scene-pan.mjs?v=253";
 import {startCampRoast} from "./assets/camp-roast.mjs?v=249";
-import {bemolRoom} from "./assets/bemol-interior.mjs?v=244";
+import {bemolRoom} from "./assets/bemol-interior.mjs?v=267";
 import {bemolProducts,bemolProduct} from "./assets/bemol-products.mjs?v=244";
 import {setupBemolStore,bemolHomeRecord,bemolDeliveries,putBemolDelivery,keepBemolDeliveries} from "./assets/bemol-sale.mjs?v=244";
 import {mountBemolHome} from "./assets/bemol-home.mjs?v=244";
 import {bemolFacade,bemolDoorPosition} from "./assets/bemol-facade.mjs?v=243";
 import {bemolExitDoor} from "./assets/bemol-demo.mjs?v=243";
 import {boutiqueLimit,boutiqueKey,readBoutiqueKey,boutiqueInventory,boutiqueHas,readBoutiqueBag,toggleBoutiqueItem,placeBoutiqueBag,storeBoutiqueBag,removeBoutiquePiece,keepBoutiqueInventoryOnDelete} from "./assets/boutique-stock.mjs?v=241";
-import {boutiqueFacade,boutiqueRoom,boutiqueDoor} from "./assets/boutique.mjs?v=241";
+import {boutiqueFacade,boutiqueRoom,boutiqueDoor} from "./assets/boutique.mjs?v=267";
 import {bindHomePetMess,petWasteBagArt} from "./assets/home-pet-mess.mjs?v=237";
 import {bindHouseFloorInput} from "./assets/house-floor-input.mjs?v=235";
 import {bindMovableFurnishings} from "./assets/home-furniture-move.mjs?v=244";
@@ -22,10 +22,10 @@ import {homeSignature,upperHouse} from "./assets/house-interiors.js?v=228";
 import {houseCutaway,houseInteriorDoor,houseWardrobe} from "./assets/house-cutaway.js?v=222";
 import {kitchenScene,diningScene,kitchenCatalog,kitchenKeyFor,kitchenTableSlots,readKitchenState,updatePantryWithTable,serveKitchenUnit,finishKitchenServing,kitchenServingTicket,diningSeats,paintStockList} from "./assets/kitchen.js?v=226";
 import {renderFoodEffect,mealDuration} from "./assets/food-effects.js?v=226";
-import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=226";
+import {marketFacade,marketRoom,marketDoor,marketName,marketItemArt,marketScan} from "./assets/market.js?v=267";
 import {salonFacade,salonRoom,salonDoor,salonColors,salonEffect,salonTap as tapSceneControl} from "./assets/salon.js?v=221";
 import {playPetCare,stopPetCare} from "./assets/petshop-care.js?v=202";
-import {petFacade,petRoom,setupPetShop} from "./assets/petshop.js?v=202";
+import {petFacade,petRoom,setupPetShop} from "./assets/petshop.js?v=267";
 import {leaseStatus,restorationSource,claimUpdate,layoutKey as leaseLayoutKey,leasePath} from "./assets/home-lease.mjs?v=199";
 import {masculineLooks} from "./assets/masculine-atelier.js?v=195";
 import {schoolName,schoolFacade,schoolRoom,schoolDoor} from "./assets/school.js?v=193";
@@ -2661,7 +2661,7 @@ function openPlace(place,enterIndex=null,focusIndex=null){const privateHome=/^lo
       openRoomWardrobe(activeActor,place);
     };
     const cash=scene.querySelector("[data-boutique-cash]");
-    tapSceneControl(cash,()=>cwBoutiqueCheckout(activeActor,cash));
+    tapSceneControl(cash,()=>cwBoutiqueCheckout(activeActor,scene.querySelector(".cw-boutique-counter")||cash));
   }
   if(place==="bemol"){
     exitDoor.innerHTML=bemolExitDoor;
