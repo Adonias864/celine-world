@@ -31,7 +31,8 @@ public final class MainActivity extends Activity {
  static final String BASE="https://adonias864.github.io/celine-world/";
  static final String MANIFEST=BASE+"android/update.json";
  static final String APK=BASE+"android/CelineWorld.apk";
- static final int VERSION=3, MAX_APK=100*1024*1024;
+ static final String SHARE_LINK="https://is.gd/celineworld";
+ static final int VERSION=4, MAX_APK=100*1024*1024;
  final ExecutorService worker=Executors.newSingleThreadExecutor();
  WebView web; FrameLayout root; LinearLayout errorPanel; ProgressBar progress;
  boolean checking=false, downloading=false, pendingInstall=false, dead=false, googleBusy=false;
@@ -47,7 +48,7 @@ public final class MainActivity extends Activity {
   Button retry=new Button(this);retry.setText("Tentar novamente");retry.setOnClickListener(v->loadGame());errorPanel.addView(retry);
   errorPanel.setVisibility(View.GONE);root.addView(errorPanel,new FrameLayout.LayoutParams(-1,-1));
   setContentView(root);
-  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(false);s.setCacheMode(WebSettings.LOAD_DEFAULT);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setUserAgentString(s.getUserAgentString()+" CelineWorldAndroid/1.0.2");
+  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(false);s.setCacheMode(WebSettings.LOAD_DEFAULT);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setUserAgentString(s.getUserAgentString()+" CelineWorldAndroid/1.0.3");
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebChromeClient(new WebChromeClient(){public void onProgressChanged(WebView w,int p){progress.setProgress(p);progress.setVisibility(p==100?View.GONE:View.VISIBLE);}});
   web.setWebViewClient(new WebViewClient(){
@@ -102,7 +103,24 @@ public final class MainActivity extends Activity {
  void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)immersive();}
  @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);web.saveState(b);}
- @Override public void onBackPressed(){new AlertDialog.Builder(this).setTitle("Celine World • 1.0.2").setItems(new String[]{"Continuar jogando","Atualizar jogo pelo GitHub","Verificar atualização do APK","Abrir no navegador","Sair"},(d,i)->{if(i==1)new AlertDialog.Builder(this).setMessage("Recarregar o jogo com a versão mais recente? Alterações ainda não salvas podem ser perdidas.").setPositiveButton("Atualizar",(a,b)->loadGame()).setNegativeButton("Cancelar",null).show();else if(i==2)checkUpdates(true);else if(i==3)openBrowser(Uri.parse(BASE));else if(i==4)finish();}).show();}
+ @Override public void onBackPressed(){
+  new AlertDialog.Builder(this).setTitle("Celine World • 1.0.3").setItems(new String[]{"Continuar jogando","Compartilhar app","Verificar atualização do APK","Abrir no navegador","Sair"},(d,i)->{if(i==1)showShare();else if(i==2)checkUpdates(true);else if(i==3)openBrowser(Uri.parse(BASE));else if(i==4)finish();}).show();
+ }
+ int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
+ void showShare(){
+  ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);
+  LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setGravity(Gravity.CENTER_HORIZONTAL);panel.setPadding(dp(22),dp(8),dp(22),dp(8));scroll.addView(panel,new ScrollView.LayoutParams(-1,-2));
+  TextView hint=new TextView(this);hint.setGravity(Gravity.CENTER);hint.setText("Escaneie o QR Code para baixar o Celine World.");hint.setTextColor(Color.parseColor("#63496D"));hint.setTextSize(14);panel.addView(hint,new LinearLayout.LayoutParams(-1,-2));
+  ImageView qr=new ImageView(this);qr.setImageResource(R.drawable.share_qr);qr.setScaleType(ImageView.ScaleType.FIT_CENTER);qr.setContentDescription("QR Code para a página de download do Celine World");
+  int screenDp=(int)(getResources().getDisplayMetrics().heightPixels/getResources().getDisplayMetrics().density);
+  int size=dp(Math.max(148,Math.min(192,screenDp-184)));LinearLayout.LayoutParams qrParams=new LinearLayout.LayoutParams(size,size);qrParams.setMargins(0,dp(8),0,dp(4));panel.addView(qr,qrParams);
+  TextView link=new TextView(this);link.setText(SHARE_LINK);link.setTextColor(Color.parseColor("#993989"));link.setTextSize(17);link.setGravity(Gravity.CENTER);link.setTypeface(null,android.graphics.Typeface.BOLD);link.setTextIsSelectable(true);panel.addView(link,new LinearLayout.LayoutParams(-1,-2));
+  new AlertDialog.Builder(this).setTitle("Compartilhar app").setView(scroll)
+   .setNeutralButton("Fechar",null)
+   .setNegativeButton("Copiar link",(d,w)->{android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);clip.setPrimaryClip(ClipData.newPlainText("Celine World",SHARE_LINK));toast("Link copiado!");})
+   .setPositiveButton("Compartilhar",(d,w)->{Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT,"Celine World").putExtra(Intent.EXTRA_TEXT,"Jogue Celine World! Baixe o app: "+SHARE_LINK);startActivity(Intent.createChooser(send,"Compartilhar Celine World"));}).show();
+ }
+
  @Override public void onPause(){super.onPause();if(web!=null)web.onPause();CookieManager.getInstance().flush();}
  @Override public void onResume(){super.onResume();if(web!=null)web.onResume();if(pendingInstall&&Build.VERSION.SDK_INT>=26&&getPackageManager().canRequestPackageInstalls()){pendingInstall=false;installVerified();}}
  @Override protected void onDestroy(){dead=true;if(googleCancel!=null)googleCancel.cancel();worker.shutdownNow();if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}
@@ -111,7 +129,7 @@ public final class MainActivity extends Activity {
  static byte[] readLimited(InputStream in,int max)throws Exception{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>max)throw new IOException("Arquivo grande");out.write(b,0,n);}return out.toByteArray();}
  void checkUpdates(boolean manual){if(checking||downloading)return;checking=true;worker.execute(()->{try{HttpURLConnection c=connect(MANIFEST+"?t="+System.currentTimeMillis());JSONObject m;try(InputStream in=c.getInputStream()){m=new JSONObject(new String(readLimited(in,32768),java.nio.charset.StandardCharsets.UTF_8));}finally{c.disconnect();}
  int code=m.getInt("versionCode");String name=m.getString("versionName"),hash=m.getString("sha256");long bytes=m.getLong("size");if(!APK.equals(m.getString("apk"))||!getPackageName().equals(m.getString("package"))||!hash.matches("[0-9a-f]{64}")||bytes<=0||bytes>MAX_APK)throw new IOException("Manifesto inválido");
- runOnUiThread(()->{checking=false;if(dead)return;if(code>VERSION)new AlertDialog.Builder(this).setTitle("Nova atualização disponível").setMessage("Celine World "+name+" já está disponível. Atualize sem sair para o repositório.").setPositiveButton("Atualizar agora",(d,w)->download(code,hash,bytes)).setNegativeButton("Mais tarde",null).show();else if(manual)toast("O APK já está atualizado. O jogo é carregado do GitHub.");});
+ runOnUiThread(()->{checking=false;if(dead)return;if(code>VERSION)new AlertDialog.Builder(this).setTitle("Nova atualização disponível").setMessage("Celine World "+name+" já está disponível. Atualize sem sair para o repositório.").setPositiveButton("Atualizar agora",(d,w)->download(code,hash,bytes)).setNegativeButton("Mais tarde",null).show();else if(manual)toast("O aplicativo já está atualizado.");});
  }catch(Exception e){runOnUiThread(()->{checking=false;if(manual)toast("Não foi possível verificar a atualização. Tente novamente.");});}});}
  File updateFile(){return new File(getFilesDir(),"updates/CelineWorld.apk");}
  void download(int code,String expected,long bytes){if(downloading)return;downloading=true;ProgressDialog pd=new ProgressDialog(this);pd.setMessage("Baixando atualização…");pd.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);pd.setMax(100);pd.setCancelable(false);pd.show();
