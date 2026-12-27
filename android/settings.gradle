@@ -1,0 +1,16 @@
+pluginManagement {
+ repositories {
+   if (System.getenv("CELINE_MAVEN_MIRROR")) {
+     ['google','central','plugins'].each { src -> maven { url = uri(System.getenv("CELINE_MAVEN_MIRROR")+'/'+src); allowInsecureProtocol = true } }
+   } else { google(); mavenCentral(); gradlePluginPortal() }
+ }
+}
+dependencyResolutionManagement {
+ repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+ repositories {
+   if (System.getenv("CELINE_MAVEN_MIRROR")) {
+      ['google','central'].each { src -> maven { url = uri(System.getenv("CELINE_MAVEN_MIRROR")+'/'+src); allowInsecureProtocol = true } }
+   } else { google(); mavenCentral() }
+ }
+}
+rootProject.name = "CelineWorldAndroid"

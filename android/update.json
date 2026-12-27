@@ -1,8 +1,8 @@
 {
   "package": "br.com.adonias.celineworld",
-  "versionCode": 2,
-  "versionName": "1.0.1",
+  "versionCode": 3,
+  "versionName": "1.0.2",
   "apk": "https://adonias864.github.io/celine-world/android/CelineWorld.apk",
-  "sha256": "678fc323a71ef3c422c38698281fb3046d92d4196c9941724edeced71e331311",
-  "size": 233962
+  "sha256": "d63809a2844de4fd3d4a8f86ae3ead4d347dcd6fd2c85c97ae7f55ad95f54657",
+  "size": 569452
 }

@@ -5,3 +5,9 @@ build/
 password
 
 res/drawable/icon.png
+.gradle/
+local.properties
+
+.maven-cache/
+
+*.idsig
