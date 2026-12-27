@@ -22,7 +22,7 @@ public final class MainActivity extends Activity {
  static final String BASE="https://adonias864.github.io/celine-world/";
  static final String MANIFEST=BASE+"android/update.json";
  static final String APK=BASE+"android/CelineWorld.apk";
- static final int VERSION=1, MAX_APK=100*1024*1024;
+ static final int VERSION=2, MAX_APK=100*1024*1024;
  final ExecutorService worker=Executors.newSingleThreadExecutor();
  WebView web; FrameLayout root; LinearLayout errorPanel; ProgressBar progress;
  boolean checking=false, downloading=false, pendingInstall=false, dead=false;
@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
   Button retry=new Button(this);retry.setText("Tentar novamente");retry.setOnClickListener(v->loadGame());errorPanel.addView(retry);
   errorPanel.setVisibility(View.GONE);root.addView(errorPanel,new FrameLayout.LayoutParams(-1,-1));
   setContentView(root);
-  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(false);s.setCacheMode(WebSettings.LOAD_DEFAULT);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setUserAgentString(s.getUserAgentString()+" CelineWorldAndroid/1.0.0");
+  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(false);s.setCacheMode(WebSettings.LOAD_DEFAULT);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setUserAgentString(s.getUserAgentString()+" CelineWorldAndroid/1.0.1");
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebChromeClient(new WebChromeClient(){public void onProgressChanged(WebView w,int p){progress.setProgress(p);progress.setVisibility(p==100?View.GONE:View.VISIBLE);}});
   web.setWebViewClient(new WebViewClient(){
@@ -55,7 +55,7 @@ public final class MainActivity extends Activity {
  void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)immersive();}
  @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);web.saveState(b);}
- @Override public void onBackPressed(){new AlertDialog.Builder(this).setTitle("Celine World • 1.0.0").setItems(new String[]{"Continuar jogando","Atualizar jogo pelo GitHub","Verificar atualização do APK","Abrir no navegador","Sair"},(d,i)->{if(i==1)new AlertDialog.Builder(this).setMessage("Recarregar o jogo com a versão mais recente? Alterações ainda não salvas podem ser perdidas.").setPositiveButton("Atualizar",(a,b)->loadGame()).setNegativeButton("Cancelar",null).show();else if(i==2)checkUpdates(true);else if(i==3)openBrowser(Uri.parse(BASE));else if(i==4)finish();}).show();}
+ @Override public void onBackPressed(){new AlertDialog.Builder(this).setTitle("Celine World • 1.0.1").setItems(new String[]{"Continuar jogando","Atualizar jogo pelo GitHub","Verificar atualização do APK","Abrir no navegador","Sair"},(d,i)->{if(i==1)new AlertDialog.Builder(this).setMessage("Recarregar o jogo com a versão mais recente? Alterações ainda não salvas podem ser perdidas.").setPositiveButton("Atualizar",(a,b)->loadGame()).setNegativeButton("Cancelar",null).show();else if(i==2)checkUpdates(true);else if(i==3)openBrowser(Uri.parse(BASE));else if(i==4)finish();}).show();}
  @Override public void onPause(){super.onPause();if(web!=null)web.onPause();CookieManager.getInstance().flush();}
  @Override public void onResume(){super.onResume();if(web!=null)web.onResume();if(pendingInstall&&Build.VERSION.SDK_INT>=26&&getPackageManager().canRequestPackageInstalls()){pendingInstall=false;installVerified();}}
  @Override protected void onDestroy(){dead=true;worker.shutdownNow();if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}
@@ -68,7 +68,7 @@ public final class MainActivity extends Activity {
  }catch(Exception e){runOnUiThread(()->{checking=false;if(manual)toast("Não foi possível verificar a atualização. Tente novamente.");});}});}
  File updateFile(){return new File(getFilesDir(),"updates/CelineWorld.apk");}
  void download(int code,String expected,long bytes){if(downloading)return;downloading=true;ProgressDialog pd=new ProgressDialog(this);pd.setMessage("Baixando atualização…");pd.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);pd.setMax(100);pd.setCancelable(false);pd.show();
- worker.execute(()->{File dest=updateFile(),tmp=new File(dest.getParentFile(),"download.tmp");try{dest.getParentFile().mkdirs();MessageDigest digest=MessageDigest.getInstance("SHA-256");HttpURLConnection c=connect(APK+"?v="+code);long total=0;try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(tmp)){byte[] buffer=new byte[32768];int n;while((n=in.read(buffer))!=-1){total+=n;if(total>bytes||total>MAX_APK)throw new IOException("Tamanho incorreto");digest.update(buffer,0,n);out.write(buffer,0,n);final int pct=(int)(100*total/bytes);runOnUiThread(()->{if(!dead)pd.setProgress(pct);});}}finally{c.disconnect();}
+ worker.execute(()->{File dest=updateFile(),tmp=new File(dest.getParentFile(),"download.tmp.apk");try{dest.getParentFile().mkdirs();MessageDigest digest=MessageDigest.getInstance("SHA-256");HttpURLConnection c=connect(APK+"?v="+code);long total=0;try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(tmp)){byte[] buffer=new byte[32768];int n;while((n=in.read(buffer))!=-1){total+=n;if(total>bytes||total>MAX_APK)throw new IOException("Tamanho incorreto");digest.update(buffer,0,n);out.write(buffer,0,n);final int pct=(int)(100*total/bytes);runOnUiThread(()->{if(!dead)pd.setProgress(pct);});}}finally{c.disconnect();}
  if(total!=bytes||!hex(digest.digest()).equals(expected)||!validPackage(tmp,code))throw new SecurityException("APK não verificado");if(dest.exists()&&!dest.delete())throw new IOException("Arquivo anterior");if(!tmp.renameTo(dest))throw new IOException("Falha ao salvar");
  runOnUiThread(()->{downloading=false;if(dead)return;pd.dismiss();installVerified();});
  }catch(Exception e){tmp.delete();runOnUiThread(()->{downloading=false;if(dead)return;pd.dismiss();toast("Atualização não concluída. Tente novamente.");});}});}
