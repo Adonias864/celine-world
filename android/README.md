@@ -1,0 +1,6 @@
+# Celine World Android
+WebAPK-style Android shell for the existing GitHub Pages game (not a separate copy).
+The Android and browser versions use the same live site and Firebase web project.
+The web UI/assets update at the same origin on launch; no APK rebuild is required for ordinary game changes. Network required. Local demonstration saves remain local to each browser/app; cloud progress requires the same account. Google OAuth is opened in the system browser, rather than in the restricted WebView; native Google account sign-in would need its own properly configured Firebase Android OAuth client.
+Press Android Back for an in-app menu, including game reload and APK update checking.
+Native release workflow: increment manifest versionCode/versionName and the matching MainActivity constants/label/user agent; build with Android SDK 36, Java and the original private signing key (never commit keys/passwords), then publish CelineWorld.apk and update.json together. update.json lists the matching package, version, SHA-256, byte count and fixed app download URL. The app verifies hash, size, package, version and signer before invoking Android's installer. No payment or paid hosting is required.

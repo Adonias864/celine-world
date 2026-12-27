@@ -1,0 +1,7 @@
+build/
+*.p12
+*.jks
+*.keystore
+password
+
+res/drawable/icon.png
